@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 
-import ProtocolInput from '../../../../../../components/ProtocolInput';
-import { PROTOCOLS } from '../../../../../../constants';
-import Button from '../../../../../../components/Button';
+import ProtocolInput from '@components/ProtocolInput';
+import { PROTOCOLS } from '@constants';
+import Button from '@components/Button';
 
-import './index.css';
+import './FilterForm.css';
 
 /**
  * Componente que renderiza el formulario para el filtrado de

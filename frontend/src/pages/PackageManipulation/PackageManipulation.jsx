@@ -4,12 +4,12 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileLines } from '@fortawesome/free-solid-svg-icons';
 
-import Header from '../../components/Header/Header';
-import Footer from '../../components/Footer';
-import ManipulationHeader from './components/ManipulationHeader';
-import FilterModal from './components/ManipulationModal';
+import { Header } from '@components/Header';
+import Footer from '@components/Footer';
+import ManipulationHeader from '@pages/PackageManipulation/components/ManipulationHeader';
+import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
 
-import './index.css';
+import './PackageManipulation.css';
 
 /**
  * Componente que renderiza el botón para mostrar la ventana modal del
@@ -57,7 +57,7 @@ function PackageManipulation() {
                 <ManipulationHeader />
                 <FilterModalButton onClick={toogleModal}/>
                 {isModalShown && (
-                    <FilterModal onClick={toogleModal} />
+                    <ManipulationModal onClick={toogleModal} />
                 )}
                 <section className='temporal-section'>
                 </section>

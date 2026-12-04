@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark, faFilter } from '@fortawesome/free-solid-svg-icons';
 
-import './index.css';
+import './FilterModalHeader.css';
 
 /**
  * Componente que renderiza el botón para cerrar la ventana modal

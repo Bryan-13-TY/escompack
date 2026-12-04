@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-import './index.css';
+import './CaptureProgress.css';
 
 /**
  * Componente que rederiza la barra de progreso de la captura de 

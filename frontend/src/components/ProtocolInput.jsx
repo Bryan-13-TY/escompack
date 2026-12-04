@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-import './index.css';
+import './ProtocolInput.css';
 
 /**
  * Componente que renderiza un input correspondiente a alguno de los

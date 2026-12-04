@@ -1,13 +1,8 @@
-import DotGrid from '@/components/DotGrid';
-import Particles from '@/components/Particles';
-import AcidSquares from '@/components/AcidSquares';
-import LetterGlitch from '@/components/LetterGlitch';
-import Beams from '@/components/Beams';
-import GradientWaves from '@/components/GradientWaves';
+import Beams from '@components/Beams';
 
-import escomPackIcon from '../../../../assets/others/icon-v2.png';
+import escomPackIcon from '@assets/others/icon-v2.png';
 
-import './index.css';
+import './HomeHeader.css';
 
 /**
  * Componente que renderiza el header la vista principal.
@@ -19,13 +14,12 @@ function HomeHeader() {
         <header className='home-header'>
             <div className='home-header--background'>
                 <Beams
-    color="#0080d0"
-    beamWidth={140}
-    rotation={30}
-    speed={1}
-    glow={0.6}
-  />
-
+                    color="#0080d0"
+                    beamWidth={140}
+                    rotation={30}
+                    speed={1}
+                    glow={0.6}
+                />
             </div>
             <div className='home-header__application-desc'>
                 <h1 className='application-title'>

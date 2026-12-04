@@ -1,4 +1,4 @@
-import HeaderMain from './components/HeaderMain/HeaderMain';
+import HeaderMain from '@components/Header/components/HeaderMain';
 
 import './Header.css';
 

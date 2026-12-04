@@ -2,9 +2,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFaceDizzy } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
 
-import Button from '../../components/Button';
+import Button from '@components/Button';
 
-import './index.css';
+import './NotFound.css';
 
 /**
  * Componente que renderiza la vista 404 de la aplicación.

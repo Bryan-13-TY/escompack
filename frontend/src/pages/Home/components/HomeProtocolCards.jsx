@@ -1,10 +1,10 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faList } from '@fortawesome/free-solid-svg-icons';
 
-import { PROTOCOL_CARDS } from '../../../constants';
-import ProtocolCard from '../../../components/ProtocolCard';
+import { PROTOCOL_CARDS } from '@constants';
+import ProtocolCard from '@components/ProtocolCard';
 
-import './index.css';
+import './HomeProtocolCards.css';
 
 /**
  * Componente que renderiza la sección de las tarjetas de protocolo

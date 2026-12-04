@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
-import escomPackIcon from '../../../assets/others/icon-v2.png';
-import HamburguerMenu from './HamburguerMenu';
+import escomPackIcon from '@assets/others/icon-v2.png';
+import HamburguerMenu from '@components/Header/components/HamburguerMenu';
 
 import './HeaderMain.css';
 

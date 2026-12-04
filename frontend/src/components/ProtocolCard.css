@@ -79,7 +79,7 @@
         to top,
         var(--color-bg-header-footer),
         var(--color-bg-opaque)
-    ), url('../../assets/others/topology.jpg');
+    ), url('@assets/others/topology.jpg');
 }
 
 .protocol-topology

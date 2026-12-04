@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 
-import { PROTOCOLS } from '../../../../constants';
-import Button from '../../../../components/Button';
-import ProtocolInput from '../../../../components/ProtocolInput';
+import { PROTOCOLS } from '@constants';
+import Button from '@components/Button';
+import ProtocolInput from '@components/ProtocolInput';
 
-import './index.css';
+import './CaptureForm.css';
 
 /**
  * Componente que renderiza el formulario para la captura de paquetes

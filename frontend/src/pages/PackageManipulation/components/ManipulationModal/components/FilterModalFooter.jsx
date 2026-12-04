@@ -1,6 +1,6 @@
-import Button from '../../../../../../components/Button';
+import Button from '@components/Button';
 
-import './index.css';
+import './FilterModalFooter.css';
 
 function FilterModalFooter({ onClick, }) {
     return (

@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
 
-import gns3 from '../../assets/icons/icon-gns3.png';
+import gns3 from '@assets/icons/icon-gns3.png';
 import './ProtocolCard.css';
 
 /**
