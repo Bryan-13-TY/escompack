@@ -1,4 +1,4 @@
-import './index.css';
+import './ManipulationHeader.css';
 
 /**
  * Componente que renderiza el header de la vista de manipulación

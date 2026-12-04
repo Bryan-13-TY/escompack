@@ -1,16 +1,16 @@
-import Particles from '@/components/Particles.jsx';
-import ShapeGrid from '@/components/ShapeGrid.jsx';
-import LetterGlitch from '@/components/LetterGlitch.jsx';
-import DotGrid from '@/components/DotGrid';
-import AcidSquares from '@/components/AcidSquares';
+import Particles from '@components/Particles';
+import ShapeGrid from '@components/ShapeGrid';
+import LetterGlitch from '@components/LetterGlitch';
+import DotGrid from '@components/DotGrid';
+import AcidSquares from '@components/AcidSquares';
 
-import Header from '../../components/Header/Header';
-import Footer from '../../components/Footer';
-import HomeHeader from './components/HomeHeader';
-import HomeOperationCards from './components/HomeOperation';
-import HomeProtocolCards from './components/HomeProtocolCards';
+import Header from '@components/Header/Header';
+import Footer from '@components/Footer';
+import HomeHeader from '@pages/Home/components/HomeHeader';
+import HomeOperationCards from '@pages/Home/components/HomeOperation';
+import HomeProtocolCards from '@pages/Home/components/HomeProtocolCards';
 
-import './index.css';
+import './Home.css';
 
 /**
  * Componente que renderiza la vista principal de la aplicación.

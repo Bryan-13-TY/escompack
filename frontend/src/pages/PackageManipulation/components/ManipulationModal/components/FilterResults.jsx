@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileLines, faClock } from '@fortawesome/free-solid-svg-icons';
 
-import Button from '../../../../../../components/Button';
+import Button from '@components/Button';
 
-import './index.css';
+import './FilterResults.css';
 
 /**
  * Componente que renderiza una de las capturas encontradas después

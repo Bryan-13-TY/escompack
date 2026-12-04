@@ -1,14 +1,14 @@
 import PropTypes from 'prop-types';
 
-import FilterModalHeader from './components/FilterModalHeader';
-import FilterForm from './components/FilterForm';
-import FilterResults from './components/FilterResults';
-import FilterNoResults from './components/FilterNoResults';
-import Filterlabel from './components/FilterLabel';
-import FilterModalFooter from './components/FilterModalFooter';
-import { usePackageManipulation } from '../../hooks/usePackageManipulation';
+import FilterModalHeader from '@pages/PackageManipulation/components/ManipulationModal/components/FilterModalHeader';
+import FilterForm from '@pages/PackageManipulation/components/ManipulationModal/components/FilterForm';
+import FilterResults from '@pages/PackageManipulation/components/ManipulationModal/components/FilterResults';
+import FilterNoResults from '@pages/PackageManipulation/components/ManipulationModal/components/FilterNoResults';
+import Filterlabel from '@pages/PackageManipulation/components/ManipulationModal/components/FilterLabel';
+import FilterModalFooter from '@pages/PackageManipulation/components/ManipulationModal/components/FilterModalFooter';
+import { usePackageManipulation } from '@pages/PackageManipulation/hooks/usePackageManipulation';
 
-import './index.css';
+import './ManipulationModal.css';
 
 /**
  * Componente que renderiza la ventana modal para el filtro de paquetes

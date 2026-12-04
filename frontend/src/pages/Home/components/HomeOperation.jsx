@@ -1,9 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagnifyingGlass, faGear, faThumbTack, faNetworkWired } from '@fortawesome/free-solid-svg-icons';
 
-import OperationCard from '../../../components/OperationCard';
+import OperationCard from '@components/OperationCard';
 
-import './index.css';
+import './HomeOperation.css';
 
 /**
  * Componente que renderiza la sección de las tarjetas de operación

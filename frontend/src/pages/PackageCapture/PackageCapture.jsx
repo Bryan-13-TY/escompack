@@ -1,12 +1,12 @@
-import Header from '../../components/Header/Header';
-import Footer from '../../components/Footer';
-import { usePacketCapture } from './hooks/usePackageCapture';
-import CaptureHeader from './components/CaptureHeader';
-import CaptureForm from './components/CaptureForm';
-import CaptureProgress from './components/CaptureProgress';
-import PacketsTable from './components/PacketsTable';
+import Header from '@components/Header/Header';
+import Footer from '@components/Footer';
+import { usePacketCapture } from '@pages/PackageCapture/hooks/usePackageCapture';
+import CaptureHeader from '@pages/PackageCapture/components/CaptureHeader';
+import CaptureForm from '@pages/PackageCapture/components/CaptureForm';
+import CaptureProgress from '@pages/PackageCapture/components/CaptureProgress';
+import PacketsTable from '@pages/PackageCapture/components/PacketsTable';
 
-import './index.css';
+import './PackageCapture.css';
 
 /**
  * Componente que renderiza la vista del módulo de la captura de
