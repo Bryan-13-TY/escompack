@@ -1,0 +1,96 @@
+# ----------------------------------------------------------------------
+# Prueba manual de extremo a extremo: ESCOMPack <-> GNS3.
+#
+# Se incluye desde el Makefile principal, AL FINAL de este, con:
+#     include gns3.mk
+# (al final, para que no cambie el objetivo por defecto de `make`).
+#
+# ATENCION: este archivo contiene la contrasena de GNS3. No lo subas a
+# git: anade `gns3.mk` y `.capture_session` al .gitignore.
+# ----------------------------------------------------------------------
+
+# --- Configuracion (se puede sobrescribir: make <objetivo> VAR=valor) ---
+GNS3_URL      ?= http://localhost:3080
+GNS3_USER     ?= CAMBIAR_USUARIO
+GNS3_PASSWORD ?= CAMBIAR_CONTRASENA
+API_URL       ?= http://localhost:8000
+MONGO_URL     ?= mongodb://localhost:27017
+# Relativa a backend/, desde donde se ejecuta uvicorn.
+CAPTURES_DIR  ?= captures
+PACKETS       ?= 5
+PROTOCOL      ?= icmp
+SESSION_FILE  ?= .capture_session
+SESSION_ID    ?= $(shell cat $(SESSION_FILE) 2>/dev/null)
+
+GNS3_CURL = curl -sS -u '$(GNS3_USER):$(GNS3_PASSWORD)'
+
+PY_LIST_PROJECTS = import json, sys; d = json.load(sys.stdin); sys.exit(d) if isinstance(d, dict) else [print(p['project_id'], p['name'], p['status']) for p in d]
+PY_LIST_LINKS = import json, sys; d = json.load(sys.stdin); sys.exit(d) if isinstance(d, dict) else [print(l['link_id'], 'capturando' if l['capturing'] else '-') for l in d]
+PY_SESSION_ID = import json, sys; print(json.load(sys.stdin)['session_id'])
+
+# Falla con un mensaje claro si falta la variable indicada.
+define require
+@test -n "$($(1))" || { echo "Falta $(1). Uso: make $@ $(1)=<valor>"; exit 1; }
+endef
+
+.PHONY: gns3-help gns3-projects gns3-links gns3-stop-capture api-run \
+        capture-start capture-stream capture-status capture-stop
+
+gns3-help:
+	@echo "Paso 2  make gns3-projects"
+	@echo "        make gns3-links PROJECT_ID=<id>"
+	@echo "Paso 3  make api-run"
+	@echo "Paso 4  make capture-start PROJECT_ID=<id> LINK_ID=<id> [PACKETS=5] [PROTOCOL=icmp]"
+	@echo "Paso 5  make capture-stream"
+	@echo "Paso 8  make capture-status   (tras cortar el flujo con Ctrl+C)"
+	@echo "Extra   make capture-stop"
+	@echo "        make gns3-stop-capture PROJECT_ID=<id> LINK_ID=<id>   (captura huerfana)"
+	@echo "Tip     export PROJECT_ID=<id> LINK_ID=<id>   para no repetirlos"
+
+# --- Paso 2: identificadores ---
+gns3-projects:
+	@$(GNS3_CURL) $(GNS3_URL)/v2/projects | python3 -c "$(PY_LIST_PROJECTS)"
+
+gns3-links:
+	$(call require,PROJECT_ID)
+	@$(GNS3_CURL) $(GNS3_URL)/v2/projects/$(PROJECT_ID)/links | python3 -c "$(PY_LIST_LINKS)"
+
+# --- Paso 3: servidor (se queda en primer plano; usar otra terminal) ---
+api-run:
+	@cd backend && GNS3_URL='$(GNS3_URL)' GNS3_USER='$(GNS3_USER)' GNS3_PASSWORD='$(GNS3_PASSWORD)' \
+	    ESCOMPACK_MONGO_URL='$(MONGO_URL)' ESCOMPACK_CAPTURES_DIR='$(CAPTURES_DIR)' \
+	    python3 -m uvicorn app.main:escom_pack --reload --reload-dir app
+
+# --- Paso 4: iniciar la captura y guardar el session_id ---
+capture-start:
+	$(call require,PROJECT_ID)
+	$(call require,LINK_ID)
+	@rm -f $(SESSION_FILE)
+	@response=$$(curl -sS -X POST $(API_URL)/api/capture/start \
+	    -H 'Content-Type: application/json' \
+	    -d '{"project_id":"$(PROJECT_ID)","link_id":"$(LINK_ID)","packets":$(PACKETS),"protocol":"$(PROTOCOL)"}'); \
+	echo "$$response"; \
+	echo "$$response" | python3 -c "$(PY_SESSION_ID)" > $(SESSION_FILE) 2>/dev/null \
+	    || { rm -f $(SESSION_FILE); echo "No se pudo iniciar la captura."; exit 1; }
+	@echo "Sesion guardada en $(SESSION_FILE). Siguiente: make capture-stream"
+
+# --- Paso 5: leer el flujo SSE ---
+capture-stream:
+	$(call require,SESSION_ID)
+	@echo "Escuchando la sesion $(SESSION_ID) (Ctrl+C para cortar)..."
+	@curl -N -sS $(API_URL)/api/capture/$(SESSION_ID)/stream
+
+# --- Paso 8: estado tras la desconexion ---
+capture-status:
+	$(call require,SESSION_ID)
+	@curl -sS $(API_URL)/api/capture/$(SESSION_ID)/status | python3 -m json.tool
+
+capture-stop:
+	$(call require,SESSION_ID)
+	@curl -sS -X POST $(API_URL)/api/capture/$(SESSION_ID)/stop; echo
+
+# --- Libera un enlace con captura huerfana directamente en GNS3 ---
+gns3-stop-capture:
+	$(call require,PROJECT_ID)
+	$(call require,LINK_ID)
+	@$(GNS3_CURL) -X POST $(GNS3_URL)/v2/projects/$(PROJECT_ID)/links/$(LINK_ID)/stop_capture -d '{}' | python3 -m json.tool

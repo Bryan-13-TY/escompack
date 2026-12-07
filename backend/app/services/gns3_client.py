@@ -1,0 +1,131 @@
+"""Cliente asíncrono para la API v2 del controlador de GNS3."""
+
+from collections.abc import AsyncGenerator
+from functools import cache
+from typing import Any, Self
+
+import httpx
+from pydantic import SecretStr
+from pydantic_settings import (
+    BaseSettings,
+    SettingsConfigDict,
+)
+
+DEFAULT_DATA_LINK_TYPE = "DLT_EN10MB"  # Ethernet
+
+
+class Gns3Error(Exception):
+    """Fallo al comunicarse con el controlador de GNS3."""
+
+
+class Gns3Settings(BaseSettings):
+    """Configuración del controlador, leída de variable `GNS3_*`."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="GNS3_", env_file=".env", extra="ignore"
+    )
+
+    url: str = "http://localhost:3080"
+    user: str | None = None
+    password: SecretStr | None = None
+    compute_id: str = "local"
+    request_timeout: float = 10.0
+
+
+@cache
+def get_gns3_settings() -> Gns3Settings:
+    """Devuelve la configuración, creada una sola vez."""
+    return Gns3Settings()
+
+
+class Gns3Client:
+    """Cliente de la API v2 de GNS3 centrado en la captura de enlaces."""
+
+    def __init__(
+        self,
+        settings: Gns3Settings,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        auth = (
+            httpx.BasicAuth(settings.user, settings.password.get_secret_value())
+            if settings.user and settings.password
+            else None
+        )
+        self._timeout = settings.request_timeout
+        self._client = httpx.AsyncClient(
+            base_url=f"{settings.url}/v2",
+            auth=auth,
+            timeout=self._timeout,
+            transport=transport,
+        )
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> None:
+        await self._client.aclose()
+
+    async def aclose(self) -> None:
+        """Cierra las conexiones abiertas."""
+        await self._client.aclose()
+
+    async def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        """Envía una petición y traduce los errores a `Gns3Error`."""
+        try:
+            response = await self._client.request(method, path, **kwargs)
+            response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            raise Gns3Error(
+                f"GNS3 respondió {error.response.status_code}:"
+                f"{error.response.text}"
+            ) from error
+        except httpx.HTTPError as error:
+            raise Gns3Error(f"No se pudo contactar con GNS3: {error}") from error
+        return response
+
+    async def get_version(self) -> str:
+        """Devuelve la versión del controlador."""
+        response = await self._request("GET", "/version")
+        return response.json()["version"]
+
+    async def list_links(self, project_id: str) -> list[dict[str, Any]]:
+        """Lista los enlaces de un proyecto."""
+        response = await self._request("GET", f"/projects/{project_id}/links")
+        return response.json()
+
+    async def start_capture(
+        self,
+        project_id: str,
+        link_id: str,
+        data_link_type: str = DEFAULT_DATA_LINK_TYPE,
+    ) -> None:
+        """Inicia la captura de tráfico en un enlace."""
+        await self._request(
+            "POST",
+            f"/projects/{project_id}/links/{link_id}/start_capture",
+            json={"data_link_type": data_link_type},
+        )
+
+    async def stop_capture(self, project_id: str, link_id: str) -> None:
+        """Detiene la captura de tráfico en un enlace."""
+        await self._request(
+            "POST", f"/projects/{project_id}/links/{link_id}/pcap"
+        )
+
+    async def stream_pcap(
+        self, project_id: str, link_id: str
+    ) -> AsyncGenerator[bytes, None]:
+        """Entrega, en vivo, los bytes del PCAP de un enlace en captura."""
+        url = f"/projects/{project_id}/links/{link_id}/pcap"
+        timeout = httpx.Timeout(self._timeout, read=None)
+        try:
+            async with self._client.stream("GET", url, timeout=timeout) as response:
+                if response.is_error:
+                    await response.aread()
+                    raise Gns3Error(
+                        f"GNS3 respondió {response.status_code}: {response.text}"
+                    )
+                async for chunk in response.aiter_bytes():
+                    yield chunk
+        except httpx.HTTPError as error:
+            raise Gns3Error(f"Se interrumpió el flujo PCAP: {error}") from error

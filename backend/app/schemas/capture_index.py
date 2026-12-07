@@ -16,7 +16,7 @@ from pydantic import (
     Field
 )
 
-from app.schemas.capture_request import Protocols
+from .capture_request import Protocols
 
 class CaptureIndex(BaseModel):
     """
@@ -33,7 +33,7 @@ class CaptureIndex(BaseModel):
     filename: str
     filepath: str
     protocol: Protocols
-    packet_count: int = Field(ge=5, le=100)
+    packet_count: int = Field(ge=1, le=100)
     captured_at: datetime
 
     model_config = {

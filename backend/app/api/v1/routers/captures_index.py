@@ -20,8 +20,7 @@ from fastapi import (
 )
 
 from app.core.database import capture_collection
-from app.schemas.capture_request import Protocols
-from app.schemas.capture_index import CaptureIndex
+from app.schemas import Protocols, CaptureIndex
 
 router_captures = APIRouter(prefix="/api/captures", tags=["Índice de captura"])
 
