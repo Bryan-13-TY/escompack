@@ -218,6 +218,13 @@ __marimo__/
 .streamlit/secrets.toml
 
 # I/O files
-captures/
+backend/captures/
 *.pcap
 .vscode/
+
+# Configuración local de GNS3 (contiene credenciales) y sesión de captura
+gns3.mk
+.capture_session
+
+# El PCAP de las pruebas sí se versiona
+!backend/tests/data/*.pcap
