@@ -1,3 +1,12 @@
+from .capture_session import (
+    CaptureStatus,
+    EventName,
+    SessionEvent,
+    CaptureSource,
+    CaptureSink,
+    CaptureSession,
+)
+from .capture_storage import CaptureStorage
 from .gns3_client import (
     Gns3Error,
     Gns3Client,
@@ -20,6 +29,13 @@ from .pcap_stream import (
 )
 
 __all__ = [
+    "CaptureStatus",
+    "EventName",
+    "SessionEvent",
+    "CaptureSource",
+    "CaptureSink",
+    "CaptureSession",
+    "CaptureStorage",
     "Gns3Error",
     "Gns3Client",
     "Gns3Settings",

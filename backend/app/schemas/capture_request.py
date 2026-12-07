@@ -11,6 +11,7 @@ Clases:
 """
 
 from enum import Enum
+from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -30,22 +31,19 @@ class Protocols(str, Enum):
 
 
 class CaptureRequest(BaseModel):
-    """
-    Esquema que representa la petición para la captura de paquetes.
+    """Petición para iniciar la captura de un enlace de GNS3."""
 
-    Cada petición necesita el número de paquetes, que en este caso
-    se limita a un rango de mínimo 5 y máximo 100 paquetes por
-    petición. También incluye el protocolo del paquete a capturar,
-    que de igual forma se limita a los protocolos: `ARP`, `ICMP`,
-    `IGMP`, `DVMRP`, `PIM`, `MSDP`, `TCP` y `UDP`.
-    """
+    project_id: UUID
+    link_id: UUID
     packets: int = Field(ge=5, le=100)
     protocol: Protocols
 
     model_config = {
         "json_schema_extra": {
             "example": {
-                "packets": 5,
+                "project_id": "583f47df-8728-4909-8b8f-62fd2f857daa",
+                "link_id": "7bf6c4fd-8488-4d07-ba9c-4667aa13747f",
+                "packets": 1,
                 "protocol": "tcp",
             }
         }
