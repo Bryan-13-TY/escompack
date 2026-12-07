@@ -14,7 +14,11 @@ export default defineConfig({
   resolve: {
     alias: {
       // Permite importar con "@/components/..." en lugar de rutas relativas.
-      '@': path.resolve(import.meta.dirname, './src'),
+      '@': path.resolve(__dirname, './src'),
+      '@assets': path.resolve(__dirname, './src/assets'),
+      '@components': path.resolve(__dirname, './src/components'),
+      '@pages': path.resolve(__dirname, './src/pages'),
+      '@constants': path.resolve(__dirname, './src/constants.js'),
     },
   },
   server: {
