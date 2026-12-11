@@ -43,7 +43,7 @@ class CaptureRequest(BaseModel):
             "example": {
                 "project_id": "583f47df-8728-4909-8b8f-62fd2f857daa",
                 "link_id": "7bf6c4fd-8488-4d07-ba9c-4667aa13747f",
-                "packets": 1,
+                "packets": 5,
                 "protocol": "tcp",
             }
         }
