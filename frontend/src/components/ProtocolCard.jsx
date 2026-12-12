@@ -27,26 +27,26 @@ import './ProtocolCard.css';
  */
 function ProtocolCard({ icon, acronym, rep, description, layer, layer_icon}) {
     return (
-        <div className='home-protocol-card'>
-            <header className='home-protocol-card-header'>
-                <img src={icon} alt='' width={60} className='header-icon'/>
-                <div className='header-label'>
-                    <p className='label-acronym'>{acronym}</p>
-                    <span className='label-acronym-rep'>{rep}</span>
+        <div className='protocol-card'>
+            <header className='protocol-card__header'>
+                <img src={icon} alt='' width={60} className='protocol-card__icon'/>
+                <div className='protocol-card__label'>
+                    <p className='protocol-card__acronym'>{acronym}</p>
+                    <span className='protocol-card__acronym-rep'>{rep}</span>
                 </div>
             </header>
-            <div className='home-protocol-card-content'>
-                <p className='home-protocol-card-description'>{description}</p>
-                <div className='protocol-topology'>
-                    <div className='topology-image'>
-                        <FontAwesomeIcon className='see-topology' icon={faEye} />
+            <div className='protocol-card__content'>
+                <p className='protocol-card__description'>{description}</p>
+                <div className='protocol-card__topology'>
+                    <div className='protocol-card__topology-link'>
+                        <FontAwesomeIcon className='protocol-card__topology-icon' icon={faEye} />
                         <span>Ver topología de red</span>
                     </div>
-                    <img src={gns3} alt='' width={50} className='gns3-icon'/>
+                    <img src={gns3} alt='' width={50} className='protocol-card__gns3-icon'/>
                 </div>
             </div>
-            <footer className='home-protocol-card-footer'>
-                <FontAwesomeIcon className='header-layer-icon' icon={layer_icon} />
+            <footer className='protocol-card__footer'>
+                <FontAwesomeIcon className='protocol-card__layer-icon' icon={layer_icon} />
                 <span>{layer}</span>
             </footer>
         </div>

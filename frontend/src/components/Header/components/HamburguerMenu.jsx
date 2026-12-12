@@ -15,9 +15,9 @@ function HamburguerMenu() {
     const {isOpen, menuRef, toogleMenu} = useHamburguerMenu();
 
     return (
-        <div ref={menuRef} className='application-hamburguer-menu'>
+        <div ref={menuRef} className='hamburguer-menu'>
             {/* Botón para abrir el menú hamburguesa */}
-            <button onClick={toogleMenu} type='button' className='application-hamburguer-menu__button'>
+            <button onClick={toogleMenu} type='button' className='hamburguer-menu__button'>
                 <span>
                     <FontAwesomeIcon
                         icon={isOpen ? faXmark : faBars}
@@ -28,7 +28,7 @@ function HamburguerMenu() {
 
             {/* Ventana flotante para el navbar del menú hamburguesa */}
             {isOpen && (
-                <nav className='application-hamburguer-menu__nav'>
+                <nav className='hamburguer-menu__nav'>
                     <ul>
                         <Link to={'/home'}><li>Inicio</li></Link>
                         <Link to={'/capture'}><li>Capturar</li></Link>

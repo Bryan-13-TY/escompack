@@ -13,13 +13,13 @@
     background: linear-gradient(to top, var(--color-bg-base), var(--color-bg-opaque));
 }
 
-.home-header .home-header--background {
+.home-header .home-header__background {
     position: absolute;
     inset: 0;
     z-index: -1; /* detras del contenido, pero dentro de .home-header */
 }
 
-.home-header__application-desc {
+.home-header__content {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -27,25 +27,25 @@
     color: var(--color-text-primary);
 }
 
-.application-title {
+.home-header__title {
     font-size: clamp(3rem, 6vw, 6rem); 
     font-weight: 800;
     line-height: 1.2;
     margin: 0;
 }
 
-.application-title__escom {
+.home-header__title-accent {
     color: var(--color-text-accent);
 }
 
-.application-desc,
-.application-summary {
+.home-header__description,
+.home-header__summary {
     font-size: clamp(1rem, 1.5vw, 1.25rem);
     line-height: 1.5;
     margin: 0;
 }
 
-.home-header__application-icon {
+.home-header__icon {
     width: 100%;
     max-width: 300px; /* tamaño máximo en escritorio */
     height: auto;
@@ -63,12 +63,12 @@
         gap: 30px;
     }
 
-    .home-header__application-desc {
+    .home-header__content {
         align-items: center;
         max-width: 100%;
     }
 
-    .home-header__application-icon {
+    .home-header__icon {
         max-width: 200px;
     }
 }

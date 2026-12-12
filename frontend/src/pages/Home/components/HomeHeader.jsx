@@ -12,7 +12,7 @@ import './HomeHeader.css';
 function HomeHeader() {
     return (
         <header className='home-header'>
-            <div className='home-header--background'>
+            <div className='home-header__background'>
                 <Beams
                     color="#0080d0"
                     beamWidth={140}
@@ -21,18 +21,18 @@ function HomeHeader() {
                     glow={0.6}
                 />
             </div>
-            <div className='home-header__application-desc'>
-                <h1 className='application-title'>
-                    Bienvenido a <span className='application-title__escom'>ESCOM</span>Pack
+            <div className='home-header__content'>
+                <h1 className='home-header__title'>
+                    Bienvenido a <span className='home-header__title-accent'>ESCOM</span>Pack
                 </h1>
-                <p className='application-desc'>
+                <p className='home-header__description'>
                     Una aplicación web para la captura y manipulación de paquetes de red
                 </p>
-                <p className='application-summary'>
+                <p className='home-header__summary'>
                     Captura y manipula paquetes de red, y expórtalos para su posterior análisis en formato .pcap.
                 </p>
             </div>
-            <img className='home-header__application-icon' src={escomPackIcon} alt="" width={300}/>
+            <img className='home-header__icon' src={escomPackIcon} alt="" width={300}/>
         </header>
     );
 }

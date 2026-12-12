@@ -21,12 +21,12 @@ function Footer() {
 
             {/* Contenido del footer */}
             <div className="application-footer__content">
-                <div className='application-version'>
+                <div className='application-footer__version'>
                     <p>© 2026 ESCOMPack</p>
                     <span>v2.4.2-stable</span>
                 </div>
-                <img src={escomPackIcon} alt="" width={40} className="application-footer-main-icon"/>
-                <div className="contact">
+                <img src={escomPackIcon} alt="" width={40} className="application-footer__main-icon"/>
+                <div className="application-footer__contact">
                     <a href='mailto:bgarciae1900@alumno.ipn-mx' target='_blank'>
                         <FontAwesomeIcon icon={faEnvelope} size='1x' />
                     </a>

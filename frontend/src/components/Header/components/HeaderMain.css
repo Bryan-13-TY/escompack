@@ -21,7 +21,7 @@
 }
 
 .application-header__content
-.application-icon a {
+.application-header__icon a {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -31,26 +31,26 @@
     text-decoration: none;
 }
 
-.icon-label
-.icon-label__escom {
+.application-header__label
+.application-header__label-escom {
     color: var(--color-text-accent);
     font-style: italic;
 }
 
-.icon-label
-.icon-label__pack {
+.application-header__label
+.application-header__label-pack {
     color: var(--color-text-primary);
     font-style: italic;
 }
 
-.application-icon a:hover
-.icon-label
-.icon-label__pack {
+.application-header__icon a:hover
+.application-header__label
+.application-header__label-pack {
     color: var(--color-text-accent);
 }
 
 .application-header__content
-.application-nav ul {
+.application-header__nav ul {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -63,7 +63,7 @@
     list-style: none;
 }
 
-.application-nav ul a {
+.application-header__nav ul a {
     display: inline-block;
     padding: 8px;
     border-radius: var(--border-radius-nav);
@@ -73,18 +73,18 @@
     color: var(--color-text-primary);
 }
 
-.application-nav ul a:hover {
+.application-header__nav ul a:hover {
     background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
 }
 
 @media (max-width: 1079px) {
-    .application-header__content .application-nav {
+    .application-header__content .application-header__nav {
         display: none;
     }
 }
 
 @media (min-width: 1080px) {
-    .application-header__content .application-nav {
+    .application-header__content .application-header__nav {
         display: block;
     }
 }

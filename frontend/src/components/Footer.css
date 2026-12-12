@@ -20,7 +20,7 @@
 }
 
 .application-footer__content
-.application-version {
+.application-footer__version {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -28,11 +28,11 @@
     gap: 10px;
 }
 
-.application-version p {
+.application-footer__version p {
     margin: 0;
 }
 
-.application-version span {
+.application-footer__version span {
     padding: var(--padding-accent);
     border-radius: var(--border-radius-accent);
     border-top: var(--border-top-accent);
@@ -41,7 +41,7 @@
 }
 
 .application-footer__content
-.contact {
+.application-footer__contact {
     padding: var(--padding-accent);
     border-top: var(--border-top-accent);
     border-radius: var(--border-radius-accent);
@@ -55,7 +55,7 @@
     background-color: var(--color-bg-surface);
 }
 
-.contact a {
+.application-footer__contact a {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -66,7 +66,7 @@
     text-decoration: none;
 }
 
-.contact a:hover {
+.application-footer__contact a:hover {
     background-color: var(--color-bg-elevated-hover);
 }
 
@@ -78,7 +78,7 @@
 
     .application-footer
     .application-footer__content
-    .application-footer-main-icon {
+    .application-footer__main-icon {
         display: none;
     }
 
@@ -103,7 +103,7 @@
 
     .application-footer
     .application-footer__content
-    .application-main-icon {
+    .application-footer__main-icon {
         display: block;
     }
 

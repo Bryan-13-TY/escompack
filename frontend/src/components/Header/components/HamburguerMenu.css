@@ -1,5 +1,5 @@
-.application-hamburguer-menu
-.application-hamburguer-menu__button {
+.hamburguer-menu
+.hamburguer-menu__button {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,18 +17,18 @@
     transition: transform 0.2s ease;
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__button:hover {
+.hamburguer-menu
+.hamburguer-menu__button:hover {
     background-color: var(--color-bg-elevated);
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__button:active {
+.hamburguer-menu
+.hamburguer-menu__button:active {
     transform: var(--transform-scale-default);
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__nav {
+.hamburguer-menu
+.hamburguer-menu__nav {
     border: var(--border-default);
     border-radius: 10px;
     position: absolute;
@@ -40,7 +40,7 @@
     box-shadow: var(--box-shadow-default);
 }
 
-.application-hamburguer-menu__nav ul {
+.hamburguer-menu__nav ul {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -52,7 +52,7 @@
     list-style: none;
 }
 
-.application-hamburguer-menu__nav ul a {
+.hamburguer-menu__nav ul a {
     border-radius: 10px;
     display: inline-block;
     padding: 8px;
@@ -61,14 +61,14 @@
     color: var(--color-text-primary);
 }
 
-.application-hamburguer-menu__nav ul a:hover {
+.hamburguer-menu__nav ul a:hover {
     background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
 }
 
 @media (max-width: 1079px) {
     .application-header
     .application-header__content
-    .application-hamburguer-menu {
+    .hamburguer-menu {
         display: inline-block;
     }
 }
@@ -76,7 +76,7 @@
 @media (min-width: 1080px) {
     .application-header
     .application-header__content
-    .application-hamburguer-menu {
+    .hamburguer-menu {
         display: none;
     }
 }

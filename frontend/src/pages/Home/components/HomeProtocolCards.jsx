@@ -16,7 +16,7 @@ function HomeProtocolCards() {
     return (
         <section className='home-protocol-cards'>
             <div className='home-protocol-cards__title-section'>
-                <div className='title'>
+                <div className='home-protocol-cards__title'>
                     <FontAwesomeIcon
                         icon={faList}
                         size='2x'
