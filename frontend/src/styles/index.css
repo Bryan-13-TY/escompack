@@ -1,15 +1,10 @@
-/*================================.
-| IMPORTAMOS LOS DISTINTOS TOKENS |
-`================================*/
+/*============================================.
+| PUNTO DE ENTRADA DE LOS ESTILOS GLOBALES    |
+| Guía de uso: docs/guides/STYLES_GUIDE.md    |
+`============================================*/
 
-@import url('./tokens/colors.css');
-@import url('./tokens/geometry.css');
-@import url('./tokens/tipography.css');
-
-/*================.
-| TOKENS GLOBALES |
-`================*/
-
-:root {
-    --font-family-default: 'Cascadia Code', monospace;
-}
+@import './fonts.css';
+@import './tokens/colors.css';
+@import './tokens/layout.css';
+@import './tokens/typography.css';
+@import './base.css';

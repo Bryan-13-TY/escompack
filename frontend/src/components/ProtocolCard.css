@@ -1,15 +1,15 @@
 .protocol-card {
     border-top: var(--border-top-card);
-    box-shadow: var(--box-shadow-default);
-    border-radius: var(--border-radius-card);
+    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     justify-content: top;
-    padding: var(--padding-card);
-    gap: 20px;
+    padding: var(--space-lg);
+    gap: var(--space-xl);
     height: 100%;
 
-    font-family: var(--font-kode);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-surface);
 }
@@ -24,7 +24,7 @@
     flex-direction: row;
     justify-content: left;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-md);
 }
 
 .protocol-card__header
@@ -38,14 +38,14 @@
 .protocol-card__label
 .protocol-card__acronym {
     font-weight: bold;
-    color: var(--color-text-accent);
+    color: var(--color-accent);
     font-style: italic;
-    font-size: var(--font-size-title-card);
+    font-size: var(--font-size-xl);
 }
 
 .protocol-card__label
 .protocol-card__acronym-rep {
-    font-size: var(--font-size-label-card);
+    font-size: var(--font-size-sm);
     color: var(--color-text-primary);
     font-weight: 400;
 }
@@ -53,7 +53,7 @@
 .protocol-card
 .protocol-card__description {
     color: var(--color-text-primary);
-    font-size: var(--font-size-description-card);
+    font-size: var(--font-size-md);
     font-weight: 500px;
 }
 
@@ -67,35 +67,35 @@
 
 .protocol-card__content
 .protocol-card__topology {
-    border-radius: var(--border-radius-accent-interior);
+    border-radius: var(--radius-sm);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: var(--padding-card);
+    padding: var(--space-lg);
     gap: 12px;
 
     background: linear-gradient(
         to top,
-        var(--color-bg-header-footer),
-        var(--color-bg-opaque)
+        var(--color-bg-chrome),
+        var(--color-overlay-soft)
     ), url('@assets/others/topology.jpg');
 }
 
 .protocol-card__topology
 .protocol-card__topology-link {
     border-top: var(--border-top-accent);
-    border-radius: var(--border-radius-accent);
-    border-color: var(--color-bg-elevated-hover);
+    border-radius: var(--radius-md);
+    border-color: var(--color-border);
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-xs);
     padding: 6px;
 
     color: var(--color-text-primary);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
 
     background-color: var(--color-bg-surface);
 
@@ -111,17 +111,17 @@
 .protocol-card
 .protocol-card__footer {
     border-top: var(--border-top-accent);
-    border-color: var(--color-bg-elevated-hover-hover);
-    border-radius: var(--border-radius-accent);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-xs);
     padding: 6px;
 
     color: var(--color-text-primary);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
 
-    background-color: var(--color-bg-elevated-hover);
+    background-color: var(--color-bg-highlight);
 }

@@ -4,7 +4,7 @@ main {
 
 .capture-form,
 .capture-table {
-    padding: var(--padding-section-default);
+    padding: var(--space-3xl) var(--space-2xl);
 }
 
 @media (max-width: 900px) {
@@ -31,7 +31,7 @@ main {
 
 @media (max-width: 650px) {
     .capture-form {
-        padding: 40px 40px;
+        padding: var(--space-3xl) var(--space-3xl);
     }
 
     .protocol-grid {
@@ -45,7 +45,7 @@ main {
 
 @media (min-width: 650px) and (max-width: 1150px) {
     .capture-form {
-        padding: 40px 80px;
+        padding: var(--space-3xl) 80px;
     }
 
     .protocol-grid {
@@ -55,7 +55,7 @@ main {
 
 @media (min-width: 1150px) {
     .capture-form {
-        padding: 40px 130px;
+        padding: var(--space-3xl) 130px;
     }
 
     .protocol-grid {

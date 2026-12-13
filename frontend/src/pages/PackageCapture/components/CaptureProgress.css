@@ -1,14 +1,14 @@
 .form-capture-progress {
-    border-top: var(--border-top-default);
-    border-radius: var(--border-radius-default);
+    border-top: var(--border-top-card);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
-    gap: 8px;
-    padding: 30px;
+    gap: var(--space-sm);
+    padding: var(--space-2xl);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--box-shadow-default);
+    box-shadow: var(--shadow-card);
 }
 
 .progress-header {
@@ -28,11 +28,11 @@
 .progress-header
 .header-percentage {
     font-weight: bold;
-    color: var(--color-text-accent);
+    color: var(--color-accent);
 }
 
 .progress-capture {
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
     height: 5px;
     width: 100%;
     overflow: hidden;
@@ -42,7 +42,7 @@
 
 .progress-capture
 .capture-bar {
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
     height: 100%;
     transition: width 0.3s ease;
 }

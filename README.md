@@ -45,6 +45,7 @@ Aplicación web para la manipulación de paquetes de red aplicado a la unidad de
 - [Guía de GNS3](docs/guides/GNS3_GUIDE.md)
 - [Guía de Python](docs/guides/PYTHON_GUIDE.md)
 - [Guía de React + Vite](docs/guides/REACT_GUIDE.md)
+- [Guía de estilos](docs/guides/STYLES_GUIDE.md)
 
 ## 📄 Documentación técnica
 

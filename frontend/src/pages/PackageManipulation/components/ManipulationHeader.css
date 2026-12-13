@@ -3,13 +3,13 @@
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
     align-items: center; /* alinea horizontalmente */
-    gap: var(--gap-text-header);
-    padding: var(--padding-title-view-default);
+    gap: var(--space-xl);
+    padding: var(--padding-view-header);
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
     text-align: center;
 
-    background: var(--color-bg-image-view3);
+    background: linear-gradient(to top, var(--color-bg-base), var(--color-overlay-soft)), url('@assets/backgrounds/background-v14.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -28,16 +28,16 @@
 
 .manipulation-header
 .header-title {
-    font-size: var(--font-size-title-welcome);
+    font-size: var(--font-size-display);
 }
 
 .manipulation-header
 .header-title
 .title-manipulation {
-    color: var(--color-text-accent);
+    color: var(--color-accent);
 }
 
 .manipulation-header
 .header-summary {
-    font-size: var(--font-size-subtitle-welcome);
+    font-size: var(--font-size-3xl);
 }

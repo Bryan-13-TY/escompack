@@ -2,34 +2,34 @@
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
-    gap: 30px;
+    gap: var(--space-2xl);
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
     background-color: var(--color-bg-base);
 }
 
 .capture-form form {
-    border-top: var(--border-top-default);
-    border-radius: var(--border-radius-default);
+    border-top: var(--border-top-card);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 30px;
+    gap: var(--space-xl);
+    padding: var(--space-2xl);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--box-shadow-default);
+    box-shadow: var(--shadow-card);
 }
 
 form .form-packets {
     display: flex;
-    gap: 8px;
+    gap: var(--space-sm);
 }
 
 .form-packets
 .packets-input {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-sm);
 }
 
 .packets-input label {
@@ -38,26 +38,26 @@ form .form-packets {
 
 .packets-input input {
     border: none;
-    border-radius: var(--border-radius-default);
-    padding: var(--padding-input);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
 
     color: var(--color-text-primary);
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-elevated);
 }
 
 .packets-input input:hover {
-    background-color: var(--color-bg-elevated-hover);
+    background-color: var(--color-bg-highlight);
 }
 
 form .form-protocol {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
-    gap: 8px;
+    gap: var(--space-sm);
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
 }
 
 .form-protocol legend {
@@ -67,7 +67,7 @@ form .form-protocol {
 .form-protocol
 .protocol-grid {
     display: grid;
-    gap: 15px;
+    gap: var(--space-lg);
 }
 
 .protocol-grid

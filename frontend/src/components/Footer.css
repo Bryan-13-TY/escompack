@@ -1,12 +1,12 @@
 .application-footer {
     display: flex;
     flex-direction: column;
-    padding: var(--padding-header-footer);
+    padding: var(--space-md) var(--space-xl);
 
-    font-family: var(--font-kode);
+    font-family: var(--font-family-base);
     text-align: center;
 
-    background-color: var(--color-bg-header-footer);
+    background-color: var(--color-bg-chrome);
 }
 
 .application-footer
@@ -25,7 +25,7 @@
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-md);
 }
 
 .application-footer__version p {
@@ -33,24 +33,24 @@
 }
 
 .application-footer__version span {
-    padding: var(--padding-accent);
-    border-radius: var(--border-radius-accent);
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
     border-top: var(--border-top-accent);
 
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
 }
 
 .application-footer__content
 .application-footer__contact {
-    padding: var(--padding-accent);
+    padding: var(--space-xs);
     border-top: var(--border-top-accent);
-    border-radius: var(--border-radius-accent);
+    border-radius: var(--radius-md);
     border-color: var(--color-bg-elevated);
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: var(--gap-accent-interior);
+    gap: var(--space-xs);
 
     background-color: var(--color-bg-surface);
 }
@@ -59,15 +59,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: var(--border-radius-accent-interior);
-    padding: var(--padding-accent-interior);
+    border-radius: var(--radius-sm);
+    padding: 3px;
 
     color: var(--color-text-primary);
     text-decoration: none;
 }
 
 .application-footer__contact a:hover {
-    background-color: var(--color-bg-elevated-hover);
+    background-color: var(--color-bg-highlight);
 }
 
 @media (max-width: 899px) {
@@ -85,13 +85,13 @@
     .application-footer {
         justify-content: center;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-md);
     }
 
     .application-footer
     .application-footer__content {
         flex-direction: column;
-        gap: 10px;
+        gap: var(--space-md);
     }
 }
 

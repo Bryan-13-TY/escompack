@@ -3,12 +3,12 @@
     flex-direction: row;
     justify-content: space-between; /* se guarda para después */
     align-items: center;
-    padding: var(--padding-header-footer);
+    padding: var(--space-md) var(--space-xl);
     height: 60px;
 
-    font-family: var(--font-kode);
+    font-family: var(--font-family-base);
 
-    background-color: var(--color-bg-header-footer);
+    background-color: var(--color-bg-chrome);
 }
 
 .application-header
@@ -26,14 +26,14 @@
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-md);
 
     text-decoration: none;
 }
 
 .application-header__label
 .application-header__label-escom {
-    color: var(--color-text-accent);
+    color: var(--color-accent);
     font-style: italic;
 }
 
@@ -46,7 +46,7 @@
 .application-header__icon a:hover
 .application-header__label
 .application-header__label-pack {
-    color: var(--color-text-accent);
+    color: var(--color-accent);
 }
 
 .application-header__content
@@ -57,7 +57,7 @@
     align-items: center;
     margin: 0;
     padding: 0;
-    gap: 20px;
+    gap: var(--space-xl);
 
     text-align: center;
     list-style: none;
@@ -65,8 +65,8 @@
 
 .application-header__nav ul a {
     display: inline-block;
-    padding: 8px;
-    border-radius: var(--border-radius-nav);
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
 
     text-decoration: none;
     text-align: center;

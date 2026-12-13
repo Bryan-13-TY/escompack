@@ -7,12 +7,12 @@ main {
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
     align-items: center; /* alinea horizontalmente */
-    gap: 30px;
-    padding: var(--padding-title-view-default);
+    gap: var(--space-2xl);
+    padding: var(--padding-view-header);
     width: 100vw;
     height: 100vh;
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-base);
 }
@@ -28,7 +28,7 @@ main {
     flex-direction: column;
     justify-content: center; /* aliena verticalmente */
     align-items: center; /* alinea horizontalmente */
-    gap: 10px;
+    gap: var(--space-md);
 
     text-align: center;
 }
@@ -45,6 +45,6 @@ main {
 }
 
 .content-desc h2 {
-    font-size: 2.5rem;
+    font-size: var(--font-size-3xl);
     color: var(--color-text-primary);
 }

@@ -3,9 +3,9 @@
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
     align-items: center; /* alinea horizontalmente */
-    gap: 30px;
+    gap: var(--space-2xl);
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 }
 
 .capture-table h2 {
@@ -22,7 +22,7 @@
 
 .table table {
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
     border-collapse: collapse;
     width: 100%;
     min-width: 1200px; /* si es menor aparece el scroll */
@@ -60,13 +60,13 @@
     top: 0; /* barra desde arriba */
     width: 4px; /* grosor de la barra */
     height: 100%; /* ocupa todo el alto */
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
 
     transform: scaleY(0); /* estado inicial */
     transform-origin: bottom center;
     transition: 0.4s ease;
     
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
 }
 
 .table table tbody tr:hover
@@ -78,16 +78,16 @@
 
 .table table tbody tr td
 .table-protocol {
-    border-top: 2px solid var(--color-bg-accent-hover);
-    border-radius: var(--border-radius-default);
-    padding: var(--padding-label-focus);
+    border-top: var(--border-top-accent);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs) var(--space-sm);
 
-    color: var(--color-text-label-accent);
+    color: var(--color-text-primary);
     font-weight: bold;
 
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
 }
 
 .table table tbody tr:hover {
-    background-color: var(--color-bg-elevated-hover);
+    background-color: var(--color-bg-highlight);
 }

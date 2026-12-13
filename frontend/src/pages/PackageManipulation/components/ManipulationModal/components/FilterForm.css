@@ -1,19 +1,19 @@
 /* estilos para el form */
 .manipulation-form {
-    padding: var(--padding-default);
+    padding: var(--space-xl);
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-base);
 }
 
 .manipulation-form form  {
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 30px;
+    gap: var(--space-xl);
+    padding: var(--space-2xl);
 
     background-color: var(--color-bg-surface);
 }
@@ -24,9 +24,9 @@ form .form-modal-protocol {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
-    gap: 8px;
+    gap: var(--space-sm);
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
+    border-radius: var(--radius-md);
 }
 
 .form-modal-protocol legend {
@@ -36,7 +36,7 @@ form .form-modal-protocol {
 .form-modal-protocol
 .modal-protocol-grid {
     display: grid;
-    gap: 15px;
+    gap: var(--space-lg);
 }
 
 .modal-protocol-grid
@@ -47,14 +47,14 @@ form .form-modal-protocol {
 /* estilos para el input del form */
 form .form-modal-date {
     display: flex;
-    gap: 8px;
+    gap: var(--space-sm);
 }
 
 .form-modal-date
 .date-input {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-sm);
 }
 
 .date-input label {
@@ -63,17 +63,17 @@ form .form-modal-date {
 
 .date-input input {
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
-    padding: var(--padding-input);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
 
     color: var(--color-text-primary);
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-elevated);
 }
 
 .date-input input:hover {
-    border: var(--border-focus);
+    border: 2px solid var(--color-accent);
 }
 
 /*==============.
