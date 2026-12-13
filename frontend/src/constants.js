@@ -40,6 +40,20 @@ import darkUdpIcon from './assets/icons/icon-udp-dark.png';
 | CONSTANTES |
 `===========*/
 
+/** Versión de la aplicación que se muestra en el footer. */
+export const APP_VERSION = 'v2.4.2-stable';
+
+/** Correo de contacto, también recibe los reportes de problemas. */
+export const CONTACT_EMAIL = 'bgarciae1900@alumno.ipn.mx';
+
+/** Secciones de la aplicación en las que se puede reportar un problema. */
+export const REPORT_SECTIONS = [
+    'Captura de paquetes',
+    'Manipulación de paquetes',
+    'Construcción de topologías',
+    'Otro',
+];
+
 /**
  * Lista de protocolos que se pueden elegir en el formulario de
  * captura/filtro de paquetes.

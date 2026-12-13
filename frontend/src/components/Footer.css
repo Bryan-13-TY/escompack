@@ -1,114 +1,100 @@
 .application-footer {
     display: flex;
     flex-direction: column;
-    padding: var(--space-md) var(--space-xl);
+    gap: var(--space-2xl);
+    padding: var(--space-2xl) var(--space-xl) var(--space-md);
 
     font-family: var(--font-family-base);
-    text-align: center;
+    color: var(--color-text-primary);
 
     background-color: var(--color-bg-chrome);
 }
 
-.application-footer
 .application-footer__content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
+    gap: var(--space-2xl);
 
-    text-align: center;
-    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
 }
 
-.application-footer__content
-.application-footer__version {
+.application-footer__about {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
     gap: var(--space-md);
 }
 
-.application-footer__version p {
+.application-footer__brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+
+    font-size: var(--font-size-lg);
+    font-style: italic;
+}
+
+.application-footer__brand span {
+    color: var(--color-accent);
+}
+
+.application-footer__project {
+    color: var(--color-text-muted);
+}
+
+.application-footer__title {
+    margin: 0 0 var(--space-md);
+
+    font-size: var(--font-size-md);
+}
+
+.application-footer__resources ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
     margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.application-footer__resources a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+}
+
+.application-footer__resources a:hover {
+    color: var(--color-accent-hover);
+}
+
+.application-footer__bottom {
+    border-top: var(--border-default);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between; /* a los extremos */
+    align-items: center;
+    gap: var(--space-md);
+    padding-top: var(--space-md);
+}
+
+.application-footer__version {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
 }
 
 .application-footer__version span {
     padding: var(--space-xs);
     border-radius: var(--radius-md);
-    border-top: var(--border-top-accent);
 
     background-color: var(--color-accent);
 }
 
-.application-footer__content
-.application-footer__contact {
-    padding: var(--space-xs);
-    border-top: var(--border-top-accent);
-    border-radius: var(--radius-md);
-    border-color: var(--color-bg-elevated);
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-xs);
-
-    background-color: var(--color-bg-surface);
-}
-
-.application-footer__contact a {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: var(--radius-sm);
-    padding: 3px;
-
-    color: var(--color-text-primary);
-    text-decoration: none;
-}
-
-.application-footer__contact a:hover {
-    background-color: var(--color-bg-highlight);
-}
-
-@media (max-width: 899px) {
-    .application-footer
-    .application-footer__icon {
-        display: block;
-    }
-
-    .application-footer
-    .application-footer__content
-    .application-footer__main-icon {
-        display: none;
-    }
-
-    .application-footer {
-        justify-content: center;
-        align-items: center;
-        gap: var(--space-md);
-    }
-
-    .application-footer
-    .application-footer__content {
-        flex-direction: column;
-        gap: var(--space-md);
-    }
-}
-
 @media (min-width: 900px) {
-    .application-footer
-    .application-footer__icon {
-        display: none;
-    }
-
-    .application-footer
-    .application-footer__content
-    .application-footer__main-icon {
-        display: block;
-    }
-
-    .application-footer
     .application-footer__content {
-        flex-direction: row;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 4fr);
+        gap: var(--space-3xl);
     }
 }
