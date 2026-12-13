@@ -1,42 +1,82 @@
 import PropTypes from 'prop-types';
+import { faBarsProgress } from '@fortawesome/free-solid-svg-icons';
+
+import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
 
 import './CaptureProgress.css';
 
+/** Texto del indicador para cada estado de la captura. */
+const STATUS_LABELS = {
+    idle: 'Sin captura',
+    capturing: 'Capturando',
+    stopped: 'Detenida',
+    finished: 'Terminada',
+};
+
 /**
- * Componente que rederiza la barra de progreso de la captura de 
- * paquetes.
+ * Componente que rederiza el panel con el estado y la barra de
+ * progreso de la captura de paquetes.
  * 
  * @param {Object} props - Las propiedades del componente.
+ * @param {string} props.status - Estado de la captura.
  * @param {number} props.capturedCount - Paquetes capturados.
  * @param {number} props.totalPackets - Total de paquetes a capturar.
  * @param {number} props.percentage - Porcentaje de paquetes capturados.
  * @param {string} props.linkId - Enlace de GNS3 donde se captura.
+ * @param {string} props.protocol - Protocolo que se captura.
  * @returns {React.JSX.Element}
  */
 function CaptureProgress({
+    status,
     capturedCount,
     totalPackets,
     percentage,
-    linkId
+    linkId,
+    protocol,
 }) {
+    const indicator = (
+        <span role='status' className={`capture-progress__status capture-progress__status--${status}`}>
+            {STATUS_LABELS[status]}
+        </span>
+    );
+
     return (
-        <div className='capture-progress'>
-            <header className='capture-progress__header'>
-                <p className='capture-progress__label'>Proceso de captura</p>
+        <CapturePanel
+            title='Proceso de captura'
+            icon={faBarsProgress}
+            indicator={indicator}
+        >
+            <div className='capture-progress'>
                 <span className='capture-progress__percentage'>{percentage}%</span>
-            </header>
-            <div className='capture-progress__track'>
-                <div className='capture-progress__bar' style={{ width: `${percentage}%` }}></div>
+                <div className='capture-progress__track'>
+                    <div className='capture-progress__bar' style={{ width: `${percentage}%` }}></div>
+                </div>
+                <dl className='capture-progress__details'>
+                    <div className='capture-progress__detail'>
+                        <dt>Paquetes</dt>
+                        <dd>{capturedCount} / {totalPackets}</dd>
+                    </div>
+                    <div className='capture-progress__detail'>
+                        <dt>Protocolo</dt>
+                        <dd>{protocol ? protocol.toUpperCase() : '-'}</dd>
+                    </div>
+                    <div className='capture-progress__detail'>
+                        <dt>Enlace</dt>
+                        <dd title={linkId}>{linkId ? `${linkId.slice(0, 8)}...` : '-'}</dd>
+                    </div>
+                </dl>
+                <p className='capture-progress__note'>
+                    La captura se detiene sola al llegar {totalPackets > 0 ? `a ${totalPackets} paquetes` : 'al número de paquetes'} del protocolo elegido.
+                </p>
             </div>
-            <footer className='capture-progress__footer'>
-                <p className='capture-progress__total-packets'>{capturedCount} / {totalPackets} paquetes</p>
-                <span className='capture-progress__link-id'>Enlace: {linkId.slice(0, 8)}...</span>
-            </footer>
-        </div>
+        </CapturePanel>
     );
 }
 
 CaptureProgress.propTypes = {
+    /** Estado de la captura */
+    status: PropTypes.oneOf(['idle', 'capturing', 'stopped', 'finished']).isRequired,
+
     /** Paquetes capturados */
     capturedCount: PropTypes.number.isRequired,
 
@@ -48,6 +88,9 @@ CaptureProgress.propTypes = {
 
     /** Enlace de GNS3 donde se captura */
     linkId: PropTypes.string.isRequired,
+
+    /** Protocolo que se captura */
+    protocol: PropTypes.string.isRequired,
 };
 
 export default CaptureProgress;

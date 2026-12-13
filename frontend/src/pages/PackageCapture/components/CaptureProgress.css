@@ -1,67 +1,92 @@
 .capture-progress {
-    border-top: var(--border-top-card);
+    border: var(--border-default);
     border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    gap: var(--space-sm);
-    padding: var(--space-2xl);
+    gap: var(--space-md);
+    padding: var(--space-xl);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-card);
 }
 
-.capture-progress__header {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between; /* header a los extremos */
-    align-items: center; /* alinea verticalmente */
-}
+/* indicador del estado, en el header del panel */
+.capture-progress__status {
+    border-radius: var(--radius-md);
+    padding: var(--space-xs) var(--space-sm);
 
-.capture-progress__header
-.capture-progress__label {
-    margin: 0;
-    
     color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
 }
 
-.capture-progress__header
+.capture-progress__status--idle {
+    background-color: var(--color-bg-highlight);
+}
+
+.capture-progress__status--capturing {
+    background-color: var(--color-success);
+}
+
+.capture-progress__status--stopped {
+    background-color: var(--color-danger);
+}
+
+.capture-progress__status--finished {
+    background-color: var(--color-accent);
+}
+
 .capture-progress__percentage {
+    align-self: flex-end;
+
     font-weight: bold;
     color: var(--color-accent);
 }
 
 .capture-progress__track {
     border-radius: var(--radius-md);
-    height: 5px;
+    height: 8px;
     width: 100%;
     overflow: hidden;
 
     background-color: var(--color-bg-elevated);
 }
 
-.capture-progress__track
 .capture-progress__bar {
-    background-color: var(--color-accent);
     height: 100%;
+
+    background-color: var(--color-accent);
+
     transition: width 0.3s ease;
 }
 
-.capture-progress__footer {
+.capture-progress__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin: var(--space-md) 0;
+}
+
+.capture-progress__detail {
     display: flex;
     flex-direction: row;
-    justify-content: space-between; /* footer a los extremos */
-    align-items: center; /* alinea verticalmente */
+    justify-content: space-between; /* dato a los extremos */
+    gap: var(--space-md);
+
+    color: var(--color-text-secondary);
 }
 
-.capture-progress__footer
-.capture-progress__total-packets {
+.capture-progress__detail dd {
     margin: 0;
 
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
+    font-weight: bold;
 }
 
-.capture-progress__footer
-.capture-progress__link-id {
+.capture-progress__note {
+    border-top: var(--border-default);
+    margin: 0;
+    padding-top: var(--space-lg);
+
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
 }

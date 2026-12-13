@@ -1,0 +1,42 @@
+/* mismo estilo que la ventana modal del filtro de capturas */
+.capture-panel {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden; /* recorta el header en las esquinas */
+    min-width: 0; /* permite encoger el panel dentro de la grilla */
+
+    font-family: var(--font-family-base);
+
+    background-color: var(--color-bg-base);
+}
+
+.capture-panel__header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap; /* el indicador baja si no cabe */
+    justify-content: space-between; /* a los extremos */
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-xl);
+
+    background-color: var(--color-bg-chrome);
+}
+
+.capture-panel__heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+
+    color: var(--color-accent);
+}
+
+.capture-panel__title {
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+}
+
+.capture-panel__body {
+    padding: var(--space-xl);
+}

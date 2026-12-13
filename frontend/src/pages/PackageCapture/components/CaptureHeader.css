@@ -1,43 +1,27 @@
+/* sin fondo, para que se vea el fondo animado de la vista */
 .capture-header {
     display: flex;
     flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    align-items: center; /* alinea horizontalmente */
-    gap: var(--space-xl);
-    padding: var(--padding-view-header);
-
-    font-family: var(--font-family-base);
-    text-align: center;
-
-    background: linear-gradient(to top, var(--color-bg-base), var(--color-overlay-soft)), url('@assets/backgrounds/background-v8.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    gap: var(--space-md);
+    padding: var(--space-xl) 0;
 }
 
-.capture-header h1, p {
-    margin: 0;
-}
-
-.capture-header
-.capture-header__title,
-.capture-header
-.capture-header__summary {
-    color: var(--color-text-primary);
-}
-
-.capture-header
 .capture-header__title {
-    font-size: var(--font-size-display);
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: clamp(2rem, 4vw, 3rem); /* se adapta al ancho */
+    line-height: 1.2;
 }
 
-.capture-header
-.capture-header__title
 .capture-header__title-accent {
     color: var(--color-accent);
 }
 
-.capture-header
 .capture-header__summary {
-    font-size: var(--font-size-3xl);
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
 }

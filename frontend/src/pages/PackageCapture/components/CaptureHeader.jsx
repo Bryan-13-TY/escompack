@@ -12,7 +12,7 @@ function CaptureHeader() {
                 Módulo de <span className='capture-header__title-accent'>Captura de paquetes</span>
             </h1>
             <p className='capture-header__summary'>
-                Captura un paquetes de red y ve un resumen de ello
+                Captura el tráfico de un enlace de GNS3 y obsérvalo en tiempo real..
             </p>
         </header>
     );
