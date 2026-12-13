@@ -42,6 +42,7 @@ function PackageCapture() {
                         protocolSelected={protocolSelected}
                         setProtocolSelected={setProtocolSelected}
                     />
+                    {/* TODO: dar estilos a capture-form__error, el texto sale en negro y casi no se lee */}
                     {error && <p className='capture-form__error' role='alert'>{error}</p>}
                     {(isCapturing || packets.length > 0) && (
                         <CaptureProgress

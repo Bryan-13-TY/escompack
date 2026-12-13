@@ -9,7 +9,7 @@ pantallas o componentes nuevos.
 frontend/src/styles/
 ├── index.css           # punto de entrada, lo importa main.jsx
 ├── fonts.css           # fuentes tipográficas
-├── base.css            # estilos de html, body y *
+├── base.css            # estilos de html, body, * y barras de scroll
 └── tokens/
     ├── colors.css      # paleta y roles de color
     ├── layout.css      # espaciado, radios, bordes, sombras y efectos
