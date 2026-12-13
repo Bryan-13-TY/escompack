@@ -4,7 +4,7 @@ import './FilterModalFooter.css';
 
 function FilterModalFooter({ onClick, }) {
     return (
-        <footer className="modal-footer">
+        <footer className="manipulation-modal__footer">
             <Button
                 buttonText='Cerrar'
                 type='button'

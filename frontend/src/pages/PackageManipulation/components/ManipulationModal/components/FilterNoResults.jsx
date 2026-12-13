@@ -12,9 +12,9 @@ import './FilterNoResults.css';
 function FilterNoResults() {
     return (
         <div className='manipulation-no-results'>
-            <div className='no-results-content'>
-                <FontAwesomeIcon className='content-icon' icon={faFaceDizzy} size='5x'/>
-                <div className='content'>
+            <div className='manipulation-no-results__content'>
+                <FontAwesomeIcon className='manipulation-no-results__icon' icon={faFaceDizzy} size='5x'/>
+                <div className='manipulation-no-results__message'>
                     <p>404</p>
                     <p>No se encontraron capturas</p>
                 </div>

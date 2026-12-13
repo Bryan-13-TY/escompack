@@ -14,7 +14,7 @@ function PacketsTable({ packets }) {
     return (
         <section className='capture-table'>
             <h2>Paquetes capturados</h2>
-            <div className='table'>
+            <div className='capture-table__wrapper'>
                 <table>
                     <thead>
                         <tr>
@@ -29,9 +29,9 @@ function PacketsTable({ packets }) {
                     <tbody>
                         {packets.map((pkt) => (
                             <tr key={pkt.number}>
-                                <td className='table-bar'>{pkt.number}</td>
+                                <td className='capture-table__bar'>{pkt.number}</td>
                                 <td>{pkt.length}</td>
-                                <td><span className='table-protocol'>{pkt.protocol.toUpperCase()}</span></td>
+                                <td><span className='capture-table__protocol'>{pkt.protocol.toUpperCase()}</span></td>
                                 <td>{pkt.source}</td>
                                 <td>{pkt.destination}</td>
                                 <td>{pkt.summary}</td>

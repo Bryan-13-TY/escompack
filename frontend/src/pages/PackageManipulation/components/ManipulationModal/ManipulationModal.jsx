@@ -52,7 +52,7 @@ function FilterModal({ onClick }) {
                             />
                         </div>
                         <div className='manipulation-results'>
-                            <div className='results-scroll'>
+                            <div className='manipulation-results__list'>
                                 {captures.map((capture) => (
                                     <FilterResults
                                         key={capture.captured_at}

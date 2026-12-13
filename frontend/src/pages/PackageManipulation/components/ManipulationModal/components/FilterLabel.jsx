@@ -20,9 +20,9 @@ function FilterLabel({ results, protocol, date, }) {
     const dateIsEmpty = !date || date.trim() === '';
 
     return (
-       <div className='label-information'>
-            <FontAwesomeIcon icon={faSquarePollHorizontal} size='1x' className='information-results-icon' />
-            <div className='results'>
+       <div className='manipulation-label__content'>
+            <FontAwesomeIcon icon={faSquarePollHorizontal} size='1x' className='manipulation-label__icon' />
+            <div className='manipulation-label__results'>
                 <p>{results} capturas encontradas</p>
                 <p>
                     {!protocolIsEmpty && (

@@ -1,78 +1,119 @@
 import { useState, useEffect, useRef } from "react";
 
-import axios  from "axios";
+import axios from 'axios';
+
+const API_BASE = '/api/capture';
 
 /**
- * Hook para gestionar la captuar de paquetes de red en tiempo real.
- * 
- * Maneja la integración HTTP con `/api/capture/` y conecta un
- * Websocket en `ws://.../ws/capture` para ir acumulando los
- * paquetes recibidos.
- * 
+ * Convierte un error de Axios en un mensaje para el usuario.
+ *
+ * @param {import('axios').AxiosError} error - Error de la petición.
+ * @returns {string}
+ */
+function getErrorMessage(error) {
+    const detail = error.response?.data?.detail;
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) return 'Revisa los datos del formulario';
+    return 'No se pudo iniciar la captura';
+}
+
+/**
+ * Hook para gestionar la captura de paquetes de red en tiempo real.
+ *
+ * Inicia la captura con `POST /api/capture/start` y recibe los
+ * paquetes por Server-Sent Events (`EventSource`) desde
+ * `/api/capture/{id}/stream`.
+ *
  * @example
- * const { packets, isCapturing, progressPercentaje, startCapture } =
- * usePacketCapture();
+ * const { packets, isCapturing, error, startCapture } = usePacketCapture();
  */
 export function usePacketCapture() {
     const [protocolSelected, setProtocolSelected] = useState('tcp');
     const [packets, setPackets] = useState([]);
-    const [totalPackets, setTotalPackets] = useState(0); 
+    const [totalPackets, setTotalPackets] = useState(0);
     const [isCapturing, setIsCapturing] = useState(false);
-    const wsRef = useRef(null);
+    const [linkId, setLinkId] = useState('');
+    const [error, setError] = useState(null);
+    const sourceRef = useRef(null);
+    const sessionIdRef = useRef(null);
 
-    // cerrar conexión WebSocket al salir de la vista
-    useEffect(() => {
-        return () => wsRef.current?.close(); // cerrar conexión al salir de la vista
-    }, []);
+    const closeStream = () => {
+        sourceRef.current?.close();
+        sourceRef.current = null;
+    };
 
-    // iniciar la captura
+    // Al salir de la vista se cierra el flujo; el backend detecta la
+    // desconexión y detiene la captura.
+    useEffect(() => () => sourceRef.current?.close(), []);
+
+    const openStream = (sessionId) => {
+        const source = new EventSource(`${API_BASE}/${sessionId}/stream`);
+        sourceRef.current = source;
+
+        source.addEventListener('packet', (event) => {
+            setPackets((prev) => [...prev, JSON.parse(event.data)]);
+        });
+
+        source.addEventListener('capture_finished', () => {
+            closeStream();
+            setIsCapturing(false);
+        });
+
+        source.addEventListener('capture_error', (event) => {
+            closeStream();
+            setError(JSON.parse(event.data).message);
+            setIsCapturing(false);
+        });
+
+        // Sin esto, EventSource reintentaría la conexión solo.
+        source.onerror = () => {
+            closeStream();
+            setError('Se perdió la conexión con el servidor.');
+            setIsCapturing(false);
+        };
+    };
+
     const startCapture = async (e) => {
         e.preventDefault();
 
         const formData = new FormData(e.target);
-        // recuperamos el número de paquetes desde el formulario
         const packetsRequested = Number(formData.get('input-packets-number'));
+        const link = String(formData.get('input-link-id')).trim();
 
-        const data = {
-            packets: formData.get('input-packets-number'),
-            // pasamos el valor del estado directamente
-            protocol: protocolSelected,
-        }
-
-        // guardamos el total de paquetes solicitados en el estado
-        setTotalPackets(packetsRequested);
-        // limpiamos la captura anterior
+        closeStream();
+        setError(null);
         setPackets([]);
-        // marcamos que empezó la captura
+        setTotalPackets(packetsRequested);
+        setLinkId(link);
         setIsCapturing(true);
 
-        // avisamos a la API que inicie la captura
-        await axios.post('/api/capture/start', data);
-
-        // abrimos el WebSocket paar recibir los paquetes
-        wsRef.current = new WebSocket(`ws://${window.location.host}/ws/capture/`);
-        wsRef.current.onmessage = (event) => {
-            const message = JSON.parse(event.data);
-
-            if (message.event === 'capture_finished') {
-                setIsCapturing(false); // deshabilitamos 'detener'
-                console.log('Captura finalizada');
-                return;
-            }
-
-            // agrega el nuevo paquete a la tabla
-            setPackets((prev) => [...prev, message]);
-        };
+        try {
+            const { data } = await axios.post(`${API_BASE}/start`, {
+                project_id: String(formData.get('input-project-id')).trim(),
+                link_id: link,
+                packets: packetsRequested,
+                protocol: protocolSelected,
+            });
+            sessionIdRef.current = data.session_id;
+            openStream(data.session_id);
+        } catch (err) {
+            setError(getErrorMessage(err));
+            setIsCapturing(false);
+        }
     };
 
-    // detener la captura
     const stopCapture = async () => {
-        await axios.post('/api/capture/stop');
-    }
+        if (!sessionIdRef.current) return;
+        try {
+            // El cierre llega por el flujo con `capture_finished`.
+            await axios.post(`${API_BASE}/${sessionIdRef.current}/stop`);
+        } catch {
+            setError('No se pudo detener la captura.');
+        }
+    };
 
-    // porcentaje calculado
-    const progressPercentaje = totalPackets > 0
-        ? Math.round((packets.length / totalPackets) * 100)
+    const progressPercentage = totalPackets > 0
+        ? Math.min(100, Math.round((packets.length / totalPackets) * 100))
         : 0;
 
     return {
@@ -81,7 +122,9 @@ export function usePacketCapture() {
         packets,
         totalPackets,
         isCapturing,
-        progressPercentaje,
+        linkId,
+        error,
+        progressPercentage,
         startCapture,
         stopCapture,
     };

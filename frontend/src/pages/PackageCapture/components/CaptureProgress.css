@@ -1,38 +1,38 @@
-.form-capture-progress {
-    border-top: var(--border-top-default);
-    border-radius: var(--border-radius-default);
+.capture-progress {
+    border-top: var(--border-top-card);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
-    gap: 8px;
-    padding: 30px;
+    gap: var(--space-sm);
+    padding: var(--space-2xl);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--box-shadow-default);
+    box-shadow: var(--shadow-card);
 }
 
-.progress-header {
+.capture-progress__header {
     display: flex;
     flex-direction: row;
     justify-content: space-between; /* header a los extremos */
     align-items: center; /* alinea verticalmente */
 }
 
-.progress-header
-.header-label {
+.capture-progress__header
+.capture-progress__label {
     margin: 0;
     
     color: var(--color-text-primary);
 }
 
-.progress-header
-.header-percentage {
+.capture-progress__header
+.capture-progress__percentage {
     font-weight: bold;
-    color: var(--color-text-accent);
+    color: var(--color-accent);
 }
 
-.progress-capture {
-    border-radius: var(--border-radius-default);
+.capture-progress__track {
+    border-radius: var(--radius-md);
     height: 5px;
     width: 100%;
     overflow: hidden;
@@ -40,28 +40,28 @@
     background-color: var(--color-bg-elevated);
 }
 
-.progress-capture
-.capture-bar {
-    background-color: var(--color-bg-accent);
+.capture-progress__track
+.capture-progress__bar {
+    background-color: var(--color-accent);
     height: 100%;
     transition: width 0.3s ease;
 }
 
-.progress-footer {
+.capture-progress__footer {
     display: flex;
     flex-direction: row;
     justify-content: space-between; /* footer a los extremos */
     align-items: center; /* alinea verticalmente */
 }
 
-.progress-footer
-.footer-total-packets {
+.capture-progress__footer
+.capture-progress__total-packets {
     margin: 0;
 
     color: var(--color-text-secondary);
 }
 
-.progress-footer
-.footer-interface {
+.capture-progress__footer
+.capture-progress__link-id {
     color: var(--color-text-secondary);
 }

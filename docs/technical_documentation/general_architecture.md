@@ -102,11 +102,10 @@ frontend/
 │   ├── components/
 │   ├── hooks/                  # Logica reutilizable (modo oscuro/claro)
 │   ├── pages/                  # Vistas de la aplicación (Home, PackageCapture, ...)
-│   ├── styles/                 # Estilos centralizados
+│   ├── styles/                 # Estilos globales y tokens (ver docs/guides/STYLES_GUIDE.md)
 │   ├── App.css
 │   ├── App.jsx                 # Enrutador principal (React Router)
 │   ├── constants.js            # Configuración de componentes
-│   ├── index.css
 │   └── main.jsx
 ├── Dockerfile
 ├── index.html

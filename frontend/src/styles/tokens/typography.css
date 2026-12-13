@@ -1,0 +1,15 @@
+/*=====================.
+| TOKENS DE TIPOGRAFÍA |
+`=====================*/
+
+:root {
+    --font-family-base: 'Kode Mono Variable', monospace;
+
+    --font-size-sm: 0.8rem; /* etiquetas y datos secundarios */
+    --font-size-md: 1rem; /* texto normal */
+    --font-size-lg: 1.2rem; /* introducción de una sección */
+    --font-size-xl: 1.5rem; /* título de una tarjeta */
+    --font-size-2xl: 2rem; /* título de una sección */
+    --font-size-3xl: 2.5rem; /* subtítulo de una vista */
+    --font-size-display: clamp(3rem, 6vw, 6rem); /* título de una vista, se adapta al ancho */
+}

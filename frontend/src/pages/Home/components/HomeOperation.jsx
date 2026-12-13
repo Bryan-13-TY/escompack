@@ -15,14 +15,14 @@ function HomeOperationCards() {
     return (
         <section className='home-operation-cards'>
             <div className='home-operation-cards__title-section'>
-                <div className='title'>
+                <div className='home-operation-cards__title'>
                     <FontAwesomeIcon
                         icon={faThumbTack}
                         size='2x'
                     />
                     <h2>Funciones principales</h2>
                 </div>
-                <p className='description'>Elije tu punto de partida. Capturar, manipular paquetes de red o construir tu propia topología en GNS3 ¡Todo en un mismo lugar en <span>ESCOM</span>Pack!.</p>
+                <p className='home-operation-cards__description'>Elije tu punto de partida. Capturar, manipular paquetes de red o construir tu propia topología en GNS3 ¡Todo en un mismo lugar en <span>ESCOM</span>Pack!.</p>
             </div>
             <div className='home-operation-cards__content-section'>
                 <OperationCard

@@ -1,0 +1,35 @@
+/*==============================================.
+| TOKENS DE ESPACIADO, BORDES, SOMBRAS Y EFECTOS |
+`==============================================*/
+
+:root {
+    /* espaciado: para gap, padding y margin */
+    --space-xs: 5px;
+    --space-sm: 8px;
+    --space-md: 10px;
+    --space-lg: 15px;
+    --space-xl: 20px;
+    --space-2xl: 30px;
+    --space-3xl: 40px;
+
+    /* padding del encabezado de una vista */
+    --padding-view-header: 90px 30px;
+
+    /* radios */
+    --radius-sm: 5px; /* elementos dentro de otro con --radius-md */
+    --radius-md: 10px; /* radio por defecto */
+
+    /* bordes completos */
+    --border-default: 2px solid var(--color-bg-elevated); /* contorno de paneles, inputs y tablas */
+
+    /* bordes superiores, dan la sensación de relieve */
+    --border-top-card: 3px solid var(--color-border); /* tarjetas y paneles */
+    --border-top-control: 2px solid var(--color-border); /* botones neutros */
+    --border-top-accent: 2px solid var(--color-accent-border); /* etiquetas con fondo de marca */
+
+    /* sombras */
+    --shadow-card: 5px 5px 10px -1px var(--color-bg-chrome);
+
+    /* efectos */
+    --transform-pressed: scale(0.95); /* elemento al hacer clic (:active) */
+}

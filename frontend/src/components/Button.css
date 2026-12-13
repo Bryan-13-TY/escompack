@@ -1,46 +1,46 @@
 .custom-btn {
     border: none;
-    border-radius: var(--border-radius-default);
-    padding: var(--padding-buttom-icon);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
     
     text-align: center;
-    color: var(--color-text-button-default);
-    font-family: var(--font-family-default);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-base);
     cursor: pointer;
 
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
 }
 
 .custom-btn:hover {
-    color: var(--color-text-button-hover);
+    color: var(--color-text-strong);
 
-    background-color: var(--color-bg-accent-hover);
+    background-color: var(--color-accent-hover);
 
     transition: transform 0.2s ease;
 }
 
 .custom-btn:active {
-    transform: var(--transform-scale-default);
+    transform: var(--transform-pressed);
 }
 
-.start-capture {
-    border-top: var(--border-top-start-capture);
+.custom-btn--start-capture {
+    border-top: 3px solid var(--color-success-border);
 
-    background-color: var(--color-bg-start-capture);
+    background-color: var(--color-success);
 }
 
-.start-capture:hover {
-    background-color: var(--color-bg-start-capture-hover);
+.custom-btn--start-capture:hover {
+    background-color: var(--color-success-hover);
 }
 
-.stop-capture {
-    border-top: var(--border-top-stop-capture);
+.custom-btn--stop-capture {
+    border-top: 3px solid var(--color-danger-border);
 
-    background-color: var(--color-bg-stop-capture);
+    background-color: var(--color-danger);
 }
 
-.stop-capture:hover {
-    background-color: var(--color-bg-stop-capture-hover);
+.custom-btn--stop-capture:hover {
+    background-color: var(--color-danger-hover);
 }
 
 .custom-btn span {
@@ -48,7 +48,7 @@
     flex-direction: row;
     justify-content: center; /* alinea horizontalmente */
     align-items: center; /* alinea verticalmente */
-    gap: 5px;
+    gap: var(--space-xs);
 }
 
 span p {
@@ -56,16 +56,16 @@ span p {
 }
 
 .custom-btn
-.animate-icon {
+.custom-btn__icon--animated {
     transition: transform 0.4s ease;
 }
 
 .custom-btn:hover
-.move-to-right {
+.custom-btn__icon--move-right {
     transform: translateX(5px);
 }
 
 .custom-btn:hover
-.move-to-left {
+.custom-btn__icon--move-left {
     transform: translateX(-5px);
 }

@@ -1,12 +1,12 @@
-.application-hamburguer-menu
-.application-hamburguer-menu__button {
+.hamburguer-menu
+.hamburguer-menu__button {
     display: flex;
     justify-content: center;
     align-items: center;
     border: none;
-    border-top: var(--border-top-button);
-    border-radius: var(--border-radius-button);
-    padding: var(--padding-button);
+    border-top: var(--border-top-control);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs);
 
     color: var(--color-text-primary);
     cursor: pointer;
@@ -17,58 +17,58 @@
     transition: transform 0.2s ease;
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__button:hover {
+.hamburguer-menu
+.hamburguer-menu__button:hover {
     background-color: var(--color-bg-elevated);
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__button:active {
-    transform: var(--transform-scale-default);
+.hamburguer-menu
+.hamburguer-menu__button:active {
+    transform: var(--transform-pressed);
 }
 
-.application-hamburguer-menu
-.application-hamburguer-menu__nav {
-    border: var(--border-default);
-    border-radius: 10px;
+.hamburguer-menu
+.hamburguer-menu__nav {
+    border: 2px solid var(--color-bg-surface);
+    border-radius: var(--radius-md);
     position: absolute;
     z-index: 20;
-    padding: 5px;
-    margin-top: 10px;
+    padding: var(--space-xs);
+    margin-top: var(--space-md);
 
-    background-color: var(--color-bg-header-footer);
-    box-shadow: var(--box-shadow-default);
+    background-color: var(--color-bg-chrome);
+    box-shadow: var(--shadow-card);
 }
 
-.application-hamburguer-menu__nav ul {
+.hamburguer-menu__nav ul {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: left;
     margin: 0;
     padding: 0;
-    gap: 5px;
+    gap: var(--space-xs);
 
     list-style: none;
 }
 
-.application-hamburguer-menu__nav ul a {
-    border-radius: 10px;
+.hamburguer-menu__nav ul a {
+    border-radius: var(--radius-md);
     display: inline-block;
-    padding: 8px;
+    padding: var(--space-sm);
 
     text-decoration: none;
     color: var(--color-text-primary);
 }
 
-.application-hamburguer-menu__nav ul a:hover {
+.hamburguer-menu__nav ul a:hover {
     background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
 }
 
 @media (max-width: 1079px) {
     .application-header
     .application-header__content
-    .application-hamburguer-menu {
+    .hamburguer-menu {
         display: inline-block;
     }
 }
@@ -76,7 +76,7 @@
 @media (min-width: 1080px) {
     .application-header
     .application-header__content
-    .application-hamburguer-menu {
+    .hamburguer-menu {
         display: none;
     }
 }

@@ -39,14 +39,14 @@ function OperationCard({
     pageLink,
 }) {
     return (
-        <Link className='home-operation-card' to={pageLink}>
-            <header className='home-operation-card-header'>
-                <FontAwesomeIcon className='header-icon' icon={icon} size='2x' />
-                <FontAwesomeIcon className='header-expand-icon' icon={faArrowUpRightFromSquare} />
+        <Link className='operation-card' to={pageLink}>
+            <header className='operation-card__header'>
+                <FontAwesomeIcon className='operation-card__icon' icon={icon} size='2x' />
+                <FontAwesomeIcon className='operation-card__expand-icon' icon={faArrowUpRightFromSquare} />
             </header>
-            <div className='home-operation-card-content'>
-                <p className='content-title'>{title}</p>
-                <p className='content-description'>{description}</p>
+            <div className='operation-card__content'>
+                <p className='operation-card__title'>{title}</p>
+                <p className='operation-card__description'>{description}</p>
             </div>
         </Link>
     );

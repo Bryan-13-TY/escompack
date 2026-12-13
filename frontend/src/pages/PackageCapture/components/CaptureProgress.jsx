@@ -10,35 +10,31 @@ import './CaptureProgress.css';
  * @param {number} props.capturedCount - Paquetes capturados.
  * @param {number} props.totalPackets - Total de paquetes a capturar.
  * @param {number} props.percentage - Porcentaje de paquetes capturados.
- * @param {string} props.networkInterface - Interfaz por donde se hace la captura.
+ * @param {string} props.linkId - Enlace de GNS3 donde se captura.
  * @returns {React.JSX.Element}
  */
 function CaptureProgress({
     capturedCount,
     totalPackets,
-    percentaje,
-    networkInterface = 'enp0s8',
+    percentage,
+    linkId
 }) {
     return (
-        <div className='form-capture-progress'>
-            <header className='progress-header'>
-                <p className='header-label'>Proceso de captura</p>
-                <span className='header-percentage'>{percentaje}%</span>
+        <div className='capture-progress'>
+            <header className='capture-progress__header'>
+                <p className='capture-progress__label'>Proceso de captura</p>
+                <span className='capture-progress__percentage'>{percentage}%</span>
             </header>
-            <div className='progress-capture'>
-                <div className='capture-bar' style={{ width: `${percentaje}%`}}></div>
+            <div className='capture-progress__track'>
+                <div className='capture-progress__bar' style={{ width: `${percentage}%` }}></div>
             </div>
-            <footer className='progress-footer'>
-                <p className='footer-total-packets'>{capturedCount} / {totalPackets} paquetes</p>
-                <span className='footer-interface'>Interfaz: {networkInterface}</span>
+            <footer className='capture-progress__footer'>
+                <p className='capture-progress__total-packets'>{capturedCount} / {totalPackets} paquetes</p>
+                <span className='capture-progress__link-id'>Enlace: {linkId.slice(0, 8)}...</span>
             </footer>
         </div>
     );
 }
-
-CaptureProgress.defaultProps = {
-    networkInterface: 'enp0s8',
-};
 
 CaptureProgress.propTypes = {
     /** Paquetes capturados */
@@ -50,8 +46,8 @@ CaptureProgress.propTypes = {
     /** Porcentaje de paquetes capturados */
     percentage: PropTypes.number.isRequired,
 
-    /** Interfaz por donde se hace la captura */
-    networkInterface: PropTypes.string.isRequired,
+    /** Enlace de GNS3 donde se captura */
+    linkId: PropTypes.string.isRequired,
 };
 
 export default CaptureProgress;

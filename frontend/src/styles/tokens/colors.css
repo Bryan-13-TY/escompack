@@ -1,38 +1,54 @@
-/*=========================================.
-| TOKENS PARA LOS COLORES DE LA APLICACIÓN |
-`=========================================*/
+/*=====================.
+| TOKENS DE COLOR      |
+`=====================*/
 
 :root {
-    /* colores principales */
-    --color-bg-header: #070b10; /* fondo para el header y el footer */
-    --color-bg-base: #0c131d; /* fondo de todas las vistas */
-    --color-bg-surface: #111926; /* fondo para tarjetas u otros elementos */
-    --color-bg-elevated: #172234; /* fondo para elementos sobre el anterior */
-    --color-bg-elevated-hover: #1e2c44; /* fondos hover para el anterior */
-    --color-bg-elevated-hover-hover: #263756;
-    --color-bg-opaque: rgb(12, 19, 29, 0.2); /* fondo transparente para bienvenidas */
-    --color-bg-accent: #0080d0; /* fondo para botones con icono */
-    --color-bg-accent-hover: #0398f4; /* fondo para botones con icono al hacer hover */
+    /*
+    Paleta: valores en bruto. NO se usan en los componentes, solo
+    sirven para definir los roles de abajo.
+    */
+    --navy-950: #0a1018;
+    --navy-900: #0c131d;
+    --navy-800: #111926;
+    --navy-700: #172234;
+    --navy-600: #1e2c44;
+    --navy-500: #263756;
+    --blue-500: #0080d0;
+    --blue-400: #0398f4;
+    --blue-300: #3db5ff;
 
-    --color-border-default: #141f30; /* borde principal de las tarjetas */
-    --color-border-default-hover: #003b60; /* borde al haacer hover a tarjetas */
+    /* fondos, del más profundo al más cercano al usuario */
+    --color-bg-chrome: var(--navy-950); /* barras: header, footer y extremos de un modal */
+    --color-bg-base: var(--navy-900); /* fondo de las vistas */
+    --color-bg-surface: var(--navy-800); /* tarjetas, paneles y formularios */
+    --color-bg-elevated: var(--navy-700); /* elementos sobre un panel: inputs, filas */
+    --color-bg-highlight: var(--navy-600); /* hover o selección de lo anterior */
 
-    --color-text-primary: #dedede; /* color principal para textos */
-    --color-text-secondary: #d3d3d3; /* color secundario para textos */
-    --color-text-accent: #0080d0; /* color para resaltar texto o colores */
+    /* capas semitransparentes */
+    --color-overlay-soft: rgb(12, 19, 29, 0.2); /* extremo claro de un degradado sobre una imagen */
+    --color-overlay-modal: #000000aa; /* fondo oscuro detrás de un modal */
 
-    /* colores secundarios */
-    --color-text-button-default: #dedede; /* color del texto para botones */
-    --color-text-button-hover: #ffffff; /* color del texto para botones al hacer hover */
-    --color-bg-image-view1: linear-gradient(to top, var(--color-bg-base), var(--color-bg-opaque)), url('../../assets/backgrounds/background-v9.jpg');
-    --color-bg-image-view2: linear-gradient(to top, var(--color-bg-base), var(--color-bg-opaque)), url('../../assets/backgrounds/background-v8.jpg');
-    --color-bg-image-view3: linear-gradient(to top, var(--color-bg-base), var(--color-bg-opaque)), url('../../assets/backgrounds/background-v14.jpg');
-    --color-bg-blur: #000000aa;
-    --color-text-label-accent: #dedede;
+    /* bordes */
+    --color-border: var(--navy-600);
+    --color-border-strong: var(--navy-500); /* borde sobre --color-bg-highlight */
 
-    /* colores para los botones de captura */
-    --color-bg-start-capture: #016301;
-    --color-bg-stop-capture: #ca0606;
-    --color-bg-start-capture-hover: #038903;
-    --color-bg-stop-capture-hover: #e30606;
+    /* color de marca */
+    --color-accent: var(--blue-500); /* botones, iconos y texto resaltado */
+    --color-accent-hover: var(--blue-400); /* fondo de un botón al hacer hover */
+    --color-accent-border: var(--blue-300); /* borde de elementos con fondo de marca */
+
+    /* textos */
+    --color-text-primary: #dedede;
+    --color-text-secondary: #d3d3d3; /* información de apoyo */
+    --color-text-strong: #ffffff; /* texto de un botón al hacer hover */
+
+    /* acciones de iniciar o confirmar */
+    --color-success: #016301;
+    --color-success-hover: #038903;
+    --color-success-border: #03ba03;
+
+    /* acciones de detener o eliminar, y errores */
+    --color-danger: #ca0606;
+    --color-danger-hover: #e30606;
+    --color-danger-border: #ff1f1f;
 }

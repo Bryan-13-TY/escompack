@@ -25,7 +25,7 @@ import './ProtocolInput.css';
  * @returns {React.JSX.Element}
  */
 function ProtocolInput({ id, icon, label, isSelected, onSelect }) {
-    const className = isSelected ? 'target-protocol selected' : 'target-protocol';
+    const className = isSelected ? 'protocol-input protocol-input--selected' : 'protocol-input';
 
     return (
         <label className={className}>
@@ -38,7 +38,7 @@ function ProtocolInput({ id, icon, label, isSelected, onSelect }) {
                 onChange={() => onSelect(id)}
                 checked = {isSelected} // marcamos el input seleccionado
             />
-            <div className='protocol-content'>
+            <div className='protocol-input__content'>
                 <img src={icon} alt={label} width={50}/>
                 <span>{label}</span>
             </div>

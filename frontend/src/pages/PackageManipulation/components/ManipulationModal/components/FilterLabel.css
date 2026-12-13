@@ -1,69 +1,69 @@
 .manipulation-label {
-    padding: var(--padding-default);
+    padding: var(--space-xl);
 
-    font-family: var(--font-family-default);
+    font-family: var(--font-family-base);
 
     background-color: var(--color-bg-base);
 }
 
 .manipulation-label
-.label-information {
+.manipulation-label__content {
     border: var(--border-default);
-    border-radius: var(--border-radius-default);
-    padding: 10px;
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
     align-items: center; /* alinea verticalmente */
-    gap: 20px;
+    gap: var(--space-xl);
 
     background-color: var(--color-bg-surface);
 }
 
-.label-information
-.information-results-icon {
+.manipulation-label__content
+.manipulation-label__icon {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-shrink: 0; /* IMPIDE que el elemento se comprima o deforme */
     border: none;
-    border-radius: var(--border-radius-default);
-    padding: var(--padding-buttom-icon);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
 
     text-align: center;
-    color: var(--color-text-button-default);
+    color: var(--color-text-primary);
 
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-accent);
 }
 
-.label-information
-.results {
+.manipulation-label__content
+.manipulation-label__results {
     display: flex;
 
     color: var(--color-text-primary);
 }
 
-.results p {
+.manipulation-label__results p {
     margin: 0;
 }
 
-.results p span {
+.manipulation-label__results p span {
     font-weight: bold;
-    color: var(--color-text-accent);
+    color: var(--color-accent);
 }
 
 @media (max-width: 599px) {
-    .label-information
-    .results {
+    .manipulation-label__content
+    .manipulation-label__results {
         flex-direction: column;
-        gap: 5px;
+        gap: var(--space-xs);
     }
 }
 
 @media (min-width: 600px) {
-    .label-information
-    .results {
+    .manipulation-label__content
+    .manipulation-label__results {
         flex-direction: row;
-        gap: 10px;
+        gap: var(--space-md);
     }
 }

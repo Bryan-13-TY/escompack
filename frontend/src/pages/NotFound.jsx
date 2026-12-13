@@ -14,12 +14,12 @@ import './NotFound.css';
 function NotFound() {
     return (
         <div className='not-found'>
-            <div className='not-found-wrapper'>
+            <div className='not-found__wrapper'>
                 <main>
-                    <section className='not-found-content'>
-                        <div className='content-wrapper'>
-                            <FontAwesomeIcon className='content-icon' icon={faFaceDizzy} size='10x' />
-                            <div className='content-desc'>
+                    <section className='not-found__content'>
+                        <div className='not-found__body'>
+                            <FontAwesomeIcon className='not-found__icon' icon={faFaceDizzy} size='10x' />
+                            <div className='not-found__description'>
                                 <h1>404</h1>
                                 <h2>Esta página no está disponible.</h2>
                             </div>

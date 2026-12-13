@@ -15,7 +15,7 @@ import './FilterModalHeader.css';
  */
 const CloseFilterModalButton = ({ onClick, }) => {
     return (
-        <button onClick={onClick} className='label-button'>
+        <button onClick={onClick} className='manipulation-modal__close-button'>
             <span>
                 <FontAwesomeIcon
                     icon={faXmark}
@@ -41,21 +41,21 @@ CloseFilterModalButton.propTypes = {
  */
 function FilterModalHeader({ onClick, }) {
     return (
-        <header className='modal-header'>
-            <div className='content-label'>
-                <div className='label'>
+        <header className='manipulation-modal__header'>
+            <div className='manipulation-modal__heading'>
+                <div className='manipulation-modal__label'>
                     <FontAwesomeIcon
                         icon={faFilter}
                         size='2x'
                     />
                     <div>
-                        <p className='modal-title'>Filtrar capturas de red</p>
-                        <span className='label-format'>.pcap</span>
+                        <p className='manipulation-modal__title'>Filtrar capturas de red</p>
+                        <span className='manipulation-modal__format'>.pcap</span>
                     </div>
                 </div>
                 <CloseFilterModalButton onClick={onClick}/>
             </div>
-            <p className='content-description'>Selecciona un protocolo y rango de fecha para cargar o manipular trazas .pcap almacenadas</p>
+            <p className='manipulation-modal__description'>Selecciona un protocolo y rango de fecha para cargar o manipular trazas .pcap almacenadas</p>
         </header>
     );
 }
