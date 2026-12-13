@@ -29,18 +29,18 @@ function CaptureForm({
 }) {
     return (
         <form onSubmit={onSubmit}>
-            <div className='form-gns3'>
-                <div className='packets-input'>
+            <div className='capture-form__gns3'>
+                <div className='capture-form__field'>
                     <label htmlFor='input-project-id'>ID del proyecto de GNS3</label>
                     <input type='text' name='input-project-id' id='input-project-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
                 </div>
-                <div className='packets-input'>
+                <div className='capture-form__field'>
                     <label htmlFor='input-link-id'>ID del enlace</label>
                     <input type='text' name='input-link-id' id='input-link-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
                 </div>
             </div>
-            <div className='form-packets'>
-                <div className='packets-input'>
+            <div className='capture-form__packets'>
+                <div className='capture-form__field'>
                     <label htmlFor='input-packets-number'>Número de paquetes a capturar</label>
                     <input type='number' name='input-packets-number' id='input-packets-number' min={5} max={100} required/>
                 </div>
@@ -59,9 +59,9 @@ function CaptureForm({
                     disable={!isCapturing}
                 />
             </div>
-            <fieldset className='form-protocol'>
+            <fieldset className='capture-form__protocol'>
                 <legend>Protocolo objetivo</legend>
-                <div className='protocol-grid'>
+                <div className='capture-form__protocol-grid'>
                     {PROTOCOLS.map((protocol_input) => (
                         <ProtocolInput
                             key={protocol_input.id}

@@ -20,17 +20,17 @@ function CaptureProgress({
     linkId
 }) {
     return (
-        <div className='form-capture-progress'>
-            <header className='progress-header'>
-                <p className='header-label'>Proceso de captura</p>
-                <span className='header-percentage'>{percentage}%</span>
+        <div className='capture-progress'>
+            <header className='capture-progress__header'>
+                <p className='capture-progress__label'>Proceso de captura</p>
+                <span className='capture-progress__percentage'>{percentage}%</span>
             </header>
-            <div className='progress-capture'>
-                <div className='capture-bar' style={{ width: `${percentage}%` }}></div>
+            <div className='capture-progress__track'>
+                <div className='capture-progress__bar' style={{ width: `${percentage}%` }}></div>
             </div>
-            <footer className='progress-footer'>
-                <p className='footer-total-packets'>{capturedCount} / {totalPackets} paquetes</p>
-                <span className='footer-interface'>Enlace: {linkId.slice(0.8)}...</span>
+            <footer className='capture-progress__footer'>
+                <p className='capture-progress__total-packets'>{capturedCount} / {totalPackets} paquetes</p>
+                <span className='capture-progress__link-id'>Enlace: {linkId.slice(0, 8)}...</span>
             </footer>
         </div>
     );

@@ -20,7 +20,7 @@
 
 /* estilos para la grilla del form */
 
-form .form-modal-protocol {
+form .manipulation-form__protocol {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
@@ -29,39 +29,39 @@ form .form-modal-protocol {
     border-radius: var(--radius-md);
 }
 
-.form-modal-protocol legend {
+.manipulation-form__protocol legend {
     color: var(--color-text-primary);
 }
 
-.form-modal-protocol
-.modal-protocol-grid {
+.manipulation-form__protocol
+.manipulation-form__protocol-grid {
     display: grid;
     gap: var(--space-lg);
 }
 
-.modal-protocol-grid
-.target-protocol input {
+.manipulation-form__protocol-grid
+.protocol-input input {
     display: none;
 }
 
 /* estilos para el input del form */
-form .form-modal-date {
+form .manipulation-form__date {
     display: flex;
     gap: var(--space-sm);
 }
 
-.form-modal-date
-.date-input {
+.manipulation-form__date
+.manipulation-form__field {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
 }
 
-.date-input label {
+.manipulation-form__field label {
     color: var(--color-text-primary);
 }
 
-.date-input input {
+.manipulation-form__field input {
     border: var(--border-default);
     border-radius: var(--radius-md);
     padding: var(--space-md);
@@ -72,7 +72,7 @@ form .form-modal-date {
     background-color: var(--color-bg-elevated);
 }
 
-.date-input input:hover {
+.manipulation-form__field input:hover {
     border: 2px solid var(--color-accent);
 }
 
@@ -81,45 +81,45 @@ form .form-modal-date {
 `==============*/
 
 @media (max-width: 900px) {
-    .form-modal-date {
+    .manipulation-form__date {
         flex-direction: column;
         justify-content: center; /* alinea verticalmente */
     }
 }
 
 @media (min-width: 901px) {
-    .form-modal-date {
+    .manipulation-form__date {
         flex-direction: row;
     }
 
-    .form-modal-date
-    .date-input {
+    .manipulation-form__date
+    .manipulation-form__field {
         flex: 3;
     }
 
-    .form-modal-date button {
+    .manipulation-form__date button {
         width: 120px;
     }
 }
 
 @media (max-width: 650px) {
-    .modal-protocol-grid {
+    .manipulation-form__protocol-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .protocol-content img {
+    .protocol-input__content img {
         display: none;
     }
 }
 
 @media (min-width: 650px ) and (max-width: 900px) {
-    .modal-protocol-grid {
+    .manipulation-form__protocol-grid {
         grid-template-columns: repeat(4, 1fr);
     }
 }
 
 @media (min-width: 900px) {
-    .modal-protocol-grid {
+    .manipulation-form__protocol-grid {
         grid-template-columns: repeat(8, 1fr);
     }
 }

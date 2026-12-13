@@ -25,9 +25,9 @@ function FilterForm ({
 }) {
     return (
         <form onSubmit={getCaptures}>
-            <fieldset className='form-modal-protocol'>
+            <fieldset className='manipulation-form__protocol'>
                 <legend>Protocolo de red</legend>
-                <div className='modal-protocol-grid'>
+                <div className='manipulation-form__protocol-grid'>
                     {PROTOCOLS.map((protocol_input) => (
                         <ProtocolInput
                             key={protocol_input.id}
@@ -40,8 +40,8 @@ function FilterForm ({
                     ))}
                 </div>
             </fieldset>
-            <div className='form-modal-date'>
-                <div className='date-input'>
+            <div className='manipulation-form__date'>
+                <div className='manipulation-form__field'>
                     <label htmlFor='input-captured-date'>Fecha de captura (UTC)</label>
                     <input type='date' name='input-captured-date' id='input-captured-date'/>
                 </div>

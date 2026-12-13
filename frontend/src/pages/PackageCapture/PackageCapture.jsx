@@ -42,7 +42,7 @@ function PackageCapture() {
                         protocolSelected={protocolSelected}
                         setProtocolSelected={setProtocolSelected}
                     />
-                    {error && <p className='capture-error' role='alert'>{error}</p>}
+                    {error && <p className='capture-form__error' role='alert'>{error}</p>}
                     {(isCapturing || packets.length > 0) && (
                         <CaptureProgress
                             capturedCount={packets.length}

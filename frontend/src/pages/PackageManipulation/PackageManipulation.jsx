@@ -59,7 +59,7 @@ function PackageManipulation() {
                 {isModalShown && (
                     <ManipulationModal onClick={toogleModal} />
                 )}
-                <section className='temporal-section'>
+                <section className='package-manipulation__temporal-section'>
                 </section>
             </main>
             <Footer />

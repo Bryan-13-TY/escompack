@@ -2,7 +2,7 @@ main {
     margin: 0;
 }
 
-.content-wrapper {
+.not-found__body {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
@@ -17,13 +17,13 @@ main {
     background-color: var(--color-bg-base);
 }
 
-.content-wrapper
-.content-icon {
+.not-found__body
+.not-found__icon {
     color: var(--color-text-primary);
 }
 
-.content-wrapper
-.content-desc {
+.not-found__body
+.not-found__description {
     display: flex;
     flex-direction: column;
     justify-content: center; /* aliena verticalmente */
@@ -33,18 +33,18 @@ main {
     text-align: center;
 }
 
-.content-desc h1,
-.content-desc h2 {
+.not-found__description h1,
+.not-found__description h2 {
     margin: 0;
 }
 
-.content-desc h1 {
+.not-found__description h1 {
     font-weight: bold;
     font-size: 4.5rem;
     color: var(--color-text-primary);
 }
 
-.content-desc h2 {
+.not-found__description h2 {
     font-size: var(--font-size-3xl);
     color: var(--color-text-primary);
 }

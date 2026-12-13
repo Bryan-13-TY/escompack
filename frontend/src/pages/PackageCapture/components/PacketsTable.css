@@ -15,12 +15,12 @@
 }
 
 .capture-table
-.table {
+.capture-table__wrapper {
     width: 100%;
     overflow-x: auto;
 }
 
-.table table {
+.capture-table__wrapper table {
     border: var(--border-default);
     border-radius: var(--radius-md);
     border-collapse: collapse;
@@ -28,32 +28,32 @@
     min-width: 1200px; /* si es menor aparece el scroll */
 }
 
-.table table thead tr {
+.capture-table__wrapper table thead tr {
     color: var(--color-text-primary);
 
     background-color: var(--color-bg-surface);
 }
 
-.table table thead tr th,
-.table table tbody tr td {
+.capture-table__wrapper table thead tr th,
+.capture-table__wrapper table tbody tr td {
     padding: 12px;
 
     text-align: left;
 }
 
-.table table tbody tr {
+.capture-table__wrapper table tbody tr {
     color: var(--color-text-secondary);
 
     background-color: var(--color-bg-elevated);
 }
 
-.table table tbody tr
-.table-bar {
+.capture-table__wrapper table tbody tr
+.capture-table__bar {
     position: relative; /* referencia para la barra animada */
 }
 
-.table table tbody tr
-.table-bar::before {
+.capture-table__wrapper table tbody tr
+.capture-table__bar::before {
     content: '';
     position: absolute;
     left: 0; /* barra a la izquierda */
@@ -69,15 +69,15 @@
     background-color: var(--color-accent);
 }
 
-.table table tbody tr:hover
-.table-bar::before {
+.capture-table__wrapper table tbody tr:hover
+.capture-table__bar::before {
     transform: scaleY(1);
 
     transform-origin: top center;
 }
 
-.table table tbody tr td
-.table-protocol {
+.capture-table__wrapper table tbody tr td
+.capture-table__protocol {
     border-top: var(--border-top-accent);
     border-radius: var(--radius-md);
     padding: var(--space-xs) var(--space-sm);
@@ -88,6 +88,6 @@
     background-color: var(--color-accent);
 }
 
-.table table tbody tr:hover {
+.capture-table__wrapper table tbody tr:hover {
     background-color: var(--color-bg-highlight);
 }

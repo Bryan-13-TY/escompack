@@ -20,23 +20,23 @@
     box-shadow: var(--shadow-card);
 }
 
-form .form-packets {
+form .capture-form__gns3,
+form .capture-form__packets {
     display: flex;
     gap: var(--space-sm);
 }
 
-.form-packets
-.packets-input {
+.capture-form__field {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
 }
 
-.packets-input label {
+.capture-form__field label {
     color: var(--color-text-primary);
 }
 
-.packets-input input {
+.capture-form__field input {
     border: none;
     border-radius: var(--radius-md);
     padding: var(--space-md);
@@ -47,11 +47,11 @@ form .form-packets {
     background-color: var(--color-bg-elevated);
 }
 
-.packets-input input:hover {
+.capture-form__field input:hover {
     background-color: var(--color-bg-highlight);
 }
 
-form .form-protocol {
+form .capture-form__protocol {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
@@ -60,17 +60,17 @@ form .form-protocol {
     border-radius: var(--radius-md);
 }
 
-.form-protocol legend {
+.capture-form__protocol legend {
     color: var(--color-text-primary);
 }
 
-.form-protocol
-.protocol-grid {
+.capture-form__protocol
+.capture-form__protocol-grid {
     display: grid;
     gap: var(--space-lg);
 }
 
-.protocol-grid
-.target-protocol input {
+.capture-form__protocol-grid
+.protocol-input input {
     display: none;
 }

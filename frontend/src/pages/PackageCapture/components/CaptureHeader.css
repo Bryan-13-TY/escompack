@@ -20,24 +20,24 @@
 }
 
 .capture-header
-.header-title,
+.capture-header__title,
 .capture-header
-.header-summary {
+.capture-header__summary {
     color: var(--color-text-primary);
 }
 
 .capture-header
-.header-title {
+.capture-header__title {
     font-size: var(--font-size-display);
 }
 
 .capture-header
-.header-title
-.title-capture {
+.capture-header__title
+.capture-header__title-accent {
     color: var(--color-accent);
 }
 
 .capture-header
-.header-summary {
+.capture-header__summary {
     font-size: var(--font-size-3xl);
 }

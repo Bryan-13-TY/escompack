@@ -1,5 +1,5 @@
 .manipulation-modal
-.modal-header {
+.manipulation-modal__header {
     border-top-left-radius: var(--radius-md);
     border-top-right-radius: var(--radius-md);
     display: flex;
@@ -13,23 +13,23 @@
     background-color: var(--color-bg-chrome);
 }
 
-.modal-header
-.content-label {
+.manipulation-modal__header
+.manipulation-modal__heading {
     display: flex;
     flex-direction: row;
     justify-content: space-between; /* a los extremos */
     align-items: center; /* alinea verticalmente */
 }
 
-.modal-header
-.content-description {
+.manipulation-modal__header
+.manipulation-modal__description {
     margin: 0;
 
     color: var(--color-text-secondary);
 }
 
-.content-label
-.label {
+.manipulation-modal__heading
+.manipulation-modal__label {
     display: flex;
     flex-direction: row;
     justify-content: center; /* alinea horizontalmente */
@@ -39,19 +39,19 @@
     color: var(--color-accent);
 }
 
-.label p {
+.manipulation-modal__label p {
     font-weight: bold;
     font-size: var(--font-size-xl);
 }
 
-.content-label
-.label div {
+.manipulation-modal__heading
+.manipulation-modal__label div {
     display: flex;
     gap: var(--space-md);
 }
 
-.label div
-.label-format {
+.manipulation-modal__label div
+.manipulation-modal__format {
     border-radius: var(--radius-md);
     padding: var(--space-xs) var(--space-sm);
 
@@ -61,8 +61,8 @@
     background-color: var(--color-accent);
 }
 
-.content-label
-.label-button {
+.manipulation-modal__heading
+.manipulation-modal__close-button {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -79,13 +79,13 @@
     transition: transform 0.2s ease;
 }
 
-.label-button:hover {
+.manipulation-modal__close-button:hover {
     color: var(--color-text-strong);
 
     background-color: var(--color-accent-hover);
 }
 
-.label-button:active {
+.manipulation-modal__close-button:active {
     transform: var(--transform-pressed);
 }
 
@@ -94,7 +94,7 @@
 `==============*/
 
 @media (max-width: 599px) {
-    .label div {
+    .manipulation-modal__label div {
         flex-direction: column;
         justify-content: center;
         align-items: flex-start;
@@ -102,7 +102,7 @@
 }
 
 @media (min-width: 600px) {
-    .label div {
+    .manipulation-modal__label div {
         flex-direction: row;
         justify-content: center;
         align-items: center;

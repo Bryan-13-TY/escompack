@@ -1,9 +1,9 @@
-.target-protocol {
+.protocol-input {
     transition: transform 0.2s ease;
 }
 
-.target-protocol
-.protocol-content {
+.protocol-input
+.protocol-input__content {
     border-top: var(--border-top-card);
     border-radius: var(--radius-md);
     display: flex;
@@ -17,23 +17,23 @@
     background-color: var(--color-bg-elevated);
 }
 
-.target-protocol
-.protocol-content:hover {
+.protocol-input
+.protocol-input__content:hover {
     border-top-color: var(--color-accent);
 }
 
-.target-protocol:active {
+.protocol-input:active {
     transform: var(--transform-pressed);
 }
 
-.selected
-.protocol-content {
+.protocol-input--selected
+.protocol-input__content {
     border-top-color: var(--color-accent);
 
     background-color: var(--color-bg-highlight);
 }
 
-.target-protocol:hover
-.protocol-content {
+.protocol-input:hover
+.protocol-input__content {
     background-color: var(--color-bg-highlight);
 }

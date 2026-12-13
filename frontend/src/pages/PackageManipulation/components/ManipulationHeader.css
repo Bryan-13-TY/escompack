@@ -20,24 +20,24 @@
 }
 
 .manipulation-header
-.header-title,
+.manipulation-header__title,
 .manipulation-header
-.header-summary {
+.manipulation-header__summary {
     color: var(--color-text-primary);
 }
 
 .manipulation-header
-.header-title {
+.manipulation-header__title {
     font-size: var(--font-size-display);
 }
 
 .manipulation-header
-.header-title
-.title-manipulation {
+.manipulation-header__title
+.manipulation-header__title-accent {
     color: var(--color-accent);
 }
 
 .manipulation-header
-.header-summary {
+.manipulation-header__summary {
     font-size: var(--font-size-3xl);
 }

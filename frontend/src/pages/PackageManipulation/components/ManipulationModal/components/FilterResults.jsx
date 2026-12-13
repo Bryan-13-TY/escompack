@@ -27,22 +27,22 @@ function FilterResults ({
     captured_at,
 }) {
     return (
-        <div className='results-information'>
+        <div className='manipulation-results__item'>
             {/* información de la captura */}
-            <div className='information'>
+            <div className='manipulation-results__info'>
                 {/* icono de archivo */}
-                <FontAwesomeIcon icon={faFileLines} size='2x' className='information-file-icon'/>
+                <FontAwesomeIcon icon={faFileLines} size='2x' className='manipulation-results__file-icon'/>
                 {/* iformación de la captura */}
-                <div className='information-details'>
-                    <div className='details-filename'>
-                        <p className='filename'>{filename}</p>
-                        <div className='filename-label'>
-                            <span className='protocol'>{protocol}</span>
-                            <p className='packet-count'>{packet_count} paquetes</p>
+                <div className='manipulation-results__details'>
+                    <div className='manipulation-results__file'>
+                        <p className='manipulation-results__filename'>{filename}</p>
+                        <div className='manipulation-results__tags'>
+                            <span className='manipulation-results__protocol'>{protocol}</span>
+                            <p className='manipulation-results__packet-count'>{packet_count} paquetes</p>
                         </div>
                     </div>
-                    <p className='details-path'>{filepath}</p>
-                    <div className='details-date'>
+                    <p className='manipulation-results__path'>{filepath}</p>
+                    <div className='manipulation-results__date'>
                         <FontAwesomeIcon icon={faClock} size='1x'/>
                         <p>{captured_at}</p>
                     </div>

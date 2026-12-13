@@ -141,23 +141,23 @@ export const ROLE_CONFIGS = {
         icon: faCircleArrowLeft,
     },
     stop_capture: {
-        className: 'custom-btn stop-capture',
+        className: 'custom-btn custom-btn--stop-capture',
         icon: faCircleStop,
     },
     start_capture: {
-        className: 'custom-btn start-capture',
+        className: 'custom-btn custom-btn--start-capture',
         icon: faCirclePlay,
     },
     apply_filter: {
-        className: 'custom-btn apply_filter',
+        className: 'custom-btn custom-btn--apply-filter',
         icon: faFilter,
     },
     reset_filter: {
-        className: 'custom-btn reset_filter',
+        className: 'custom-btn custom-btn--reset-filter',
         icon: faRotateLeft,
     },
     load_capture: {
-        className: 'custom-btn load_capture',
+        className: 'custom-btn custom-btn--load-capture',
         icon: faFilePen,
     }
 };
@@ -168,15 +168,15 @@ export const ROLE_CONFIGS = {
  */
 export const ANIMATION_CONFIGS = {
     none: {
-        className: 'custom-btn-icon',
+        className: 'custom-btn__icon',
         direction: '',
     },
     right: {
-        className: 'custom-btn-icon animate-icon',
-        direction: 'move-to-right',
+        className: 'custom-btn__icon custom-btn__icon--animated',
+        direction: 'custom-btn__icon--move-right',
     },
     left: {
-        className: 'custom-btn-icon animate-icon',
-        direction: 'move-to-left',
+        className: 'custom-btn__icon custom-btn__icon--animated',
+        direction: 'custom-btn__icon--move-left',
     }
 };

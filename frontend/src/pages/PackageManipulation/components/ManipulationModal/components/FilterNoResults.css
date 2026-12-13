@@ -7,7 +7,7 @@
 }
 
 .manipulation-no-results
-.no-results-content {
+.manipulation-no-results__content {
     border: var(--border-default);
     border-radius: var(--radius-md);
     padding: var(--space-xl);
@@ -22,8 +22,8 @@
     background-color: var(--color-bg-surface);
 }
 
-.no-results-content
-.content {
+.manipulation-no-results__content
+.manipulation-no-results__message {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -33,7 +33,7 @@
     text-align: center;
 }
 
-.content p {
+.manipulation-no-results__message p {
     margin: 0;
 
     font-size: var(--font-size-xl);

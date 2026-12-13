@@ -23,23 +23,23 @@
     transform: var(--transform-pressed);
 }
 
-.start-capture {
+.custom-btn--start-capture {
     border-top: 3px solid var(--color-success-border);
 
     background-color: var(--color-success);
 }
 
-.start-capture:hover {
+.custom-btn--start-capture:hover {
     background-color: var(--color-success-hover);
 }
 
-.stop-capture {
+.custom-btn--stop-capture {
     border-top: 3px solid var(--color-danger-border);
 
     background-color: var(--color-danger);
 }
 
-.stop-capture:hover {
+.custom-btn--stop-capture:hover {
     background-color: var(--color-danger-hover);
 }
 
@@ -56,16 +56,16 @@ span p {
 }
 
 .custom-btn
-.animate-icon {
+.custom-btn__icon--animated {
     transition: transform 0.4s ease;
 }
 
 .custom-btn:hover
-.move-to-right {
+.custom-btn__icon--move-right {
     transform: translateX(5px);
 }
 
 .custom-btn:hover
-.move-to-left {
+.custom-btn__icon--move-left {
     transform: translateX(-5px);
 }
