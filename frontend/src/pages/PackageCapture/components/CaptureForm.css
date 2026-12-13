@@ -77,12 +77,7 @@
 .capture-form__protocol
 .capture-form__protocol-grid {
     display: grid;
-    gap: var(--space-lg);
-}
-
-.capture-form__protocol-grid
-.protocol-input input {
-    display: none;
+    gap: var(--space-md);
 }
 
 /* mensaje de error de la captura */

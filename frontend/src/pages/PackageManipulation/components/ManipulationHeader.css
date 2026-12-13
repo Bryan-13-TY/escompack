@@ -1,43 +1,36 @@
+/* sin fondo, para que se vea el fondo animado de la vista */
 .manipulation-header {
     display: flex;
-    flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    align-items: center; /* alinea horizontalmente */
+    flex-direction: row;
+    flex-wrap: wrap; /* el botón baja cuando no cabe junto al título */
+    justify-content: space-between; /* a los extremos */
+    align-items: center;
     gap: var(--space-xl);
-    padding: var(--padding-view-header);
-
-    font-family: var(--font-family-base);
-    text-align: center;
-
-    background: linear-gradient(to top, var(--color-bg-base), var(--color-overlay-soft)), url('@assets/backgrounds/background-v14.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    padding: var(--space-xl) 0;
 }
 
-.manipulation-header h1, p {
-    margin: 0;
+.manipulation-header__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
 }
 
-.manipulation-header
-.manipulation-header__title,
-.manipulation-header
-.manipulation-header__summary {
-    color: var(--color-text-primary);
-}
-
-.manipulation-header
 .manipulation-header__title {
-    font-size: var(--font-size-display);
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: clamp(2rem, 4vw, 3rem); /* se adapta al ancho */
+    line-height: 1.2;
 }
 
-.manipulation-header
-.manipulation-header__title
 .manipulation-header__title-accent {
     color: var(--color-accent);
 }
 
-.manipulation-header
 .manipulation-header__summary {
-    font-size: var(--font-size-3xl);
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
 }

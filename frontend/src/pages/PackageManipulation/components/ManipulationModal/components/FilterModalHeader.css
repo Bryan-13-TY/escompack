@@ -6,7 +6,7 @@
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
     gap: var(--space-xs);
-    padding: var(--space-md) var(--space-xl);
+    padding: var(--space-lg) var(--space-xl);
 
     font-family: var(--font-family-base);
 
@@ -41,7 +41,7 @@
 
 .manipulation-modal__label p {
     font-weight: bold;
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
 }
 
 .manipulation-modal__heading

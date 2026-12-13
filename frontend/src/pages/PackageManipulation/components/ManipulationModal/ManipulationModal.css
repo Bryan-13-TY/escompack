@@ -4,48 +4,10 @@ main {
     overflow: hidden; /* evita que el modal se desborde */
 }
 
-.manipulation-modal-button {
-    position: fixed;
-    bottom: 100px;
-    right: 20px;
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: none;
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-
-    text-align: center;
-    color: var(--color-text-primary);
-    cursor: pointer;
-
-    background-color: var(--color-accent);
-
-    transition: transform 0.2s ease;
-}
-
-.manipulation-modal-button:hover {
-    color: var(--color-text-strong);
-
-    background-color: var(--color-accent-hover);
-}
-
-.manipulation-modal-button:active {
-    transform: var(--transform-pressed);
-}
-
 /* ventana modal */
 .manipulation-blur {
-    /*position: absolute;*/ /* se posiciona respecto al <main> */
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: var(--space-3xl) var(--space-2xl);
-    
-    z-index: 10; /* por encima de <main> */
+    /* su posición y padding se definen en PackageManipulation.css */
+    z-index: 10; /* por encima del contenido de <main> */
 
     background-color: var(--color-overlay-modal);
     backdrop-filter: blur(6px);

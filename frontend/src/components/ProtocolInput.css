@@ -1,39 +1,73 @@
 .protocol-input {
+    position: relative; /* referencia para el input oculto */
+    cursor: pointer;
+
     transition: transform 0.2s ease;
-}
-
-.protocol-input
-.protocol-input__content {
-    border-top: var(--border-top-card);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    align-items: center; /* alinea horizontalmente */
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-elevated);
-}
-
-.protocol-input
-.protocol-input__content:hover {
-    border-top-color: var(--color-accent);
 }
 
 .protocol-input:active {
     transform: var(--transform-pressed);
 }
 
-.protocol-input--selected
-.protocol-input__content {
-    border-top-color: var(--color-accent);
+/* oculto a la vista, pero se puede usar con el teclado */
+.protocol-input input {
+    position: absolute;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
 
-    background-color: var(--color-bg-highlight);
+.protocol-input__content {
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+
+    color: var(--color-text-secondary);
+
+    background-color: var(--color-bg-elevated);
+
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* los iconos sin seleccionar se atenúan para que resalte el elegido */
+.protocol-input__content img {
+    border-radius: var(--radius-sm);
+
+    filter: grayscale(1);
+    opacity: 0.6;
+
+    transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
 .protocol-input:hover
 .protocol-input__content {
     background-color: var(--color-bg-highlight);
+}
+
+.protocol-input:hover
+.protocol-input__content img,
+.protocol-input--selected
+.protocol-input__content img {
+    filter: none;
+    opacity: 1;
+}
+
+.protocol-input--selected
+.protocol-input__content {
+    border-color: var(--color-accent);
+
+    color: var(--color-text-strong);
+    font-weight: bold;
+
+    background-color: var(--color-bg-highlight);
+}
+
+.protocol-input input:focus-visible
++ .protocol-input__content {
+    outline: 2px solid var(--color-accent-border);
+    outline-offset: 2px;
 }

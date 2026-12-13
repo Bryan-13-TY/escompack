@@ -46,7 +46,7 @@ function FilterModalHeader({ onClick, }) {
                 <div className='manipulation-modal__label'>
                     <FontAwesomeIcon
                         icon={faFilter}
-                        size='2x'
+                        size='xl'
                     />
                     <div>
                         <p className='manipulation-modal__title'>Filtrar capturas de red</p>

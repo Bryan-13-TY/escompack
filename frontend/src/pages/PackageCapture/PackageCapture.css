@@ -49,13 +49,9 @@ main {
     .capture-form__protocol-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .protocol-input__content img {
-        display: none;
-    }
 }
 
-@media (min-width: 651px) and (max-width: 1699px) {
+@media (min-width: 651px) {
     .capture-form__protocol-grid {
         grid-template-columns: repeat(4, 1fr);
     }
@@ -70,11 +66,5 @@ main {
     .capture-header,
     .package-capture__table {
         grid-column: 1 / -1; /* ocupan el ancho de ambos paneles */
-    }
-}
-
-@media (min-width: 1700px) {
-    .capture-form__protocol-grid {
-        grid-template-columns: repeat(8, 1fr);
     }
 }

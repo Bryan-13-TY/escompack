@@ -1,41 +1,12 @@
 import { useState } from 'react';
 
-import PropTypes from 'prop-types';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFileLines } from '@fortawesome/free-solid-svg-icons';
-
 import { Header } from '@components/Header';
 import Footer from '@components/Footer';
+import DotGrid from '@components/DotGrid';
 import ManipulationHeader from '@pages/PackageManipulation/components/ManipulationHeader';
 import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
 
 import './PackageManipulation.css';
-
-/**
- * Componente que renderiza el botón para mostrar la ventana modal del
- * filtro de capturas.
- * 
- * @param {Object} props - Las propiedades del componente.
- * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón. 
- * @returns {React.JSX.Element}
- */
-const FilterModalButton = ({ onClick }) => {
-    return (
-        <button  onClick={onClick} type='button' className='manipulation-modal-button'>
-            <span>
-                <FontAwesomeIcon
-                    icon={faFileLines}
-                    size='2x'
-                />
-            </span>
-        </button>
-    );
-};
-
-FilterModalButton.propTypes = {
-    /** Función callback que se ejecuta al hacer clic en el botón */
-    onClick: PropTypes.func.isRequired,
-};
 
 /**
  * Componente que renderiza la vista de manipulación de paquetes
@@ -52,15 +23,22 @@ function PackageManipulation() {
 
     return (
         <div className='package-manipulation'>
+            {/* mismo fondo que la vista de captura */}
+            <div className='package-manipulation__background'>
+                <DotGrid
+                    baseColor='#1e2c44'
+                    activeColor='#dedede'
+                    fade={0.6}
+                />
+            </div>
             <Header />
             <main>
-                <ManipulationHeader />
-                <FilterModalButton onClick={toogleModal}/>
+                <section className='package-manipulation__workspace'>
+                    <ManipulationHeader onOpenFilter={toogleModal} />
+                </section>
                 {isModalShown && (
                     <ManipulationModal onClick={toogleModal} />
                 )}
-                <section className='package-manipulation__temporal-section'>
-                </section>
             </main>
             <Footer />
         </div>
