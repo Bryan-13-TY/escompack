@@ -6,6 +6,8 @@ import ProtocolInput from '@components/ProtocolInput';
 
 import './CaptureForm.css';
 
+const UUID_PATTERN = '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
+
 /**
  * Componente que renderiza el formulario para la captura de paquetes
  * de red.
@@ -27,6 +29,16 @@ function CaptureForm({
 }) {
     return (
         <form onSubmit={onSubmit}>
+            <div className='form-gns3'>
+                <div className='packets-input'>
+                    <label htmlFor='input-project-id'>ID del proyecto de GNS3</label>
+                    <input type='text' name='input-project-id' id='input-project-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
+                </div>
+                <div className='packets-input'>
+                    <label htmlFor='input-link-id'>ID del enlace</label>
+                    <input type='text' name='input-link-id' id='input-link-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
+                </div>
+            </div>
             <div className='form-packets'>
                 <div className='packets-input'>
                     <label htmlFor='input-packets-number'>Número de paquetes a capturar</label>
@@ -37,6 +49,7 @@ function CaptureForm({
                     type='submit'
                     rol='start_capture'
                     position='before'
+                    disable={isCapturing}
                 />
                 <Button
                     buttonText='Detener captura'

@@ -17,8 +17,8 @@ function App() {
 
                 {/* vistas validas */}
                 <Route path='/home' element={<Home />} />
-                <Route path='/capture' element={<NotFound />} />
-                <Route path='/manipulation' element={<NotFound />} />
+                <Route path='/capture' element={<PackageCapture />} />
+                <Route path='/manipulation' element={<PackageManipulation />} />
 
                 {/* cualquier otro path muestra el 404 */}
                 <Route path='*' element={<NotFound />} />

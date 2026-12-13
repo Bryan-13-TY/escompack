@@ -22,7 +22,9 @@ function PackageCapture() {
         packets,
         totalPackets,
         isCapturing,
-        progressPercentaje,
+        linkId,
+        error,
+        progressPercentage,
         startCapture,
         stopCapture,
     } = usePacketCapture();
@@ -40,11 +42,13 @@ function PackageCapture() {
                         protocolSelected={protocolSelected}
                         setProtocolSelected={setProtocolSelected}
                     />
+                    {error && <p className='capture-error' role='alert'>{error}</p>}
                     {(isCapturing || packets.length > 0) && (
                         <CaptureProgress
                             capturedCount={packets.length}
                             totalPackets={totalPackets}
-                            percentaje={progressPercentaje}
+                            percentage={progressPercentage}
+                            linkId={linkId}
                         />
                     )}
                 </section>
