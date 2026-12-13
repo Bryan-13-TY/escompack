@@ -24,7 +24,7 @@ archivo CSS, sin importar nada.
 1. **Busca primero un token.** Escribe el valor directo solo si ninguno
    encaja y lo usa un único componente.
 2. **Elige por función, no por apariencia.** El borde de una tarjeta es
-   `--border-top-card`, aunque otro token se vea parecido.
+   `--border-default`, aunque otro token se vea parecido.
 3. **No uses la paleta en los componentes.** `--navy-*`, `--blue-*`, `--gray-*` y `--white` solo
    sirven para definir los roles en `colors.css`.
 4. **Crea un token nuevo** cuando el valor se repita en dos o más
@@ -96,15 +96,13 @@ Se pueden combinar: `padding: var(--space-md) var(--space-xl);`
 |---|---|
 | `--radius-md` | Radio por defecto (10px) |
 | `--radius-sm` | Elemento dentro de otro con `--radius-md` (5px) |
-| `--border-default` | Contorno de paneles, inputs y tablas |
-| `--border-top-card` | Borde superior de tarjetas y paneles |
+| `--border-default` | Contorno de tarjetas, paneles, inputs y tablas |
 | `--border-top-control` | Borde superior de botones neutros |
-| `--border-top-accent` | Borde superior de etiquetas con fondo de marca |
-| `--shadow-card` | Sombra de tarjetas, paneles y menús flotantes |
+| `--shadow-card` | Sombra de elementos flotantes: header y menús |
 | `--transform-pressed` | `transform` de un elemento en `:active` |
 
 Para cambiar solo el color de un borde, por ejemplo al hacer hover, usa
-`border-top-color: var(--color-accent);`.
+`border-color: var(--color-accent);`.
 
 ## 6. Tipografía
 
@@ -133,14 +131,13 @@ Las clases siguen BEM: `bloque__elemento--modificador`.
     flex-direction: column;
     gap: var(--space-xl);
     padding: var(--space-lg);
-    border-top: var(--border-top-card);
+    border: var(--border-default);
     border-radius: var(--radius-md);
 
     font-family: var(--font-family-base);
     color: var(--color-text-primary);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-card);
 }
 
 .example-card:hover {
@@ -162,7 +159,6 @@ Las clases siguen BEM: `bloque__elemento--modificador`.
 ```css
 .example-card__badge {
     padding: var(--space-xs) var(--space-sm);
-    border-top: var(--border-top-accent);
     border-radius: var(--radius-md);
 
     color: var(--color-text-primary);
