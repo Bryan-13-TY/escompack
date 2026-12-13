@@ -51,12 +51,14 @@ function FilterForm ({
                     rol='reset_filter'
                     position='before'
                     onClick={resetProtocol}
+                    background_color='elevated'
                 />
                 <Button
                     buttonText='Aplicar filtro'
                     type='submit'
                     rol='apply_filter'
                     position='before'
+                    background_color='elevated'
                 />
             </div>
         </form>

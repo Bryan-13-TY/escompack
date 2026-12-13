@@ -10,6 +10,7 @@ function FilterModalFooter({ onClick, }) {
                 type='button'
                 onClick={onClick}
                 icon={false}
+                background_color='surface'
             />
         </footer>
     );

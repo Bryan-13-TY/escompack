@@ -1,21 +1,38 @@
 .custom-btn {
+    display: inline-flex;
+    align-items: stretch; /* el icono ocupa todo el alto del botón */
+    overflow: hidden; /* recorta el fondo del icono en las esquinas */
     border: none;
     border-radius: var(--radius-md);
-    padding: var(--space-md);
-    
+    padding: 0;
+
     text-align: center;
     color: var(--color-text-primary);
     font-family: var(--font-family-base);
     cursor: pointer;
 
+    background-color: var(--color-bg-chrome);
+}
+
+.custom-btn__icon {
+    display: flex;
+    align-items: center;
+    padding: var(--space-md);
+    border-top: 3px solid var(--color-generic-border);
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-primary);
+
     background-color: var(--color-accent);
 }
 
+.custom-btn__text {
+    flex: 1; /* centra el texto si el botón se estira */
+    align-self: center;
+    padding: var(--space-md);
+}
+
 .custom-btn:hover {
-    color: var(--color-text-strong);
-
-    background-color: var(--color-accent-hover);
-
     transition: transform 0.2s ease;
 }
 
@@ -23,49 +40,67 @@
     transform: var(--transform-pressed);
 }
 
-.custom-btn--start-capture {
+/* fondos personalizados */
+.custom-btn--bg-chrome {
+    background-color: var(--color-bg-chrome);
+}
+
+.custom-btn--bg-chrome:hover {
+    background-color: var(--color-bg-base);
+}
+
+.custom-btn--bg-base {
+    background-color: var(--color-bg-base);
+}
+
+.custom-btn--bg-base:hover {
+    background-color: var(--color-bg-surface);
+}
+
+.custom-btn--bg-surface {
+    background-color: var(--color-bg-surface);
+}
+
+.custom-btn--bg-surface:hover {
+    background-color: var(--color-bg-elevated);
+}
+
+.custom-btn--bg-elevated {
+    background-color: var(--color-bg-elevated);
+}
+
+.custom-btn--bg-elevated:hover {
+    background-color: var(--color-bg-highlight);
+}
+
+.custom-btn--bg-highlight {
+    background-color: var(--color-bg-highlight);
+}
+
+/* fondos del icono de acuerdo al rol */
+.custom-btn__icon--start-capture {
     border-top: 3px solid var(--color-success-border);
 
     background-color: var(--color-success);
 }
 
-.custom-btn--start-capture:hover {
-    background-color: var(--color-success-hover);
-}
-
-.custom-btn--stop-capture {
+.custom-btn__icon--stop-capture {
     border-top: 3px solid var(--color-danger-border);
 
     background-color: var(--color-danger);
 }
 
-.custom-btn--stop-capture:hover {
-    background-color: var(--color-danger-hover);
-}
-
-.custom-btn span {
-    display: flex;
-    flex-direction: row;
-    justify-content: center; /* alinea horizontalmente */
-    align-items: center; /* alinea verticalmente */
-    gap: var(--space-xs);
-}
-
-span p {
-    margin: 0;
-}
-
-.custom-btn
-.custom-btn__icon--animated {
+/* se mueve solo el dibujo, no el fondo del icono */
+.custom-btn__icon--animated svg {
     transition: transform 0.4s ease;
 }
 
 .custom-btn:hover
-.custom-btn__icon--move-right {
+.custom-btn__icon--move-right svg {
     transform: translateX(5px);
 }
 
 .custom-btn:hover
-.custom-btn__icon--move-left {
+.custom-btn__icon--move-left svg {
     transform: translateX(-5px);
 }

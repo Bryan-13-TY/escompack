@@ -50,6 +50,7 @@ function CaptureForm({
                     rol='start_capture'
                     position='before'
                     disable={isCapturing}
+                    background_color='elevated'
                 />
                 <Button
                     buttonText='Detener captura'
@@ -57,6 +58,7 @@ function CaptureForm({
                     position='before'
                     onClick={onStop}
                     disable={!isCapturing}
+                    background_color='elevated'
                 />
             </div>
             <fieldset className='capture-form__protocol'>

@@ -133,34 +133,52 @@ export const PROTOCOL_CARDS = [
  */
 export const ROLE_CONFIGS = {
     link: {
-        className: 'custom-btn',
+        className: '',
         icon: faCircleArrowRight,
     },
-    back_home: {
-        className: 'custom-btn',
+    back: {
+        className: '',
         icon: faCircleArrowLeft,
     },
     stop_capture: {
-        className: 'custom-btn custom-btn--stop-capture',
+        className: 'custom-btn__icon--stop-capture',
         icon: faCircleStop,
     },
     start_capture: {
-        className: 'custom-btn custom-btn--start-capture',
+        className: 'custom-btn__icon--start-capture',
         icon: faCirclePlay,
     },
     apply_filter: {
-        className: 'custom-btn custom-btn--apply-filter',
+        className: '',
         icon: faFilter,
     },
     reset_filter: {
-        className: 'custom-btn custom-btn--reset-filter',
+        className: '',
         icon: faRotateLeft,
     },
     load_capture: {
-        className: 'custom-btn custom-btn--load-capture',
+        className: '',
         icon: faFilePen,
     }
 };
+
+export const BACKGROUND = {
+    chrome: {
+        className: 'custom-btn--bg-chrome',
+    },
+    base: {
+        className: 'custom-btn--bg-base',
+    },
+    surface: {
+        className: 'custom-btn--bg-surface',
+    },
+    elevated: {
+        className: 'custom-btn--bg-elevated',
+    },
+    highlight: {
+        className: 'custom-btn--bg-highlight',
+    },
+}
 
 /**
  * Diccionario de animaciones del icono del botón.
@@ -168,15 +186,15 @@ export const ROLE_CONFIGS = {
  */
 export const ANIMATION_CONFIGS = {
     none: {
-        className: 'custom-btn__icon',
+        className: '',
         direction: '',
     },
     right: {
-        className: 'custom-btn__icon custom-btn__icon--animated',
+        className: 'custom-btn__icon--animated',
         direction: 'custom-btn__icon--move-right',
     },
     left: {
-        className: 'custom-btn__icon custom-btn__icon--animated',
+        className: 'custom-btn__icon--animated',
         direction: 'custom-btn__icon--move-left',
     }
 };

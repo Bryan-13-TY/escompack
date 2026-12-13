@@ -26,9 +26,10 @@ function NotFound() {
                             <Link to={'/home'}>
                                 <Button
                                     buttonText='Volver al inicio'
-                                    rol='back_home'
+                                    rol='back'
                                     position='before'
                                     animation='left'
+                                    background_color='elevated'
                                 />
                             </Link>
                         </div>
