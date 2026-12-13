@@ -19,6 +19,10 @@ body {
     background-color: var(--color-bg-base);
 }
 
+p {
+    margin: 0;
+}
+
 /*==================.
 | BARRAS DE SCROLL  |
 `==================*/

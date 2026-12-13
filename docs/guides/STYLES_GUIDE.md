@@ -25,7 +25,7 @@ archivo CSS, sin importar nada.
    encaja y lo usa un único componente.
 2. **Elige por función, no por apariencia.** El borde de una tarjeta es
    `--border-top-card`, aunque otro token se vea parecido.
-3. **No uses la paleta en los componentes.** `--navy-*` y `--blue-*` solo
+3. **No uses la paleta en los componentes.** `--navy-*`, `--blue-*`, `--gray-*` y `--white` solo
    sirven para definir los roles en `colors.css`.
 4. **Crea un token nuevo** cuando el valor se repita en dos o más
    componentes. Nómbralo por su uso y agrégalo a esta guía.
@@ -47,6 +47,7 @@ Van por capas: cada elemento usa un nivel más claro que el que lo contiene.
 | `--color-bg-highlight` | Hover o selección de lo anterior |
 | `--color-overlay-soft` | Degradado sobre una imagen de fondo |
 | `--color-overlay-modal` | Fondo oscuro detrás de un modal |
+| `--color-overlay-header` | Fondo semitransparente del header flotante |
 
 ### Textos
 
@@ -54,6 +55,7 @@ Van por capas: cada elemento usa un nivel más claro que el que lo contiene.
 |---|---|
 | `--color-text-primary` | Texto normal y títulos |
 | `--color-text-secondary` | Información de apoyo: rutas, fechas, contadores |
+| `--color-text-muted` | Texto que no debe competir con el principal: nombres largos, etiquetas |
 | `--color-text-strong` | Texto de un botón al hacer hover |
 | `--color-accent` | Texto resaltado |
 
@@ -64,8 +66,8 @@ Van por capas: cada elemento usa un nivel más claro que el que lo contiene.
 | `--color-accent` | Botones, iconos, etiquetas y texto resaltado |
 | `--color-accent-hover` | Fondo de un botón de marca al hacer hover |
 | `--color-accent-border` | Borde de un elemento con fondo de marca |
-| `--color-success`, `-hover`, `-border` | Iniciar o confirmar |
-| `--color-danger`, `-hover`, `-border` | Detener, eliminar o mostrar errores |
+| `--color-success`, `-border` | Iniciar o confirmar |
+| `--color-danger`, `-border` | Detener, eliminar o mostrar errores |
 | `--color-border` | Color de borde general |
 | `--color-border-strong` | Borde sobre `--color-bg-highlight` |
 
@@ -83,6 +85,8 @@ Para `gap`, `padding` y `margin`.
 | `--space-2xl` | 30px | Interior de formularios y paneles grandes |
 | `--space-3xl` | 40px | Separación de secciones |
 | `--padding-view-header` | 90px 30px | Encabezado de una vista |
+| `--header-height` | 60px | Alto del header flotante |
+| `--header-space` | 80px | Espacio que una vista deja libre arriba para el header |
 
 Se pueden combinar: `padding: var(--space-md) var(--space-xl);`
 

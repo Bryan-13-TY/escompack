@@ -15,6 +15,10 @@
     /* padding del encabezado de una vista */
     --padding-view-header: 90px 30px;
 
+    /* header flotante */
+    --header-height: 60px;
+    --header-space: calc(var(--header-height) + 2 * var(--space-md)); /* espacio que ocupa arriba, con su separación */
+
     /* radios */
     --radius-sm: 5px; /* elementos dentro de otro con --radius-md */
     --radius-md: 10px; /* radio por defecto */
