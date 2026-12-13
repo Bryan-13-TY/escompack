@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 import escomPackIcon from '@assets/others/icon-v2.png';
 import HamburguerMenu from '@components/Header/components/HamburguerMenu';
@@ -30,9 +30,10 @@ function HeaderMain() {
                 {/* Nabvar de la aplicación */}
                 <nav className='application-header__nav'>
                     <ul>
-                        <Link to={'/home'}><li>Inicio</li></Link>
-                        <Link to={'/capture'}><li>Capturar</li></Link>
-                        <Link to={'/manipulation'}><li>Manipular</li></Link>
+                        <NavLink to={'/home'}><li>Inicio</li></NavLink>
+                        <NavLink to={'/capture'}><li>Capturar</li></NavLink>
+                        <NavLink to={'/manipulation'}><li>Manipular</li></NavLink>
+                        {/* cambiar a NavLink cuando tenga su propia ruta */}
                         <Link to={'/manipulation'}><li>Construir topología</li></Link>
                     </ul>
                 </nav>

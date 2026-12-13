@@ -40,6 +40,11 @@ main {
     }
 }
 
+/* deja libre el espacio del header flotante, en todos los tamaños */
+.package-capture__workspace {
+    padding-top: calc(var(--header-space) + var(--space-xl));
+}
+
 @media (max-width: 650px) {
     .capture-form__protocol-grid {
         grid-template-columns: repeat(2, 1fr);
