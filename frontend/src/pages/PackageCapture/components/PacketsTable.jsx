@@ -1,4 +1,7 @@
 import PropTypes from 'prop-types';
+import { faTable } from '@fortawesome/free-solid-svg-icons';
+
+import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
 
 import './PacketsTable.css';
 
@@ -12,8 +15,7 @@ import './PacketsTable.css';
  */
 function PacketsTable({ packets }) {
     return (
-        <section className='capture-table'>
-            <h2>Paquetes capturados</h2>
+        <CapturePanel title='Paquetes capturados' icon={faTable} className='package-capture__table'>
             <div className='capture-table__wrapper'>
                 <table>
                     <thead>
@@ -26,6 +28,7 @@ function PacketsTable({ packets }) {
                             <th>Resumen</th>
                         </tr>
                     </thead>
+                    {/*
                     <tbody>
                         {packets.map((pkt) => (
                             <tr key={pkt.number}>
@@ -38,9 +41,36 @@ function PacketsTable({ packets }) {
                             </tr>
                         ))}
                     </tbody>
+                    */}
+                    <tbody>
+                        <tr>
+                            <td className='capture-table__bar'>1</td>
+                            <td>100</td>
+                            <td><span className='capture-table__protocol'>ICMP</span></td>
+                            <td>10.0.0.1</td>
+                            <td>10.0.0.2</td>
+                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
+                        </tr>
+                        <tr>
+                            <td className='capture-table__bar'>1</td>
+                            <td>100</td>
+                            <td><span className='capture-table__protocol'>ICMP</span></td>
+                            <td>10.0.0.1</td>
+                            <td>10.0.0.2</td>
+                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
+                        </tr>
+                        <tr>
+                            <td className='capture-table__bar'>1</td>
+                            <td>100</td>
+                            <td><span className='capture-table__protocol'>ICMP</span></td>
+                            <td>10.0.0.1</td>
+                            <td>10.0.0.2</td>
+                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
-        </section>
+        </CapturePanel>
     );
 }
 

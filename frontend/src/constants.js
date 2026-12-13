@@ -33,12 +33,27 @@ import darkUdpIcon from './assets/icons/icon-udp-dark.png';
 
 /** @typedef {import('./constants.types').ProtocolInput} ProtocolInput */
 /** @typedef {import('./constants.types').ProtocolCard} ProtocolCard */
+/** @typedef {import('./constants.types').Developer} Developer */
 /** @typedef {import('./constants.types').ButtonRoleConfig} ButtonRoleConfig */
 /** @typedef {import('./constants.types').IconAnimationConfig} IconAnimationConfig */
 
 /*===========.
 | CONSTANTES |
 `===========*/
+
+/** Versión de la aplicación que se muestra en el footer. */
+export const APP_VERSION = 'v2.4.2-stable';
+
+/** Correo de contacto, también recibe los reportes de problemas. */
+export const CONTACT_EMAIL = 'bgarciae1900@alumno.ipn.mx';
+
+/** Secciones de la aplicación en las que se puede reportar un problema. */
+export const REPORT_SECTIONS = [
+    'Captura de paquetes',
+    'Manipulación de paquetes',
+    'Construcción de topologías',
+    'Otro',
+];
 
 /**
  * Lista de protocolos que se pueden elegir en el formulario de
@@ -64,7 +79,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkArpIcon,
         acronym: 'ARP',
-        rep: '(Address Resolution Protocol)',
+        rep: 'Address Resolution Protocol',
         description: 'Asocia direcciones IP con direcciones MAC.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -72,7 +87,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkIcmpIcon,
         acronym: 'ICMP',
-        rep: '(Internet Control Message Protocol)',
+        rep: 'Internet Control Message Protocol',
         description: 'Se utiliza para diagnósticos y la notificación de errores.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -80,7 +95,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkIgmpIcon,
         acronym: 'IGMP',
-        rep: '(Internet Group Management Protocol)',
+        rep: 'Internet Group Management Protocol',
         description: 'Gestiona las pertenencias a grupos de multidifusión IP.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -88,7 +103,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkDvmrpIcon,
         acronym: 'DVMRP',
-        rep: '(Distance Vector Multicast Routing Protocol)',
+        rep: 'Distance Vector Multicast Routing Protocol',
         description: 'Protocolo de enrutamiento multidestino.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -96,7 +111,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkPimIcon,
         acronym: 'PIM',
-        rep: '(Protocol Independent Multicast)',
+        rep: 'Protocol Independent Multicast',
         description: 'Familia de protocolos de enrutamiento multidifusión.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -104,7 +119,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkMsdpIcon,
         acronym: 'MSDP',
-        rep: '(Multicast Source Discovery Protocol)',
+        rep: 'Multicast Source Discovery Protocol',
         description: 'Conecta múltiples dominios PIM-SM.',
         layer: 'Transporte',
         layer_icon: faTruck,
@@ -112,7 +127,7 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkTcpIcon,
         acronym: 'TCP',
-        rep: '(Transmission Control Protocol)',
+        rep: 'Transmission Control Protocol',
         description: 'Entrega de datos fiable y ordenada.',
         layer: 'Internet',
         layer_icon: faGlobe,
@@ -120,10 +135,41 @@ export const PROTOCOL_CARDS = [
     {
         icon: darkUdpIcon,
         acronym: 'UDP',
-        rep: '(User Datagram Protocol)',
+        rep: 'User Datagram Protocol',
         description: 'Modelo de transmisión sin conexión.',
         layer: 'Internet',
         layer_icon: faGlobe,
+    },
+];
+
+/**
+ * Lista de desarrolladores de la aplicación.
+ *
+ * TODO: reemplazar los datos de ejemplo. Para agregar una foto, importar
+ * la imagen desde assets y asignarla en `photo`. Si se omite una red
+ * social, su icono no se muestra.
+ * @type {Developer[]}
+ */
+export const DEVELOPERS = [
+    {
+        id: 'developer-1',
+        photo: null,
+        name: 'Nombre del desarrollador 1',
+        role: 'Rol en el proyecto',
+        description: 'Descripción breve: qué hizo en el proyecto, qué estudia y cuáles son sus intereses.',
+        email: 'correo1@example.com',
+        linkedin: 'https://www.linkedin.com/',
+        github: 'https://github.com/',
+    },
+    {
+        id: 'developer-2',
+        photo: null,
+        name: 'Nombre del desarrollador 2',
+        role: 'Rol en el proyecto',
+        description: 'Descripción breve: qué hizo en el proyecto, qué estudia y cuáles son sus intereses.',
+        email: 'correo2@example.com',
+        linkedin: 'https://www.linkedin.com/',
+        github: 'https://github.com/',
     },
 ];
 
@@ -133,34 +179,52 @@ export const PROTOCOL_CARDS = [
  */
 export const ROLE_CONFIGS = {
     link: {
-        className: 'custom-btn',
+        className: '',
         icon: faCircleArrowRight,
     },
-    back_home: {
-        className: 'custom-btn',
+    back: {
+        className: '',
         icon: faCircleArrowLeft,
     },
     stop_capture: {
-        className: 'custom-btn custom-btn--stop-capture',
+        className: 'custom-btn__icon--stop-capture',
         icon: faCircleStop,
     },
     start_capture: {
-        className: 'custom-btn custom-btn--start-capture',
+        className: 'custom-btn__icon--start-capture',
         icon: faCirclePlay,
     },
     apply_filter: {
-        className: 'custom-btn custom-btn--apply-filter',
+        className: '',
         icon: faFilter,
     },
     reset_filter: {
-        className: 'custom-btn custom-btn--reset-filter',
+        className: '',
         icon: faRotateLeft,
     },
     load_capture: {
-        className: 'custom-btn custom-btn--load-capture',
+        className: '',
         icon: faFilePen,
     }
 };
+
+export const BACKGROUND = {
+    chrome: {
+        className: 'custom-btn--bg-chrome',
+    },
+    base: {
+        className: 'custom-btn--bg-base',
+    },
+    surface: {
+        className: 'custom-btn--bg-surface',
+    },
+    elevated: {
+        className: 'custom-btn--bg-elevated',
+    },
+    highlight: {
+        className: 'custom-btn--bg-highlight',
+    },
+}
 
 /**
  * Diccionario de animaciones del icono del botón.
@@ -168,15 +232,15 @@ export const ROLE_CONFIGS = {
  */
 export const ANIMATION_CONFIGS = {
     none: {
-        className: 'custom-btn__icon',
+        className: '',
         direction: '',
     },
     right: {
-        className: 'custom-btn__icon custom-btn__icon--animated',
+        className: 'custom-btn__icon--animated',
         direction: 'custom-btn__icon--move-right',
     },
     left: {
-        className: 'custom-btn__icon custom-btn__icon--animated',
+        className: 'custom-btn__icon--animated',
         direction: 'custom-btn__icon--move-left',
     }
 };

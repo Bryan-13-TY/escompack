@@ -1,15 +1,5 @@
 .capture-form {
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    gap: var(--space-2xl);
-
-    font-family: var(--font-family-base);
-    background-color: var(--color-bg-base);
-}
-
-.capture-form form {
-    border-top: var(--border-top-card);
+    border: var(--border-default);
     border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
@@ -17,19 +7,37 @@
     padding: var(--space-2xl);
 
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-card);
 }
 
-form .capture-form__gns3,
-form .capture-form__packets {
+/* los elementos bajan a la siguiente línea cuando no caben */
+.capture-form__gns3,
+.capture-form__packets,
+.capture-form__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-sm);
+}
+
+.capture-form__gns3
+.capture-form__field {
+    flex: 1 1 310px; /* ancho para ver un UUID completo */
+}
+
+.capture-form__packets
+.capture-form__field,
+.capture-form__actions {
+    flex: 1 1 290px;
+}
+
+.capture-form__actions button {
+    flex: 1 1 140px; /* ambos botones ocupan el mismo ancho */
 }
 
 .capture-form__field {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+    min-width: 0;
 }
 
 .capture-form__field label {
@@ -37,7 +45,7 @@ form .capture-form__packets {
 }
 
 .capture-form__field input {
-    border: none;
+    border: var(--border-default);
     border-radius: var(--radius-md);
     padding: var(--space-md);
 
@@ -48,16 +56,18 @@ form .capture-form__packets {
 }
 
 .capture-form__field input:hover {
-    background-color: var(--color-bg-highlight);
+    border-color: var(--color-accent);
 }
 
-form .capture-form__protocol {
+.capture-form__protocol {
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
     gap: var(--space-sm);
     border: var(--border-default);
     border-radius: var(--radius-md);
+    margin: 0;
+    min-width: 0; /* un fieldset no se encoge por defecto */
 }
 
 .capture-form__protocol legend {
@@ -67,10 +77,28 @@ form .capture-form__protocol {
 .capture-form__protocol
 .capture-form__protocol-grid {
     display: grid;
-    gap: var(--space-lg);
+    gap: var(--space-md);
 }
 
-.capture-form__protocol-grid
-.protocol-input input {
-    display: none;
+/* mensaje de error de la captura */
+.capture-form__error {
+    border: 2px solid var(--color-danger);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+
+    color: var(--color-danger-border);
+
+    background-color: var(--color-bg-chrome);
+}
+
+.capture-form__error p {
+    margin: 0;
+    min-width: 0;
+
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere; /* corta textos largos sin espacios */
 }

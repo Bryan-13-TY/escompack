@@ -1,0 +1,67 @@
+.developer-card {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+
+    background-color: var(--color-bg-surface);
+}
+
+.developer-card__header {
+    display: flex;
+    flex-direction: row;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-lg);
+}
+
+.developer-card__photo {
+    flex-shrink: 0; /* conserva el círculo con nombres largos */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 80px;
+    overflow: hidden; /* recorta la foto en círculo */
+
+    color: var(--color-text-muted);
+
+    background-color: var(--color-bg-elevated);
+}
+
+.developer-card__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.developer-card__name {
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+}
+
+.developer-card__role {
+    margin-top: var(--space-xs);
+
+    color: var(--color-accent);
+}
+
+.developer-card__description {
+    flex: 1; /* empuja el footer al fondo de la tarjeta */
+
+    line-height: 1.4;
+}
+
+.developer-card__footer {
+    display: flex;
+}
+
+.developer-card__footer .social-links {
+    background-color: var(--color-bg-elevated); /* se distingue del fondo de la tarjeta */
+}

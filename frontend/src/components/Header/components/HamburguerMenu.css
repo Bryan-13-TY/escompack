@@ -4,7 +4,6 @@
     justify-content: center;
     align-items: center;
     border: none;
-    border-top: var(--border-top-control);
     border-radius: var(--radius-md);
     padding: var(--space-xs);
 
@@ -34,7 +33,7 @@
     position: absolute;
     z-index: 20;
     padding: var(--space-xs);
-    margin-top: var(--space-md);
+    margin-top: var(--space-xl); /* queda debajo del header */
 
     background-color: var(--color-bg-chrome);
     box-shadow: var(--shadow-card);
@@ -61,7 +60,9 @@
     color: var(--color-text-primary);
 }
 
-.hamburguer-menu__nav ul a:hover {
+/* NavLink agrega aria-current='page' al enlace de la pantalla actual */
+.hamburguer-menu__nav ul a:hover,
+.hamburguer-menu__nav ul a[aria-current='page'] {
     background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
 }
 

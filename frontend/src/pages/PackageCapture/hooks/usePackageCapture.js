@@ -31,8 +31,11 @@ export function usePacketCapture() {
     const [protocolSelected, setProtocolSelected] = useState('tcp');
     const [packets, setPackets] = useState([]);
     const [totalPackets, setTotalPackets] = useState(0);
-    const [isCapturing, setIsCapturing] = useState(false);
+    // 'idle', 'capturing', 'stopped' o 'finished'
+    const [status, setStatus] = useState('idle');
     const [linkId, setLinkId] = useState('');
+    // Protocolo en captura; el del formulario puede cambiar mientras tanto.
+    const [capturedProtocol, setCapturedProtocol] = useState('');
     const [error, setError] = useState(null);
     const sourceRef = useRef(null);
     const sessionIdRef = useRef(null);
@@ -46,7 +49,9 @@ export function usePacketCapture() {
     // desconexión y detiene la captura.
     useEffect(() => () => sourceRef.current?.close(), []);
 
-    const openStream = (sessionId) => {
+    const isCapturing = status === 'capturing';
+
+    const openStream = (sessionId, packetsRequested) => {
         const source = new EventSource(`${API_BASE}/${sessionId}/stream`);
         sourceRef.current = source;
 
@@ -54,22 +59,24 @@ export function usePacketCapture() {
             setPackets((prev) => [...prev, JSON.parse(event.data)]);
         });
 
-        source.addEventListener('capture_finished', () => {
+        source.addEventListener('capture_finished', (event) => {
             closeStream();
-            setIsCapturing(false);
+            // Si no se reunieron todos los paquetes, se detuvo antes.
+            const { packet_count: packetCount } = JSON.parse(event.data);
+            setStatus(packetCount >= packetsRequested ? 'finished' : 'stopped');
         });
 
         source.addEventListener('capture_error', (event) => {
             closeStream();
             setError(JSON.parse(event.data).message);
-            setIsCapturing(false);
+            setStatus('stopped');
         });
 
         // Sin esto, EventSource reintentaría la conexión solo.
         source.onerror = () => {
             closeStream();
             setError('Se perdió la conexión con el servidor.');
-            setIsCapturing(false);
+            setStatus('stopped');
         };
     };
 
@@ -85,7 +92,8 @@ export function usePacketCapture() {
         setPackets([]);
         setTotalPackets(packetsRequested);
         setLinkId(link);
-        setIsCapturing(true);
+        setCapturedProtocol(protocolSelected);
+        setStatus('capturing');
 
         try {
             const { data } = await axios.post(`${API_BASE}/start`, {
@@ -95,10 +103,10 @@ export function usePacketCapture() {
                 protocol: protocolSelected,
             });
             sessionIdRef.current = data.session_id;
-            openStream(data.session_id);
+            openStream(data.session_id, packetsRequested);
         } catch (err) {
             setError(getErrorMessage(err));
-            setIsCapturing(false);
+            setStatus('idle');
         }
     };
 
@@ -121,8 +129,10 @@ export function usePacketCapture() {
         setProtocolSelected,
         packets,
         totalPackets,
+        status,
         isCapturing,
         linkId,
+        capturedProtocol,
         error,
         progressPercentage,
         startCapture,

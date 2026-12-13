@@ -1,31 +1,14 @@
-.capture-table {
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* alinea verticalmente */
-    align-items: center; /* alinea horizontalmente */
-    gap: var(--space-2xl);
-
-    font-family: var(--font-family-base);
-}
-
-.capture-table h2 {
-    margin: 0;
-    
-    color: var(--color-text-primary);
-}
-
-.capture-table
 .capture-table__wrapper {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
     width: 100%;
     overflow-x: auto;
 }
 
 .capture-table__wrapper table {
-    border: var(--border-default);
-    border-radius: var(--radius-md);
     border-collapse: collapse;
     width: 100%;
-    min-width: 1200px; /* si es menor aparece el scroll */
+    min-width: 900px; /* si es menor aparece el scroll */
 }
 
 .capture-table__wrapper table thead tr {
@@ -78,7 +61,6 @@
 
 .capture-table__wrapper table tbody tr td
 .capture-table__protocol {
-    border-top: var(--border-top-accent);
     border-radius: var(--radius-md);
     padding: var(--space-xs) var(--space-sm);
 

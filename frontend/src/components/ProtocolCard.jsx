@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye } from '@fortawesome/free-solid-svg-icons';
 
-import gns3 from '@assets/icons/icon-gns3.png';
 import './ProtocolCard.css';
 
 /**
@@ -14,12 +13,14 @@ import './ProtocolCard.css';
  * @param {string} props.acronym - Acrónimo oficial del protocolo.
  * @param {string} props.rep - Significado del acrónimo.
  * @param {string} props.description - Explicación sobre el propósito del protocolo.
+ * @param {string} props.layer - Capa a la que pertenece el protocolo.
+ * @param {Object} props.layer_icon - Icono de FontAwesome de la capa.
  * @example
  * return (
  *  <ProtocolCard
  *      icon='./assets/icons/icon-pim-dark.png'
  *      acronym='PIM'
- *      rep='(Protocol Independent Multicast)'
+ *      rep='Protocol Independent Multicast'
  *      description='Familia de protocolos de enrutamiento multidifusión.'
  *  />
  * );
@@ -29,25 +30,22 @@ function ProtocolCard({ icon, acronym, rep, description, layer, layer_icon}) {
     return (
         <div className='protocol-card'>
             <header className='protocol-card__header'>
-                <img src={icon} alt='' width={60} className='protocol-card__icon'/>
-                <div className='protocol-card__label'>
-                    <p className='protocol-card__acronym'>{acronym}</p>
-                    <span className='protocol-card__acronym-rep'>{rep}</span>
-                </div>
+                <img src={icon} alt='' width={44} height={44} className='protocol-card__icon'/>
+                <h3 className='protocol-card__acronym'>{acronym}</h3>
             </header>
             <div className='protocol-card__content'>
+                <p className='protocol-card__acronym-rep'>{rep}</p>
                 <p className='protocol-card__description'>{description}</p>
-                <div className='protocol-card__topology'>
-                    <div className='protocol-card__topology-link'>
-                        <FontAwesomeIcon className='protocol-card__topology-icon' icon={faEye} />
-                        <span>Ver topología de red</span>
-                    </div>
-                    <img src={gns3} alt='' width={50} className='protocol-card__gns3-icon'/>
-                </div>
             </div>
             <footer className='protocol-card__footer'>
-                <FontAwesomeIcon className='protocol-card__layer-icon' icon={layer_icon} />
-                <span>{layer}</span>
+                <span className='protocol-card__layer'>
+                    <FontAwesomeIcon icon={layer_icon} />
+                    {layer}
+                </span>
+                <span className='protocol-card__topology-link' title='Ver topología de red'>
+                    <FontAwesomeIcon icon={faEye} />
+                    Topología
+                </span>
             </footer>
         </div>
     );
@@ -68,6 +66,12 @@ ProtocolCard.propTypes = {
 
     /** Descripción del protocolo */
     description: PropTypes.string.isRequired,
+
+    /** Capa a la que pertenece el protocolo */
+    layer: PropTypes.string.isRequired,
+
+    /** Icono de la capa */
+    layer_icon: PropTypes.object.isRequired,
 };
 
 export default ProtocolCard;

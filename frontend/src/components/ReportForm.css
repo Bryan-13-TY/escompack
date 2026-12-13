@@ -1,0 +1,58 @@
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.report-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.report-form__field select,
+.report-form__field textarea {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    width: 100%;
+
+    color: var(--color-text-primary);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+
+    background-color: var(--color-bg-surface);
+}
+
+.report-form__field textarea {
+    resize: vertical;
+}
+
+.report-form__field textarea::placeholder {
+    color: var(--color-text-muted);
+}
+
+.report-form__field select:hover,
+.report-form__field textarea:hover {
+    border-color: var(--color-accent);
+}
+
+.report-form__actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+}
+
+.report-form__note {
+    flex: 1 1 200px;
+
+    color: var(--color-text-muted);
+}
+
+.report-form__note span {
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    user-select: text; /* permite copiar el correo */
+}

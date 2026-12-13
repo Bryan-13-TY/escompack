@@ -21,6 +21,19 @@
  */
 
 /**
+ * Estructura para la sección de desarrolladores.
+ * @typedef {Object} Developer
+ * @property {string} id - identificador único del desarrollador.
+ * @property {string|null} photo - foto del desarrollador, si es null se muestra un icono.
+ * @property {string} name - nombre completo.
+ * @property {string} role - rol dentro del proyecto.
+ * @property {string} description - descripción breve.
+ * @property {string} [email] - correo electrónico.
+ * @property {string} [linkedin] - URL del perfil de LinkedIn.
+ * @property {string} [github] - URL del perfil de GitHub.
+ */
+
+/**
  * Configuración de estilos e icono asignado a cada rol del botón.
  * @typedef {Object} ButtonRoleConfig
  * @property {string} className - clases CSS para el botón.

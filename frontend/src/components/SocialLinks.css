@@ -1,0 +1,26 @@
+.social-links {
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-xs);
+
+    background-color: var(--color-bg-surface);
+}
+
+.social-links a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    padding: 3px;
+
+    color: var(--color-text-primary);
+    text-decoration: none;
+}
+
+.social-links a:hover {
+    background-color: var(--color-bg-highlight);
+}

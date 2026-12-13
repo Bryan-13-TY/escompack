@@ -1,14 +1,23 @@
 .application-header {
+    position: fixed; /* se mantiene arriba aunque se haga scroll */
+    top: var(--space-md);
+    left: var(--space-xl);
+    right: var(--space-xl);
+    z-index: 100; /* por encima del contenido y del modal */
+    border: var(--border-default);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: row;
     justify-content: space-between; /* se guarda para después */
     align-items: center;
     padding: var(--space-md) var(--space-xl);
-    height: 60px;
+    height: var(--header-height);
 
     font-family: var(--font-family-base);
 
-    background-color: var(--color-bg-chrome);
+    background-color: var(--color-overlay-header);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-card);
 }
 
 .application-header
@@ -73,7 +82,9 @@
     color: var(--color-text-primary);
 }
 
-.application-header__nav ul a:hover {
+/* NavLink agrega aria-current='page' al enlace de la pantalla actual */
+.application-header__nav ul a:hover,
+.application-header__nav ul a[aria-current='page'] {
     background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
 }
 

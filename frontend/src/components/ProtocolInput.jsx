@@ -39,7 +39,7 @@ function ProtocolInput({ id, icon, label, isSelected, onSelect }) {
                 checked = {isSelected} // marcamos el input seleccionado
             />
             <div className='protocol-input__content'>
-                <img src={icon} alt={label} width={50}/>
+                <img src={icon} alt='' width={28} height={28} />
                 <span>{label}</span>
             </div>
         </label>

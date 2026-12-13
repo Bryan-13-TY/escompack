@@ -1,3 +1,54 @@
-.package-manipulation__temporal-section {
-    height: 700px;
+.package-manipulation {
+    isolation: isolate; /* crea un contexto de apilamiento propio */
+}
+
+.package-manipulation__background {
+    position: fixed; /* cubre la pantalla aunque se haga scroll */
+    inset: 0;
+    z-index: -1; /* detrás del contenido, pero dentro de .package-manipulation */
+}
+
+/* la vista y el modal comparten la misma celda, así el modal queda encima
+y <main> crece con él si no cabe */
+.package-manipulation main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.package-manipulation__workspace,
+.package-manipulation .manipulation-blur {
+    grid-area: 1 / 1;
+}
+
+.package-manipulation__workspace {
+    min-height: 850px; /* temporal, mientras la vista no tiene contenido */
+
+    font-family: var(--font-family-base);
+}
+
+@media (max-width: 720px) {
+    .package-manipulation__workspace,
+    .manipulation-blur {
+        padding: 4rem 1.5rem;
+    }
+}
+
+@media (min-width: 721px) and (max-width: 1320px) {
+    .package-manipulation__workspace,
+    .manipulation-blur {
+        padding: 2rem 5%;
+    }
+}
+
+@media (min-width: 1320px) {
+    .package-manipulation__workspace,
+    .manipulation-blur {
+        padding: 2rem 12%;
+    }
+}
+
+/* deja libre el espacio del header flotante, en todos los tamaños */
+.package-manipulation__workspace,
+.manipulation-blur {
+    padding-top: calc(var(--header-space) + var(--space-xl));
 }

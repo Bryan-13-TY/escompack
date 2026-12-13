@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { ROLE_CONFIGS, ANIMATION_CONFIGS } from '@constants';
+import { ROLE_CONFIGS, ANIMATION_CONFIGS, BACKGROUND } from '@constants';
 
 import './Button.css';
 
@@ -40,30 +40,28 @@ function Button({
     disable = false,
     animation = 'none',
     icon = true,
+    background_color = 'surface',
 }) {
     // Si no se encuentra el 'rol' se usa el rol por defecto
     const config = ROLE_CONFIGS[rol] || ROLE_CONFIGS.link;
     const animateIcon = ANIMATION_CONFIGS[animation] || ANIMATION_CONFIGS.none;
+    const backgroundButton = BACKGROUND[background_color] || BACKGROUND.surface;
 
     const buttonIcon = (
-        <FontAwesomeIcon
-            className={`${animateIcon.className} ${animateIcon.direction}`}
-            icon={config.icon}
-            size='2x'
-        />
+        <span className={`${'custom-btn__icon'} ${animateIcon.className} ${animateIcon.direction} ${config.className}`}>
+            <FontAwesomeIcon icon={config.icon} size='2x' />
+        </span>
     );
 
     return (
         <button
             onClick={onClick}
             type={type}
-            className={config.className}
+            className={`${'custom-btn'} ${backgroundButton.className}`}
             disabled={disable}>
-            <span>
-                {position === 'before' && icon && buttonIcon}
-                <p>{buttonText}</p>
-                {position === 'after' && icon && buttonIcon}
-            </span>
+            {position === 'before' && icon && buttonIcon}
+            <span className='custom-btn__text'>{buttonText}</span>
+            {position === 'after' && icon && buttonIcon}
         </button>
     );
 }

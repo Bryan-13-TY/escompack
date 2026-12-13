@@ -16,6 +16,10 @@
     --blue-500: #0080d0;
     --blue-400: #0398f4;
     --blue-300: #3db5ff;
+    --gray-400: #9ca3af;
+    --gray-300: #d3d3d3;
+    --gray-200: #dedede;
+    --white: #ffffff;
 
     /* fondos, del más profundo al más cercano al usuario */
     --color-bg-chrome: var(--navy-950); /* barras: header, footer y extremos de un modal */
@@ -27,6 +31,7 @@
     /* capas semitransparentes */
     --color-overlay-soft: rgb(12, 19, 29, 0.2); /* extremo claro de un degradado sobre una imagen */
     --color-overlay-modal: #000000aa; /* fondo oscuro detrás de un modal */
+    --color-overlay-header: rgb(10, 16, 24, 0.6); /* header flotante, deja ver el contenido detrás */
 
     /* bordes */
     --color-border: var(--navy-600);
@@ -36,19 +41,22 @@
     --color-accent: var(--blue-500); /* botones, iconos y texto resaltado */
     --color-accent-hover: var(--blue-400); /* fondo de un botón al hacer hover */
     --color-accent-border: var(--blue-300); /* borde de elementos con fondo de marca */
+    --color-icon: var(--gray-200); /* fondo del icono de un botón */
 
     /* textos */
-    --color-text-primary: #dedede;
-    --color-text-secondary: #d3d3d3; /* información de apoyo */
-    --color-text-strong: #ffffff; /* texto de un botón al hacer hover */
+    --color-text-primary: var(--gray-200);
+    --color-text-secondary: var(--gray-300); /* información de apoyo */
+    --color-text-muted: var(--gray-400); /* texto que no debe competir con el principal */
+    --color-text-strong: var(--white); /* texto de un botón al hacer hover */
 
     /* acciones de iniciar o confirmar */
-    --color-success: #016301;
-    --color-success-hover: #038903;
+    --color-success: #018301;
     --color-success-border: #03ba03;
 
     /* acciones de detener o eliminar, y errores */
-    --color-danger: #ca0606;
-    --color-danger-hover: #e30606;
+    --color-danger: #de0606;
     --color-danger-border: #ff1f1f;
+
+    /* botones genericos */
+    --color-generic-border: var(--blue-300);
 }

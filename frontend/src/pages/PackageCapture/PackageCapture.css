@@ -2,70 +2,69 @@ main {
     margin: 0;
 }
 
-.capture-form,
-.capture-table {
-    padding: var(--space-3xl) var(--space-2xl);
+.package-capture {
+    isolation: isolate; /* crea un contexto de apilamiento propio */
 }
 
-@media (max-width: 900px) {
-    .capture-form__gns3,
-    .capture-form__packets {
-        flex-direction: column;
-        justify-content: center; /* alinea verticalmente */
+.package-capture__background {
+    position: fixed; /* cubre la pantalla aunque se haga scroll */
+    inset: 0;
+    z-index: -1; /* detrás del contenido, pero dentro de .package-capture */
+}
+
+/* en pantallas chicas los paneles se apilan: formulario, progreso y tabla */
+.package-capture__workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start; /* cada panel conserva su altura */
+    gap: var(--space-xl);
+
+    font-family: var(--font-family-base);
+}
+
+@media (max-width: 720px) {
+    .package-capture__workspace {
+        padding: 4rem 1.5rem;
     }
 }
 
-@media (min-width: 901px) {
-    .capture-form__gns3,
-    .capture-form__packets {
-        flex-direction: row;
+@media (min-width: 721px) and (max-width: 1320px) {
+    .package-capture__workspace {
+        padding: 2rem 5%;
     }
+}
 
-    .capture-form__gns3
-    .capture-form__field {
-        flex: 1; /* ambos campos ocupan el mismo ancho */
+@media (min-width: 1320px) {
+    .package-capture__workspace {
+        padding: 2rem 12%;
     }
+}
 
-    .capture-form__packets
-    .capture-form__field {
-        flex: 3;
-    }
-
-    .capture-form__packets button {
-        width: 120px;
-    }
+/* deja libre el espacio del header flotante, en todos los tamaños */
+.package-capture__workspace {
+    padding-top: calc(var(--header-space) + var(--space-xl));
 }
 
 @media (max-width: 650px) {
-    .capture-form {
-        padding: var(--space-3xl) var(--space-3xl);
-    }
-
     .capture-form__protocol-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .protocol-input__content img {
-        display: none;
-    }
 }
 
-@media (min-width: 650px) and (max-width: 1150px) {
-    .capture-form {
-        padding: var(--space-3xl) 80px;
-    }
-
+@media (min-width: 651px) {
     .capture-form__protocol-grid {
         grid-template-columns: repeat(4, 1fr);
     }
 }
 
+/* el progreso pasa al lado derecho del formulario */
 @media (min-width: 1150px) {
-    .capture-form {
-        padding: var(--space-3xl) 130px;
+    .package-capture__workspace {
+        grid-template-columns: minmax(0, 2fr) minmax(410px, 1fr);
     }
 
-    .capture-form__protocol-grid {
-        grid-template-columns: repeat(8, 1fr);
+    .capture-header,
+    .package-capture__table {
+        grid-column: 1 / -1; /* ocupan el ancho de ambos paneles */
     }
 }
