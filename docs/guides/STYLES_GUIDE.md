@@ -97,7 +97,6 @@ Se pueden combinar: `padding: var(--space-md) var(--space-xl);`
 | `--radius-md` | Radio por defecto (10px) |
 | `--radius-sm` | Elemento dentro de otro con `--radius-md` (5px) |
 | `--border-default` | Contorno de tarjetas, paneles, inputs y tablas |
-| `--border-top-control` | Borde superior de botones neutros |
 | `--shadow-card` | Sombra de elementos flotantes: header y menús |
 | `--transform-pressed` | `transform` de un elemento en `:active` |
 

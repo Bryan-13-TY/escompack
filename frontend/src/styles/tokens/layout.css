@@ -26,9 +26,6 @@
     /* bordes completos */
     --border-default: 2px solid var(--color-bg-elevated); /* contorno de paneles, inputs y tablas */
 
-    /* bordes superiores, dan la sensación de relieve */
-    --border-top-control: 2px solid var(--color-border); /* botones neutros */
-
     /* sombras */
     --shadow-card: 5px 5px 10px -1px var(--color-bg-chrome);
 
