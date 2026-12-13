@@ -1,8 +1,9 @@
 import Header from '@components/Header/Header';
 import Footer from '@components/Footer';
 import HomeHeader from '@pages/Home/components/HomeHeader';
-import HomeOperationCards from '@pages/Home/components/HomeOperation';
+import HomeOperationCards from '@pages/Home/components/HomeOperationCards';
 import HomeProtocolCards from '@pages/Home/components/HomeProtocolCards';
+import HomeDevelopers from '@pages/Home/components/HomeDevelopers';
 
 import './Home.css';
 
@@ -19,6 +20,7 @@ function Home() {
                 <HomeHeader />
                 <HomeOperationCards />
                 <HomeProtocolCards />
+                <HomeDevelopers />
             </main>
             <Footer />
         </div>

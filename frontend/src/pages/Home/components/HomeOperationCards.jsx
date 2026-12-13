@@ -3,7 +3,7 @@ import { faMagnifyingGlass, faGear, faThumbTack, faNetworkWired } from '@fortawe
 
 import OperationCard from '@components/OperationCard';
 
-import './HomeOperation.css';
+import './HomeOperationCards.css';
 
 /**
  * Componente que renderiza la sección de las tarjetas de operación
@@ -34,7 +34,7 @@ function HomeOperationCards() {
                 <OperationCard
                     icon={faGear}
                     title='Manipular Paquetes'
-                    description='Modifica y analiza los paquetes capturados, exportalos en formatop PCAP y/o reenvialos a una red destino GNS3.'
+                    description='Modifica y analiza los paquetes capturados, exportalos en formato PCAP y/o reenvialos a una red destino GNS3.'
                     pageLink='/manipulation'
                 />
                 <OperationCard

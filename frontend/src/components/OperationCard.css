@@ -1,6 +1,5 @@
 .operation-card {
-    border-top: var(--border-top-card);
-    box-shadow: var(--shadow-card);
+    border: var(--border-default);
     display: flex;
     flex-direction: column;
     justify-content: top;
