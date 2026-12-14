@@ -48,6 +48,9 @@ docker build -t <name>
 # Crea y arranca en segundo plano los servicios del archivo YAML
 docker compose up -d
 
+# Crea y arranca en segundo plano un servicios del archivo YAML
+docker compose up -d <service_name>
+
 # Reconstruye las imágenes antes de iniciar los servicios
 docker compose up -d --build
 
