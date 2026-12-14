@@ -29,17 +29,11 @@ export default defineConfig({
       interval: 100, // Revisa cada 100 ms
     },
     proxy: {
-      // cambiamos el nombre del servicio 'backend'
-      // por la IP del bridge de Docker
+      // En Docker el backend es `backend`; en local, API_PROXY_TARGET.
       '/api': {
-        target: 'http://backend:8000', // Docker redirige internamente
+        target: process.env.API_PROXY_TARGET ?? 'http://backend:8000',
         changeOrigin: true,
       },
-      '/ws': {
-        target: 'http://backend:8000',
-        ws: true, // Vite debe manejar el upgrade de HTTP a WebSocket
-        changeOrigin: true,
-      },
-    }
-  }
+    },
+  },
 })
