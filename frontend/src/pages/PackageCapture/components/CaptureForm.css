@@ -10,17 +10,11 @@
 }
 
 /* los elementos bajan a la siguiente línea cuando no caben */
-.capture-form__gns3,
 .capture-form__packets,
 .capture-form__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-sm);
-}
-
-.capture-form__gns3
-.capture-form__field {
-    flex: 1 1 310px; /* ancho para ver un UUID completo */
 }
 
 .capture-form__packets
