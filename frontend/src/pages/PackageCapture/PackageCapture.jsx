@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
+
 import Header from '@components/Header/Header';
 import Footer from '@components/Footer';
 import DotGrid from '@components/DotGrid';
 import { usePacketCapture } from '@pages/PackageCapture/hooks/usePackageCapture';
+import { useTopology } from '@pages/PackageCapture/hooks/useTopology';
 import CaptureHeader from '@pages/PackageCapture/components/CaptureHeader';
 import CaptureForm from '@pages/PackageCapture/components/CaptureForm';
 import CaptureProgress from '@pages/PackageCapture/components/CaptureProgress';
@@ -24,13 +27,20 @@ function PackageCapture() {
         totalPackets,
         status,
         isCapturing,
-        linkId,
+        linkLabel,
         capturedProtocol,
         error,
         progressPercentage,
         startCapture,
         stopCapture,
     } = usePacketCapture();
+    const topology = useTopology();
+    const { refreshLinks } = topology;
+
+    // Al terminar, el enlace vuelve a estar disponible en GNS3.
+    useEffect(() => {
+        if (status === 'finished' || status === 'stopped') refreshLinks();
+    }, [status, refreshLinks]);
 
     return (
         <div className='package-capture'>
@@ -60,39 +70,30 @@ function PackageCapture() {
                 <section className='package-capture__workspace'>
                     <CaptureHeader />
                     <CaptureForm
-                        onSubmit={startCapture}
+                        onSubmit={(event) =>
+                            startCapture(event, {
+                                projectId: topology.projectId,
+                                linkId: topology.linkId,
+                                linkLabel: topology.selectedLink?.label ?? '',
+                            })
+                        }
                         onStop={stopCapture}
                         isCapturing={isCapturing}
                         protocolSelected={protocolSelected}
                         setProtocolSelected={setProtocolSelected}
                         error={error}
+                        topology={topology}
                     />
 
-
-                    {/*
                     <CaptureProgress
                         status={status}
                         capturedCount={packets.length}
                         totalPackets={totalPackets}
                         percentage={progressPercentage}
-                        linkId={linkId}
+                        linkLabel={linkLabel}
                         protocol={capturedProtocol}
                     />
-                    */}
-                    <CaptureProgress
-                        status='capturing'
-                        capturedCount={5}
-                        totalPackets={10}
-                        percentage={50}
-                        linkId={'djeodjeodjoejdoejdoejo'}
-                        protocol='icmp'
-                    />
-
-
-                    {/*
                     {(isCapturing || packets.length > 0) && <PacketsTable packets={packets} />}
-                    */}
-                    <PacketsTable packets={packets} />
                 </section>
             </main>
             <Footer />

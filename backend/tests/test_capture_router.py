@@ -12,9 +12,11 @@ from scapy.layers.inet import ICMP, IP
 from scapy.layers.l2 import Ether
 from scapy.packet import Packet
 
+from app.api.v1.error_handlers import register_error_handlers
 from app.api.v1.routers.captures import router_capture
 from app.services.capture_manager import CaptureManager
-from tests.fakes import PCAP_GLOBAL_HEADER, FakeSink, FakeSource
+from app.services.topology import ProjectClosedError
+from tests.fakes import PCAP_GLOBAL_HEADER, FakeSink, FakeSource, FakeTopology
 
 pytestmark = pytest.mark.anyio
 
@@ -23,10 +25,18 @@ PROJECT_ID = str(uuid4())
 LINK_ID = str(uuid4())
 
 
-def _make_app(source: FakeSource) -> FastAPI:
+def _make_app(source: FakeSource, topology: FakeTopology | None = None) -> FastAPI:
+    """Arma la app de pruebas con gestor y topología simulados.
+
+    Args:
+        source: Fuente PCAP simulada.
+        topology: Servicio de topologías simulado; por defecto acepta todo.
+    """
     app = FastAPI()
     app.state.capture_manager = CaptureManager(source, FakeSink())
+    app.state.topology_service = topology or FakeTopology()
     app.include_router(router_capture)
+    register_error_handlers(app)
     return app
 
 
@@ -88,6 +98,17 @@ async def test_second_start_on_same_link_returns_409() -> None:
         assert second.status_code == 409
     finally:
         await app.state.capture_manager.shutdown()
+
+
+async def test_start_on_closed_project_returns_409_with_message() -> None:
+    topology = FakeTopology(ProjectClosedError("El proyecto «Lab» está cerrado."))
+    app = _make_app(FakeSource([]), topology)
+
+    async with _client(app) as client:
+        response = await client.post("/api/capture/start", json=_payload())
+
+    assert response.status_code == 409
+    assert "cerrado" in response.json()["detail"]
 
 
 async def test_invalid_request_returns_422() -> None:

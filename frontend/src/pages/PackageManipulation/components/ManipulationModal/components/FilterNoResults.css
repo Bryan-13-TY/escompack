@@ -1,40 +1,72 @@
 .manipulation-no-results {
-    padding: var(--space-xl);
+    padding: 0 var(--space-xl) var(--space-xl);
 
     font-family: var(--font-family-base);
 
     background-color: var(--color-bg-base);
 }
 
-.manipulation-no-results
 .manipulation-no-results__content {
-    border: var(--border-default);
+    border: 2px dashed var(--color-border-strong);
     border-radius: var(--radius-md);
-    padding: var(--space-xl);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-2xl);
+    align-items: center; /* alinea horizontalmente */
+    gap: var(--space-xl);
+    padding: var(--space-2xl) var(--space-xl);
 
     color: var(--color-text-primary);
-
-    background-color: var(--color-bg-surface);
-}
-
-.manipulation-no-results__content
-.manipulation-no-results__message {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-md);
-
     text-align: center;
 }
 
-.manipulation-no-results__message p {
+.manipulation-no-results__icon {
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 72px;
+    height: 72px;
+
+    color: var(--color-accent);
+
+    background-color: var(--color-bg-elevated);
+}
+
+.manipulation-no-results__message {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* alinea horizontalmente */
+    gap: var(--space-md);
+}
+
+.manipulation-no-results__message h3 {
     margin: 0;
 
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
+}
+
+.manipulation-no-results__message p {
+    color: var(--color-text-muted);
+}
+
+.manipulation-no-results__filters {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.manipulation-no-results__filters li {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs) var(--space-sm);
+
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
 }

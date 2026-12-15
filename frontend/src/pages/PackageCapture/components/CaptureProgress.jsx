@@ -22,7 +22,7 @@ const STATUS_LABELS = {
  * @param {number} props.capturedCount - Paquetes capturados.
  * @param {number} props.totalPackets - Total de paquetes a capturar.
  * @param {number} props.percentage - Porcentaje de paquetes capturados.
- * @param {string} props.linkId - Enlace de GNS3 donde se captura.
+ * @param {string} props.linkLabel - Texto legible del enlace donde se captura.
  * @param {string} props.protocol - Protocolo que se captura.
  * @returns {React.JSX.Element}
  */
@@ -31,7 +31,7 @@ function CaptureProgress({
     capturedCount,
     totalPackets,
     percentage,
-    linkId,
+    linkLabel,
     protocol,
 }) {
     const indicator = (
@@ -62,7 +62,7 @@ function CaptureProgress({
                     </div>
                     <div className='capture-progress__detail'>
                         <dt>Enlace</dt>
-                        <dd title={linkId}>{linkId ? `${linkId.slice(0, 8)}...` : '-'}</dd>
+                        <dd title={linkLabel}>{linkLabel || '-'}</dd>
                     </div>
                 </dl>
                 <p className='capture-progress__note'>
@@ -86,8 +86,8 @@ CaptureProgress.propTypes = {
     /** Porcentaje de paquetes capturados */
     percentage: PropTypes.number.isRequired,
 
-    /** Enlace de GNS3 donde se captura */
-    linkId: PropTypes.string.isRequired,
+    /** Texto legible del enlace donde se captura */
+    linkLabel: PropTypes.string.isRequired,
 
     /** Protocolo que se captura */
     protocol: PropTypes.string.isRequired,

@@ -31,12 +31,19 @@
     padding: var(--space-md);
 }
 
-.custom-btn:hover {
+.custom-btn:hover:enabled {
     transition: transform 0.2s ease;
 }
 
-.custom-btn:active {
+.custom-btn:active:enabled {
     transform: var(--transform-pressed);
+}
+
+/* desactivado: sin color y sin reaccionar al cursor */
+.custom-btn:disabled {
+    filter: grayscale(1);
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 /* fondos personalizados */
@@ -44,7 +51,7 @@
     background-color: var(--color-bg-chrome);
 }
 
-.custom-btn--bg-chrome:hover {
+.custom-btn--bg-chrome:hover:enabled {
     background-color: var(--color-bg-base);
 }
 
@@ -52,7 +59,7 @@
     background-color: var(--color-bg-base);
 }
 
-.custom-btn--bg-base:hover {
+.custom-btn--bg-base:hover:enabled {
     background-color: var(--color-bg-surface);
 }
 
@@ -60,7 +67,7 @@
     background-color: var(--color-bg-surface);
 }
 
-.custom-btn--bg-surface:hover {
+.custom-btn--bg-surface:hover:enabled {
     background-color: var(--color-bg-elevated);
 }
 
@@ -68,7 +75,7 @@
     background-color: var(--color-bg-elevated);
 }
 
-.custom-btn--bg-elevated:hover {
+.custom-btn--bg-elevated:hover:enabled {
     background-color: var(--color-bg-highlight);
 }
 
@@ -90,12 +97,12 @@
     transition: transform 0.4s ease;
 }
 
-.custom-btn:hover
+.custom-btn:hover:enabled
 .custom-btn__icon--move-right svg {
     transform: translateX(5px);
 }
 
-.custom-btn:hover
+.custom-btn:hover:enabled
 .custom-btn__icon--move-left svg {
     transform: translateX(-5px);
 }

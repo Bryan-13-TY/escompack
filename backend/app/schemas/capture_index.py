@@ -47,3 +47,12 @@ class CaptureIndex(BaseModel):
             }
         }
     }
+
+
+class CaptureIndexResponse(CaptureIndex):
+    """Captura indexada tal como la devuelve la API.
+
+    Agrega `id`, el identificador del documento en MongoDB como texto,
+    para que la interfaz muestre ese dato en lugar de la ruta del archivo.
+    """
+    id: str

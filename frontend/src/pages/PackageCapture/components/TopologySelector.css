@@ -1,0 +1,82 @@
+.topology-selector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+
+    color: var(--color-text-primary);
+}
+
+.topology-selector__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.topology-selector__row {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-sm);
+}
+
+.topology-selector__row select,
+.topology-selector__refresh {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+
+    color: var(--color-text-primary);
+    font-family: var(--font-family-base);
+
+    background-color: var(--color-bg-elevated);
+}
+
+.topology-selector__row select {
+    flex: 1; /* ocupa el espacio que deja el botón */
+    min-width: 0;
+}
+
+.topology-selector__refresh {
+    cursor: pointer;
+}
+
+.topology-selector__row select:hover:enabled,
+.topology-selector__refresh:hover:enabled {
+    border-color: var(--color-accent);
+}
+
+.topology-selector__row select:disabled,
+.topology-selector__refresh:disabled {
+    opacity: 0.45; /* igual que un botón desactivado */
+    cursor: not-allowed;
+}
+
+/* proyecto cerrado o enlace no disponible */
+.topology-selector__notice {
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap; /* el botón baja cuando no cabe */
+    justify-content: space-between; /* a los extremos */
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+
+    background-color: var(--color-bg-chrome);
+}
+
+/* igual que el error de la captura */
+.topology-selector__notice--error {
+    border-color: var(--color-danger);
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+
+    color: var(--color-danger-border);
+}
+
+.topology-selector__notice--error p {
+    min-width: 0;
+
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere; /* corta textos largos sin espacios */
+}

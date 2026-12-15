@@ -28,45 +28,17 @@ function PacketsTable({ packets }) {
                             <th>Resumen</th>
                         </tr>
                     </thead>
-                    {/*
                     <tbody>
                         {packets.map((pkt) => (
                             <tr key={pkt.number}>
                                 <td className='capture-table__bar'>{pkt.number}</td>
                                 <td>{pkt.length}</td>
                                 <td><span className='capture-table__protocol'>{pkt.protocol.toUpperCase()}</span></td>
-                                <td>{pkt.source}</td>
-                                <td>{pkt.destination}</td>
+                                <td>{pkt.source ?? '-'}</td>
+                                <td>{pkt.destination ?? '-'}</td>
                                 <td>{pkt.summary}</td>
                             </tr>
                         ))}
-                    </tbody>
-                    */}
-                    <tbody>
-                        <tr>
-                            <td className='capture-table__bar'>1</td>
-                            <td>100</td>
-                            <td><span className='capture-table__protocol'>ICMP</span></td>
-                            <td>10.0.0.1</td>
-                            <td>10.0.0.2</td>
-                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
-                        </tr>
-                        <tr>
-                            <td className='capture-table__bar'>1</td>
-                            <td>100</td>
-                            <td><span className='capture-table__protocol'>ICMP</span></td>
-                            <td>10.0.0.1</td>
-                            <td>10.0.0.2</td>
-                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
-                        </tr>
-                        <tr>
-                            <td className='capture-table__bar'>1</td>
-                            <td>100</td>
-                            <td><span className='capture-table__protocol'>ICMP</span></td>
-                            <td>10.0.0.1</td>
-                            <td>10.0.0.2</td>
-                            <td>Ether / IP / ICMP 10.0.0.1 - 10.0.0.2 echo-request 0 / Raw</td>
-                        </tr>
                     </tbody>
                 </table>
             </div>

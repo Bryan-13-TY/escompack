@@ -6,10 +6,9 @@ import { PROTOCOLS } from '@constants';
 import Button from '@components/Button';
 import ProtocolInput from '@components/ProtocolInput';
 import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import TopologySelector from '@pages/PackageCapture/components/TopologySelector';
 
 import './CaptureForm.css';
-
-const UUID_PATTERN = '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
 
 /**
  * Componente que renderiza el formulario para la captura de paquetes
@@ -22,6 +21,7 @@ const UUID_PATTERN = '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}';
  * @param {string} props.protocolSelected - Protocolo seleccionado en el formulario.
  * @param {function} props.setProtocolSelected - Función callback que se ejecuta el seleccionar el protocolo.
  * @param {string|null} props.error - Mensaje de error de la captura, si lo hay.
+ * @param {Object} props.topology - Valor devuelto por `useTopology()`.
  * @returns {React.JSX.Element}
  */
 function CaptureForm({
@@ -31,20 +31,12 @@ function CaptureForm({
     protocolSelected,
     setProtocolSelected,
     error = null,
+    topology,
 }) {
     return (
         <CapturePanel title='Configuración' icon={faGear}>
             <form className='capture-form' onSubmit={onSubmit}>
-                <div className='capture-form__gns3'>
-                    <div className='capture-form__field'>
-                        <label htmlFor='input-project-id'>ID del proyecto de GNS3</label>
-                        <input type='text' name='input-project-id' id='input-project-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
-                    </div>
-                    <div className='capture-form__field'>
-                        <label htmlFor='input-link-id'>ID del enlace</label>
-                        <input type='text' name='input-link-id' id='input-link-id' pattern={UUID_PATTERN} title='UUID de GNS3' required />
-                    </div>
-                </div>
+                <TopologySelector topology={topology} disabled={isCapturing} />
                 <fieldset className='capture-form__protocol'>
                     <legend>Protocolo objetivo</legend>
                     <div className='capture-form__protocol-grid'>
@@ -71,7 +63,7 @@ function CaptureForm({
                             type='submit'
                             rol='start_capture'
                             position='before'
-                            disable={isCapturing}
+                            disable={isCapturing || !topology.canCapture}
                             background_color='elevated'
                         />
                         <Button
@@ -113,6 +105,11 @@ CaptureForm.propTypes = {
 
     /** Mensaje de error de la captura, si lo hay */
     error: PropTypes.string,
+
+    /** Proyecto y enlace de GNS3 elegidos, de `useTopology()` */
+    topology: PropTypes.shape({
+        canCapture: PropTypes.bool.isRequired,
+    }).isRequired,
 };
 
 export default CaptureForm;

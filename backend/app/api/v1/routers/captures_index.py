@@ -20,11 +20,11 @@ from fastapi import (
 )
 
 from app.core.database import capture_collection
-from app.schemas import Protocols, CaptureIndex
+from app.schemas import Protocols, CaptureIndexResponse
 
 router_captures = APIRouter(prefix="/api/captures", tags=["Índice de captura"])
 
-@router_captures.get("/", response_model=List[CaptureIndex])
+@router_captures.get("/", response_model=List[CaptureIndexResponse])
 async def _search_captures(
     protocol: Optional[Protocols] = Query(default=None),
     captured_date: Optional[date] = Query(default=None)
@@ -73,6 +73,7 @@ async def _search_captures(
     Y devuelve un documento como sigue::
 
         {
+            "id": "66b0f1c2a4e5d6f7a8b9c0d1",
             "filename": "captura_tcp_20260805.pcap",
             "filepath": "/data/captures/capture_tcp_20260805.pcap",
             "protocol": "tcp",
@@ -100,9 +101,9 @@ async def _search_captures(
     # devuelve la lista de los paquetes encontrados 
     results: list[dict] = await cursor.to_list(length=100)
 
-    #for r in results:
+    for r in results:
         # convertimos el ID de tipo 'ObjectId' que usa MongoDB en un string
         # ya que este no es serializable a JSON
-    #    r["_id"] = str(r["_id"])
+        r["id"] = str(r.pop("_id"))
 
     return results

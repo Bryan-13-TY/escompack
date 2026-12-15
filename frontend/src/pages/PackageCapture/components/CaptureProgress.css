@@ -77,9 +77,12 @@
 
 .capture-progress__detail dd {
     margin: 0;
+    min-width: 0;
 
     color: var(--color-text-primary);
     font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere; /* corta nombres largos de enlaces */
 }
 
 .capture-progress__note {

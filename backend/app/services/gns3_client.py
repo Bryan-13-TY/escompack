@@ -6,20 +6,28 @@ from typing import Any, Self
 
 import httpx
 from pydantic import SecretStr
-from pydantic_settings import (
-    BaseSettings,
-    SettingsConfigDict,
-)
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_DATA_LINK_TYPE = "DLT_EN10MB"  # Ethernet
+# Abrir un proyecto carga sus nodos y puede tardar más que otras peticiones.
+OPEN_PROJECT_TIMEOUT = 60.0
 
 
 class Gns3Error(Exception):
-    """Fallo al comunicarse con el controlador de GNS3."""
+    """Fallo al comunicarse con el controlador de GNS3.
+
+    Attributes:
+        status_code: Código HTTP de la respuesta de GNS3, o `None` si el
+            fallo ocurrió antes de recibir una respuesta (red, tiempo).
+    """
+
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class Gns3Settings(BaseSettings):
-    """Configuración del controlador, leída de variable `GNS3_*`."""
+    """Configuración del controlador, leída de variables `GNS3_*`."""
 
     model_config = SettingsConfigDict(
         env_prefix="GNS3_", env_file=".env", extra="ignore"
@@ -63,7 +71,7 @@ class Gns3Client:
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
-        await self._client.aclose()
+        await self.aclose()
 
     async def aclose(self) -> None:
         """Cierra las conexiones abiertas."""
@@ -76,8 +84,9 @@ class Gns3Client:
             response.raise_for_status()
         except httpx.HTTPStatusError as error:
             raise Gns3Error(
-                f"GNS3 respondió {error.response.status_code}:"
-                f"{error.response.text}"
+                f"GNS3 respondió {error.response.status_code}: "
+                f"{error.response.text}",
+                status_code=error.response.status_code,
             ) from error
         except httpx.HTTPError as error:
             raise Gns3Error(f"No se pudo contactar con GNS3: {error}") from error
@@ -87,6 +96,31 @@ class Gns3Client:
         """Devuelve la versión del controlador."""
         response = await self._request("GET", "/version")
         return response.json()["version"]
+
+    async def list_projects(self) -> list[dict[str, Any]]:
+        """Lista los proyectos conocidos por el controlador."""
+        response = await self._request("GET", "/projects")
+        return response.json()
+
+    async def get_project(self, project_id: str) -> dict[str, Any]:
+        """Devuelve un proyecto (incluye su estado `opened` o `closed`)."""
+        response = await self._request("GET", f"/projects/{project_id}")
+        return response.json()
+
+    async def open_project(self, project_id: str) -> dict[str, Any]:
+        """Abre un proyecto y devuelve su estado actualizado."""
+        response = await self._request(
+            "POST",
+            f"/projects/{project_id}/open",
+            json={},
+            timeout=OPEN_PROJECT_TIMEOUT,
+        )
+        return response.json()
+
+    async def list_nodes(self, project_id: str) -> list[dict[str, Any]]:
+        """Lista los nodos de un proyecto abierto."""
+        response = await self._request("GET", f"/projects/{project_id}/nodes")
+        return response.json()
 
     async def list_links(self, project_id: str) -> list[dict[str, Any]]:
         """Lista los enlaces de un proyecto."""
@@ -109,7 +143,7 @@ class Gns3Client:
     async def stop_capture(self, project_id: str, link_id: str) -> None:
         """Detiene la captura de tráfico en un enlace."""
         await self._request(
-            "POST", f"/projects/{project_id}/links/{link_id}/pcap"
+            "POST", f"/projects/{project_id}/links/{link_id}/stop_capture"
         )
 
     async def stream_pcap(
@@ -123,7 +157,8 @@ class Gns3Client:
                 if response.is_error:
                     await response.aread()
                     raise Gns3Error(
-                        f"GNS3 respondió {response.status_code}: {response.text}"
+                        f"GNS3 respondió {response.status_code}: {response.text}",
+                        status_code=response.status_code,
                     )
                 async for chunk in response.aiter_bytes():
                     yield chunk

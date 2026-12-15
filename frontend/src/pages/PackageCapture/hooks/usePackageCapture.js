@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from 'react';
 
 import axios from 'axios';
 
@@ -33,12 +33,14 @@ export function usePacketCapture() {
     const [totalPackets, setTotalPackets] = useState(0);
     // 'idle', 'capturing', 'stopped' o 'finished'
     const [status, setStatus] = useState('idle');
-    const [linkId, setLinkId] = useState('');
+    // Texto del enlace en captura; el elegido puede cambiar después.
+    const [linkLabel, setLinkLabel] = useState('');
     // Protocolo en captura; el del formulario puede cambiar mientras tanto.
     const [capturedProtocol, setCapturedProtocol] = useState('');
     const [error, setError] = useState(null);
     const sourceRef = useRef(null);
     const sessionIdRef = useRef(null);
+    const isMountedRef = useRef(false);
 
     const closeStream = () => {
         sourceRef.current?.close();
@@ -47,7 +49,13 @@ export function usePacketCapture() {
 
     // Al salir de la vista se cierra el flujo; el backend detecta la
     // desconexión y detiene la captura.
-    useEffect(() => () => sourceRef.current?.close(), []);
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+            sourceRef.current?.close();
+        };
+    }, []);
 
     const isCapturing = status === 'capturing';
 
@@ -80,28 +88,43 @@ export function usePacketCapture() {
         };
     };
 
-    const startCapture = async (e) => {
-        e.preventDefault();
+    /**
+     * Inicia una captura en el enlace elegido.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} event - Envío del formulario.
+     * @param {Object} target - Enlace de GNS3 donde se captura.
+     * @param {string} target.projectId - Identificador del proyecto.
+     * @param {string} target.linkId - Identificador del enlace.
+     * @param {string} target.linkLabel - Texto legible del enlace (p. ej. "PC1 e0 ↔ SW1 e0").
+     */
+    const startCapture = async (event, { projectId, linkId, linkLabel }) => {
+        event.preventDefault();
 
-        const formData = new FormData(e.target);
+        const formData = new FormData(event.target);
         const packetsRequested = Number(formData.get('input-packets-number'));
-        const link = String(formData.get('input-link-id')).trim();
 
         closeStream();
+        sessionIdRef.current = null; // la sesión anterior ya no se puede detener
         setError(null);
         setPackets([]);
         setTotalPackets(packetsRequested);
-        setLinkId(link);
+        setLinkLabel(linkLabel);
         setCapturedProtocol(protocolSelected);
         setStatus('capturing');
 
         try {
             const { data } = await axios.post(`${API_BASE}/start`, {
-                project_id: String(formData.get('input-project-id')).trim(),
-                link_id: link,
+                project_id: projectId,
+                link_id: linkId,
                 packets: packetsRequested,
                 protocol: protocolSelected,
             });
+            // Se salió de la vista antes de la respuesta: sin flujo, el
+            // backend no detectaría la desconexión.
+            if (!isMountedRef.current) {
+                axios.post(`${API_BASE}/${data.session_id}/stop`).catch(() => {});
+                return;
+            }
             sessionIdRef.current = data.session_id;
             openStream(data.session_id, packetsRequested);
         } catch (err) {
@@ -110,13 +133,20 @@ export function usePacketCapture() {
         }
     };
 
+    /** Pide detener la captura en curso. */
     const stopCapture = async () => {
         if (!sessionIdRef.current) return;
         try {
             // El cierre llega por el flujo con `capture_finished`.
             await axios.post(`${API_BASE}/${sessionIdRef.current}/stop`);
         } catch {
-            setError('No se pudo detener la captura.');
+            // Si el flujo ya terminó, no hay nada que detener.
+            if (!sourceRef.current) return;
+            // Cerrar el flujo también detiene la captura, y evita que la
+            // vista se quede en "Capturando" si el backend no responde.
+            closeStream();
+            setError('No se pudo confirmar que la captura se detuvo.');
+            setStatus('stopped');
         }
     };
 
@@ -131,7 +161,7 @@ export function usePacketCapture() {
         totalPackets,
         status,
         isCapturing,
-        linkId,
+        linkLabel,
         capturedProtocol,
         error,
         progressPercentage,
