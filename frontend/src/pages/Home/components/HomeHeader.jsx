@@ -1,4 +1,7 @@
+import { useNavigate } from 'react-router-dom';
+
 import Beams from '@components/Beams';
+import Button from '@components/Button';
 
 import escomPackIcon from '@assets/others/icon-v2.png';
 
@@ -10,6 +13,8 @@ import './HomeHeader.css';
  * @returns {React.JSX.Element}
  */
 function HomeHeader() {
+    const navigate = useNavigate();
+
     return (
         <header className='home-header'>
             <div className='home-header__background'>
@@ -31,6 +36,22 @@ function HomeHeader() {
                 <p className='home-header__summary'>
                     Captura y manipula paquetes de red, y expórtalos para su posterior análisis en formato .pcap.
                 </p>
+                <div className='home-header__actions'>
+                    <Button
+                        buttonText='Empezar a capturar'
+                        rol='start_capture'
+                        animation='right'
+                        onClick={() => navigate('/capture')}
+                        background_color='highlight'
+                    />
+                    <Button
+                        buttonText='Ver capturas guardadas'
+                        rol='link'
+                        animation='right'
+                        onClick={() => navigate('/manipulation')}
+                        background_color='elevated'
+                    />
+                </div>
             </div>
             <img className='home-header__icon' src={escomPackIcon} alt="" width={300}/>
         </header>
