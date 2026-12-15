@@ -23,7 +23,7 @@ function FilterLabel({ results, protocol, date, }) {
        <div className='manipulation-label__content'>
             <FontAwesomeIcon icon={faSquarePollHorizontal} size='1x' className='manipulation-label__icon' />
             <div className='manipulation-label__results'>
-                <p>{results} capturas encontradas</p>
+                <p>{results} {results === 1 ? 'captura encontrada' : 'capturas encontradas'}</p>
                 <p>
                     {!protocolIsEmpty && (
                         <span>{` - ${protocol}`}</span>

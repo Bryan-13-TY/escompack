@@ -1,5 +1,5 @@
 .manipulation-label {
-    padding: var(--space-xl);
+    padding: var(--space-xl) var(--space-xl) var(--space-md);
 
     font-family: var(--font-family-base);
 

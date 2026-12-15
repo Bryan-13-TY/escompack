@@ -55,10 +55,10 @@ function FilterModal({ onClick }) {
                             <div className='manipulation-results__list'>
                                 {captures.map((capture) => (
                                     <FilterResults
-                                        key={capture.captured_at}
+                                        key={capture.id}
+                                        id={capture.id}
                                         filename={capture.filename}
-                                        filepath={capture.filepath}
-                                        protocol={capture.protocol.toUpperCase()}
+                                        protocol={capture.protocol}
                                         packet_count={capture.packet_count}
                                         captured_at={capture.captured_at}
                                     />
@@ -68,7 +68,7 @@ function FilterModal({ onClick }) {
                     </>
                 )}
                 {hasSearched && captures.length === 0 && (
-                    <FilterNoResults />
+                    <FilterNoResults protocol={capturedProtocol} date={capturedDate} />
                 )}
                 <FilterModalFooter onClick={onClick} />
             </div>
