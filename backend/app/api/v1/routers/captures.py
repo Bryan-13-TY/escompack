@@ -9,6 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 
+from app.api.v1.dependencies import TopologyDep
 from app.schemas.capture_request import CaptureRequest
 from app.schemas.capture_response import CaptureSessionStatus, CaptureStarted
 from app.services.capture_manager import CaptureManager, LinkBusyError
@@ -71,12 +72,17 @@ async def _event_stream(session: CaptureSession) -> AsyncIterator[str]:
 
 
 @router_capture.post("/start", status_code=status.HTTP_201_CREATED)
-async def start_capture(data: CaptureRequest, manager: ManagerDep) -> CaptureStarted:
+async def start_capture(
+    data: CaptureRequest, manager: ManagerDep, topology: TopologyDep
+) -> CaptureStarted:
     """Inicia una captura en un enlace de GNS3 y devuelve su identificador.
 
-    Los errores posteriores al inicio (GNS3 no disponible, enlace
-    inexistente, etc.) se informan por el flujo con `capture_error`.
+    Antes de iniciar se comprueba que el proyecto esté abierto, que los
+    nodos del enlace estén iniciados y que el enlace no esté capturando.
+    Esos fallos se responden como 404 o 409 (ver `error_handlers`).
+    Los errores posteriores al inicio llegan por el flujo con `capture_error`.
     """
+    await topology.ensure_capturable(data.project_id, data.link_id)
     try:
         session = manager.start(data)
     except LinkBusyError as error:
