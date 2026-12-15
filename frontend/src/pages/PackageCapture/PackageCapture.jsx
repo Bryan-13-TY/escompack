@@ -5,10 +5,12 @@ import Footer from '@components/Footer';
 import DotGrid from '@components/DotGrid';
 import { usePacketCapture } from '@pages/PackageCapture/hooks/usePackageCapture';
 import { useTopology } from '@pages/PackageCapture/hooks/useTopology';
+import { useCaptureTour } from '@pages/PackageCapture/hooks/useCaptureTour';
 import CaptureHeader from '@pages/PackageCapture/components/CaptureHeader';
 import CaptureForm from '@pages/PackageCapture/components/CaptureForm';
 import CaptureProgress from '@pages/PackageCapture/components/CaptureProgress';
 import PacketsTable from '@pages/PackageCapture/components/PacketsTable';
+import CaptureTour from '@pages/PackageCapture/components/CaptureTour';
 
 import './PackageCapture.css';
 
@@ -36,6 +38,7 @@ function PackageCapture() {
     } = usePacketCapture();
     const topology = useTopology();
     const { refreshLinks } = topology;
+    const { run, tourKey, startTour, handleTourEvent } = useCaptureTour();
 
     // Al terminar, el enlace vuelve a estar disponible en GNS3.
     useEffect(() => {
@@ -68,7 +71,7 @@ function PackageCapture() {
             <Header />
             <main>
                 <section className='package-capture__workspace'>
-                    <CaptureHeader />
+                    <CaptureHeader onStartTour={startTour} disableTour={isCapturing || run} />
                     <CaptureForm
                         onSubmit={(event) =>
                             startCapture(event, {
@@ -97,6 +100,7 @@ function PackageCapture() {
                 </section>
             </main>
             <Footer />
+            <CaptureTour key={tourKey} run={run && !isCapturing} onEvent={handleTourEvent} />
         </div>
     );
 }

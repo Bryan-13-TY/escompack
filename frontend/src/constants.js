@@ -16,6 +16,7 @@ import {
     faLink,
     faSliders,
     faBoxArchive,
+    faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons';
 
 /*========================================.
@@ -248,7 +249,11 @@ export const ROLE_CONFIGS = {
     load_capture: {
         className: '',
         icon: faFilePen,
-    }
+    },
+    guide: {
+        className: '',
+        icon: faCircleQuestion,
+    },
 };
 
 export const BACKGROUND = {

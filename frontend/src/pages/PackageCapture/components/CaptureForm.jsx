@@ -37,7 +37,7 @@ function CaptureForm({
         <CapturePanel title='Configuración' icon={faGear}>
             <form className='capture-form' onSubmit={onSubmit}>
                 <TopologySelector topology={topology} disabled={isCapturing} />
-                <fieldset className='capture-form__protocol'>
+                <fieldset className='capture-form__protocol' data-tour='capture-protocol'>
                     <legend>Protocolo objetivo</legend>
                     <div className='capture-form__protocol-grid'>
                         {PROTOCOLS.map((protocol_input) => (
@@ -53,11 +53,11 @@ function CaptureForm({
                     </div>
                 </fieldset>
                 <div className='capture-form__packets'>
-                    <div className='capture-form__field'>
+                    <div className='capture-form__field' data-tour='capture-packets'>
                         <label htmlFor='input-packets-number'>Número de paquetes a capturar</label>
                         <input type='number' name='input-packets-number' id='input-packets-number' min={5} max={100} required/>
                     </div>
-                    <div className='capture-form__actions'>
+                    <div className='capture-form__actions' data-tour='capture-actions'>
                         <Button
                             buttonText='Empezar captura'
                             type='submit'

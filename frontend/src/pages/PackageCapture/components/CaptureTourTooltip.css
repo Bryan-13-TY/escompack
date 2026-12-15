@@ -1,0 +1,95 @@
+.capture-tour {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    width: min(360px, calc(100vw - 2rem));
+    padding: var(--space-lg);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+    box-shadow: var(--shadow-card);
+
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-elevated);
+}
+
+.capture-tour__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.capture-tour__progress {
+    font-size: var(--font-size-sm);
+    color: var(--color-accent);
+}
+
+.capture-tour__title,
+.capture-tour__content {
+    margin: 0;
+}
+
+.capture-tour__title {
+    font-size: var(--font-size-lg);
+}
+
+.capture-tour__content {
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.capture-tour__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+}
+
+.capture-tour__skip,
+.capture-tour__button {
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.capture-tour__skip {
+    padding: var(--space-xs) var(--space-sm);
+    border: none;
+
+    color: var(--color-text-muted);
+    background: none;
+}
+
+.capture-tour__skip:hover {
+    color: var(--color-text-primary);
+}
+
+.capture-tour__button {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-surface);
+}
+
+.capture-tour__button:hover {
+    background-color: var(--color-bg-highlight);
+}
+
+.capture-tour__button--primary {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+}
+
+.capture-tour__button--primary:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.capture-tour__skip:focus-visible,
+.capture-tour__button:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+}

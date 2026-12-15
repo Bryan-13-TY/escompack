@@ -45,6 +45,7 @@ function CaptureProgress({
             title='Proceso de captura'
             icon={faBarsProgress}
             indicator={indicator}
+            tourId='capture-progress'
         >
             <div className='capture-progress'>
                 <span className='capture-progress__percentage'>{percentage}%</span>
