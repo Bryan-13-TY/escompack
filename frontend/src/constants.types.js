@@ -34,6 +34,15 @@
  */
 
 /**
+ * Estructura de un paso de la sección "¿Cómo funciona?".
+ * @typedef {Object} HowItWorksStep
+ * @property {string} id - identificador único del paso.
+ * @property {IconDefinition} icon - icono de FontAwesome del paso.
+ * @property {string} title - nombre corto del paso.
+ * @property {string} description - explicación de lo que hace el usuario.
+ */
+
+/**
  * Configuración de estilos e icono asignado a cada rol del botón.
  * @typedef {Object} ButtonRoleConfig
  * @property {string} className - clases CSS para el botón.
