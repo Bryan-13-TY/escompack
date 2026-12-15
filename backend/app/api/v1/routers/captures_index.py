@@ -40,6 +40,9 @@ async def _search_captures(
 
     Y extrae los parámetros opciones query string `protocol` y
     `captured_date`.
+
+    Las capturas se devuelven de la más reciente a la más antigua, con
+    un máximo de 100.
     
     Utiliza un diccionario `query` que se pasa a MongoDB y que toma
     el papel de una consulta. `query` puede tomar las siguientes formas
@@ -95,8 +98,9 @@ async def _search_captures(
             "$lt": datetime.combine(captured_date, datetime.max.time()),
         }
 
-    # ejecuta la búsqueda (consulta)
-    cursor = capture_collection.find(query)
+    # ejecuta la búsqueda (consulta), de la captura más reciente a la más
+    # antigua; se ordena antes del límite para no dejar fuera las nuevas
+    cursor = capture_collection.find(query).sort("captured_at", -1)
 
     # devuelve la lista de los paquetes encontrados 
     results: list[dict] = await cursor.to_list(length=100)
