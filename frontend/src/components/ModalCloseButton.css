@@ -1,0 +1,29 @@
+.modal-close-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: none;
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-primary);
+    background-color: var(--color-accent);
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.modal-close-button:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.modal-close-button:active {
+    transform: var(--transform-pressed);
+}
+
+.modal-close-button:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+}

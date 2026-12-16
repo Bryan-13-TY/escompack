@@ -1,19 +1,18 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTriangleExclamation, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 
 import { CAPTURE_TOPOLOGIES } from '@constants';
 import Button from '@components/Button';
 import CommandBlock from '@components/CommandBlock';
 import TopologyDiagram from '@components/TopologyDiagram';
+import ModalCloseButton from '@components/ModalCloseButton';
+import { useModalBehavior } from '@/hooks/useModalBehavior';
 
 import './TopologyModal.css';
-
-// elementos que pueden recibir el foco dentro de la ventana
-const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
 /**
  * Componente que renderiza la ventana con la topología de ejemplo para
@@ -28,52 +27,12 @@ const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"
 function TopologyModal({ protocol, onClose }) {
     const navigate = useNavigate();
     const titleId = useId();
-    const dialogRef = useRef(null);
-    const closeRef = useRef(null);
+    const { dialogRef, initialFocusRef } = useModalBehavior(onClose);
     const [activeNode, setActiveNode] = useState(0);
 
     const { capture } = protocol;
     const topology = CAPTURE_TOPOLOGIES[capture.topology];
     const node = topology.nodes[activeNode];
-
-    // bloquea el scroll de la página, pone el foco en la ventana y lo
-    // devuelve al botón que la abrió al cerrarse
-    useEffect(() => {
-        const previousFocus = document.activeElement;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        closeRef.current?.focus();
-
-        return () => {
-            document.body.style.overflow = previousOverflow;
-            previousFocus?.focus?.();
-        };
-    }, []);
-
-    // Esc cierra la ventana y Tab no sale de ella
-    useEffect(() => {
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                onClose();
-                return;
-            }
-            if (event.key !== 'Tab' || !dialogRef.current) return;
-
-            const focusable = [...dialogRef.current.querySelectorAll(FOCUSABLE)];
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
 
     const goToCapture = () => {
         onClose();
@@ -100,16 +59,7 @@ function TopologyModal({ protocol, onClose }) {
                         <h2 id={titleId}>Topología para capturar {protocol.acronym}</h2>
                         <p>{topology.title}</p>
                     </div>
-                    <button
-                        ref={closeRef}
-                        type='button'
-                        className='topology-modal__close'
-                        onClick={onClose}
-                        aria-label='Cerrar'
-                        title='Cerrar'
-                    >
-                        <FontAwesomeIcon icon={faXmark} size='lg' />
-                    </button>
+                    <ModalCloseButton ref={initialFocusRef} onClick={onClose} />
                 </header>
 
                 <div className='topology-modal__body'>

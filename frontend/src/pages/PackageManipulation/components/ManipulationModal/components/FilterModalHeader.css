@@ -1,7 +1,5 @@
 .manipulation-modal
 .manipulation-modal__header {
-    border-top-left-radius: var(--radius-md);
-    border-top-right-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     justify-content: center; /* alinea verticalmente */
@@ -19,6 +17,7 @@
     flex-direction: row;
     justify-content: space-between; /* a los extremos */
     align-items: center; /* alinea verticalmente */
+    gap: var(--space-md);
 }
 
 .manipulation-modal__header
@@ -32,14 +31,17 @@
 .manipulation-modal__label {
     display: flex;
     flex-direction: row;
-    justify-content: center; /* alinea horizontalmente */
+    justify-content: flex-start;
+    min-width: 0;
     align-items: center; /* alinea verticalmente */
     gap: var(--space-md);
 
     color: var(--color-accent);
 }
 
-.manipulation-modal__label p {
+.manipulation-modal__label .manipulation-modal__title {
+    margin: 0;
+
     font-weight: bold;
     font-size: var(--font-size-lg);
 }
@@ -47,64 +49,21 @@
 .manipulation-modal__heading
 .manipulation-modal__label div {
     display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: var(--space-md);
+    min-width: 0;
 }
 
 .manipulation-modal__label div
 .manipulation-modal__format {
+    flex-shrink: 0; /* la etiqueta no se parte ni baja de fila */
     border-radius: var(--radius-md);
+    white-space: nowrap;
     padding: var(--space-xs) var(--space-sm);
 
     color: var(--color-text-primary);
     font-weight: bold;
 
     background-color: var(--color-accent);
-}
-
-.manipulation-modal__heading
-.manipulation-modal__close-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: none;
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-
-    text-align: center;
-    color: var(--color-text-primary);
-    cursor: pointer;
-
-    background-color: var(--color-accent);
-
-    transition: transform 0.2s ease;
-}
-
-.manipulation-modal__close-button:hover {
-    color: var(--color-text-strong);
-
-    background-color: var(--color-accent-hover);
-}
-
-.manipulation-modal__close-button:active {
-    transform: var(--transform-pressed);
-}
-
-/*==============.
-| media queries |
-`==============*/
-
-@media (max-width: 599px) {
-    .manipulation-modal__label div {
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-    }
-}
-
-@media (min-width: 600px) {
-    .manipulation-modal__label div {
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-    }
 }

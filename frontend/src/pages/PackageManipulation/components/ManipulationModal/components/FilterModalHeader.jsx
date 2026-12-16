@@ -1,35 +1,11 @@
 import PropTypes from 'prop-types';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark, faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faFilter } from '@fortawesome/free-solid-svg-icons';
+
+import ModalCloseButton from '@components/ModalCloseButton';
 
 import './FilterModalHeader.css';
-
-/**
- * Componente que renderiza el botón para cerrar la ventana modal
- * para el filtrado de capturas.
- * 
- * @param {Object} props - Las propiedades del componente.
- * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón.
- * @returns {React.JSX.Element}
- */
-const CloseFilterModalButton = ({ onClick, }) => {
-    return (
-        <button onClick={onClick} className='manipulation-modal__close-button'>
-            <span>
-                <FontAwesomeIcon
-                    icon={faXmark}
-                    size='2x'
-                />
-            </span>
-        </button>
-    );
-};
-
-CloseFilterModalButton.propTypes = {
-    /** Función callback que se ejecuta al hacer clic en el botón */
-    onClick: PropTypes.func.isRequired,
-};
 
 /**
  * Componente que renderiza el header de la ventana modal para el
@@ -37,9 +13,11 @@ CloseFilterModalButton.propTypes = {
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón. 
+ * @param {string} props.titleId - Identificador del título, para nombrar la ventana.
+ * @param {React.Ref} props.closeRef - Referencia al botón X, que recibe el foco al abrir.
  * @returns {React.JSX.Element}
  */
-function FilterModalHeader({ onClick, }) {
+function FilterModalHeader({ onClick, titleId, closeRef }) {
     return (
         <header className='manipulation-modal__header'>
             <div className='manipulation-modal__heading'>
@@ -49,11 +27,11 @@ function FilterModalHeader({ onClick, }) {
                         size='xl'
                     />
                     <div>
-                        <p className='manipulation-modal__title'>Filtrar capturas de red</p>
+                        <h2 id={titleId} className='manipulation-modal__title'>Filtrar capturas de red</h2>
                         <span className='manipulation-modal__format'>.pcap</span>
                     </div>
                 </div>
-                <CloseFilterModalButton onClick={onClick}/>
+                <ModalCloseButton ref={closeRef} onClick={onClick} />
             </div>
             <p className='manipulation-modal__description'>Selecciona un protocolo y rango de fecha para cargar o manipular trazas .pcap almacenadas</p>
         </header>
@@ -63,6 +41,12 @@ function FilterModalHeader({ onClick, }) {
 FilterModalHeader.propTypes = {
     /** Función callback que se ejecuta al hacer clic en el botón */
     onClick: PropTypes.func.isRequired,
+
+    /** Identificador del título, para nombrar la ventana */
+    titleId: PropTypes.string.isRequired,
+
+    /** Referencia al botón X, que recibe el foco al abrir */
+    closeRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]).isRequired,
 };
 
 export default FilterModalHeader;
