@@ -123,7 +123,7 @@ Para detenerla, ejecuta `docker compose down`.
 2. Abre http://localhost:5173/capture y elige tu proyecto en la lista. Si está cerrado, presiona **Abrir proyecto**.
 3. Elige el enlace que quieres escuchar. Los enlaces que no se pueden capturar aparecen como "no disponible".
 4. Elige el protocolo y el número de paquetes, de 5 a 100, y presiona **Empezar captura**.
-5. Genera tráfico en la topología; por ejemplo, un `ping` entre dos equipos si elegiste ICMP.
+5. Genera tráfico en la topología; por ejemplo, un `ping` entre dos equipos si elegiste ICMP. La [guía de topologías](docs/guides/CAPTURE_TOPOLOGIES_GUIDE.md) explica cómo generar el tráfico de cada protocolo.
 6. Consulta la captura guardada en http://localhost:5173/manipulation.
 
 La primera vez que abras la página de captura se inicia un recorrido guiado que explica cada parte. Puedes repetirlo con el botón **Recorrido guiado**.
@@ -204,6 +204,7 @@ docker compose exec backend python -m pytest
 - [Docker](docs/guides/DOCKER_GUIDE.md)
 - [Git](docs/guides/GIT_GUIDE.md)
 - [GNS3](docs/guides/GNS3_GUIDE.md)
+- [Topologías para capturar cada protocolo](docs/guides/CAPTURE_TOPOLOGIES_GUIDE.md)
 - [Python](docs/guides/PYTHON_GUIDE.md)
 - [React + Vite](docs/guides/REACT_GUIDE.md)
 - [Estilos y tokens CSS](docs/guides/STYLES_GUIDE.md)
