@@ -1,18 +1,24 @@
+import { useCallback, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faList } from '@fortawesome/free-solid-svg-icons';
 
 import { PROTOCOL_CARDS } from '@constants';
 import ProtocolCard from '@components/ProtocolCard';
+import TopologyModal from '@components/TopologyModal';
 
 import './HomeProtocolCards.css';
 
 /**
  * Componente que renderiza la sección de las tarjetas de protocolo
- * de la vista principal.
+ * de la vista principal. Cada tarjeta abre la ventana con la
+ * topología de ejemplo para capturar su protocolo.
  * 
  * @returns {React.JSX.Element}
  */
 function HomeProtocolCards() {
+    const [selectedProtocol, setSelectedProtocol] = useState(null);
+    const closeTopology = useCallback(() => setSelectedProtocol(null), []);
+
     return (
         <section className='home-protocol-cards'>
             <div className='home-protocol-cards__title-section'>
@@ -35,9 +41,17 @@ function HomeProtocolCards() {
                         description={protocol.description}
                         layer={protocol.layer}
                         layer_icon={protocol.layer_icon}
+                        onShowTopology={() => setSelectedProtocol(protocol)}
                     />
                 ))}
             </div>
+            {selectedProtocol && (
+                <TopologyModal
+                    key={selectedProtocol.acronym}
+                    protocol={selectedProtocol}
+                    onClose={closeTopology}
+                />
+            )}
         </section>
     );
 }

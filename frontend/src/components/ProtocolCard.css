@@ -72,7 +72,13 @@
 }
 
 .protocol-card__topology-link {
+    padding: 0;
+    border: none;
+
+    font-family: inherit;
+    font-size: inherit;
     color: var(--color-accent);
+    background: none;
     cursor: pointer;
 
     transition: color 0.2s ease;
@@ -80,4 +86,10 @@
 
 .protocol-card__topology-link:hover {
     color: var(--color-accent-hover);
+}
+
+.protocol-card__topology-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
 }

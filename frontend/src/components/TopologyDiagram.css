@@ -1,0 +1,101 @@
+.topology-diagram {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-lg);
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-bg-surface);
+}
+
+.topology-diagram__node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 6.5rem;
+    padding: var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+
+    text-align: center;
+    background-color: var(--color-bg-elevated);
+}
+
+.topology-diagram__node-icon {
+    color: var(--color-accent);
+}
+
+.topology-diagram__node-kind,
+.topology-diagram__node-address {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.topology-diagram__node-address {
+    color: var(--color-text-secondary);
+}
+
+.topology-diagram__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.topology-diagram__ports {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.topology-diagram__line {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+
+    background-color: var(--color-accent);
+    box-shadow: 0 0 10px var(--color-accent);
+}
+
+.topology-diagram__badge {
+    padding: 2px var(--space-sm);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-sm);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-border);
+    text-align: center;
+}
+
+.topology-diagram__caption {
+    grid-column: 1 / -1;
+    margin-top: var(--space-sm);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.topology-diagram__caption strong {
+    color: var(--color-text-primary);
+}
+
+@media (max-width: 480px) {
+    .topology-diagram {
+        padding: var(--space-md);
+    }
+
+    .topology-diagram__node {
+        min-width: 5.5rem;
+        padding: var(--space-sm);
+    }
+}

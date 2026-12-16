@@ -18,6 +18,38 @@
  * @property {string} acronym - acrónimo oficial del protocolo.
  * @property {string} rep - significado del acrónimo.
  * @property {string} description - explicación sobre el propósito del protocolo.
+ * @property {string} layer - capa a la que pertenece el protocolo.
+ * @property {IconDefinition} layer_icon - icono de FontAwesome de la capa.
+ * @property {ProtocolCapture} capture - cómo generar el tráfico del protocolo.
+ */
+
+/**
+ * Cómo generar el tráfico de un protocolo en su topología.
+ * @typedef {Object} ProtocolCapture
+ * @property {string} topology - clave de la topología en `CAPTURE_TOPOLOGIES`.
+ * @property {string|null} device - equipo donde se ejecuta el comando.
+ * @property {string|null} command - comando que genera el tráfico; null si llega solo.
+ * @property {string} note - qué genera el comando o qué esperar.
+ * @property {string} [warning] - condición que hay que cumplir antes.
+ */
+
+/**
+ * Equipo de una topología de captura.
+ * @typedef {Object} TopologyNode
+ * @property {string} name - nombre del equipo en GNS3.
+ * @property {'pc'|'router'} kind - tipo de equipo, para su icono.
+ * @property {string} port - interfaz conectada al otro equipo.
+ * @property {string} address - dirección IP con su máscara.
+ * @property {string} config - comandos de configuración del equipo.
+ */
+
+/**
+ * Topología de GNS3 para capturar uno o varios protocolos.
+ * @typedef {Object} CaptureTopology
+ * @property {string} title - descripción corta de la topología.
+ * @property {string} setup - cómo armarla en GNS3.
+ * @property {TopologyNode[]} nodes - los dos equipos, conectados entre sí.
+ * @property {{device: string, command: string, note: string}|null} verify - comprobación antes de capturar.
  */
 
 /**
