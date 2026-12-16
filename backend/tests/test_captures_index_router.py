@@ -89,6 +89,7 @@ async def test_lista_capturas_con_su_id(monkeypatch: pytest.MonkeyPatch) -> None
     [capture] = response.json()
     assert capture["id"] == str(object_id)
     assert "_id" not in capture
+    assert "filepath" not in capture
     assert capture["filename"] == "Capture_icmp_20261214_081347_860f2eb9.pcap"
     assert collection.query == {"protocol": "icmp"}
 

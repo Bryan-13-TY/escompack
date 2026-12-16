@@ -108,17 +108,14 @@ Para detenerla, ejecuta `docker compose down`.
 
 ## 🖥️ Primera captura
 
-1. Obtén el `project_id` de tu proyecto y el `link_id` del enlace. `curl` pedirá la contraseña de GNS3:
+1. En GNS3, inicia los nodos de tu topología.
+2. Abre http://localhost:5173/capture y elige tu proyecto en la lista. Si está cerrado, presiona **Abrir proyecto**.
+3. Elige el enlace que quieres escuchar. Los enlaces que no se pueden capturar aparecen como "no disponible".
+4. Elige el protocolo y el número de paquetes, y presiona **Empezar captura**.
+5. Genera tráfico en la topología; por ejemplo, un `ping` entre dos equipos si elegiste ICMP.
+6. Consulta la captura guardada en http://localhost:5173/manipulation.
 
-    ```bash
-    curl -u tu_usuario http://localhost:3080/v2/projects
-    curl -u tu_usuario http://localhost:3080/v2/projects/<project_id>/links
-    ```
-
-2. Abre http://localhost:5173/capture y escribe ambos identificadores.
-3. Elige el número de paquetes y el protocolo, y presiona **Empezar captura**.
-4. Genera tráfico en la topología; por ejemplo, un `ping` entre dos equipos si elegiste ICMP.
-5. Consulta la captura guardada en http://localhost:5173/manipulation.
+La primera vez que abras la página de captura se inicia un recorrido guiado; puedes repetirlo con el botón **Recorrido guiado**.
 
 ## 🗂️ Estructura del proyecto
 
