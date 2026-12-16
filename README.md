@@ -37,9 +37,9 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 
 | Función | Descripción | Estado |
 |---|---|---|
-| Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo | ✅ Disponible |
+| Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
-| Búsqueda de capturas | Filtra las capturas guardadas por protocolo y fecha | ✅ Disponible |
+| Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
 | Manipulación de paquetes | Modifica los paquetes de una captura guardada | 🚧 En desarrollo |
 | Exportación y reenvío | Exporta los paquetes modificados y los reenvía a una red de GNS3 | 🚧 En desarrollo |
 | Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
@@ -57,8 +57,8 @@ flowchart LR
     B -->|"Guarda los datos de la captura"| M[("MongoDB")]
 ```
 
-1. El usuario indica el proyecto y el enlace de GNS3, el número de paquetes y el protocolo.
-2. El backend inicia la captura en ese enlace mediante la API de GNS3.
+1. El usuario elige el proyecto y el enlace de GNS3, el protocolo y el número de paquetes.
+2. El backend comprueba que el proyecto esté abierto, que los nodos del enlace estén encendidos y que el enlace no se esté capturando ya. Después inicia la captura en ese enlace mediante la API de GNS3.
 3. Scapy analiza cada paquete y el backend envía al navegador los que coinciden con el protocolo.
 4. La captura termina al reunir los paquetes solicitados o cuando el usuario la detiene.
 5. Los paquetes se guardan en un archivo `.pcap` y sus datos (protocolo, fecha y cantidad) en MongoDB, para poder buscarlos después.
@@ -68,7 +68,7 @@ flowchart LR
 ### Requisitos
 
 - [Docker](https://www.docker.com/) con Docker Compose.
-- Un servidor de GNS3 2.x en ejecución, con un proyecto abierto que tenga al menos un enlace Ethernet.
+- Un servidor de GNS3 2.x en ejecución, con un proyecto que tenga al menos un enlace Ethernet entre dos nodos. Si el proyecto está cerrado, la aplicación puede abrirlo.
 
 ### 1. Clonar el repositorio
 
@@ -89,6 +89,15 @@ GNS3_PASSWORD=tu_contraseña
 
 `host.docker.internal` es tu propia computadora vista desde Docker Desktop. Si usas Docker Engine en Linux o GNS3 está en otro equipo, escribe en su lugar la IP del servidor de GNS3.
 
+**¿Dónde encuentro el usuario y la contraseña?**
+
+GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. Para verlos:
+
+- En GNS3, abre **Edit → Preferences → Server**. En la pestaña **Main server**, la opción **Protect server with password** muestra el usuario y la contraseña. Puedes copiarlos o cambiarlos ahí; si los cambias, reinicia GNS3.
+- En Windows también están en `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
+
+Si el usuario o la contraseña son incorrectos, la aplicación muestra "No se pudo comunicar con GNS3".
+
 > [!WARNING]
 > Git ignora el archivo `.env`. No escribas contraseñas ni tokens en el README, el `Makefile` ni en ningún otro archivo que se suba al repositorio.
 
@@ -106,16 +115,50 @@ docker compose up -d --build
 
 Para detenerla, ejecuta `docker compose down`.
 
-## 🖥️ Primera captura
+## 🖥️ Módulo de captura de paquetes
+
+### Primera captura
 
 1. En GNS3, inicia los nodos de tu topología.
 2. Abre http://localhost:5173/capture y elige tu proyecto en la lista. Si está cerrado, presiona **Abrir proyecto**.
 3. Elige el enlace que quieres escuchar. Los enlaces que no se pueden capturar aparecen como "no disponible".
-4. Elige el protocolo y el número de paquetes, y presiona **Empezar captura**.
+4. Elige el protocolo y el número de paquetes, de 5 a 100, y presiona **Empezar captura**.
 5. Genera tráfico en la topología; por ejemplo, un `ping` entre dos equipos si elegiste ICMP.
 6. Consulta la captura guardada en http://localhost:5173/manipulation.
 
-La primera vez que abras la página de captura se inicia un recorrido guiado; puedes repetirlo con el botón **Recorrido guiado**.
+La primera vez que abras la página de captura se inicia un recorrido guiado que explica cada parte. Puedes repetirlo con el botón **Recorrido guiado**.
+
+### Qué muestra la página
+
+- **Configuración:** las listas de proyecto y enlace, con un botón ↻ para actualizarlas; el protocolo; el número de paquetes, y los botones **Empezar captura** y **Detener captura**. Empezar solo se habilita con un proyecto abierto y un enlace disponible.
+- **Proceso de captura:** el estado (Sin captura, Capturando, Detenida o Terminada), el avance en porcentaje, los paquetes reunidos, el protocolo y el enlace.
+- **Tabla de paquetes:** cada paquete llega en tiempo real con su número, longitud, protocolo, origen, destino y un resumen.
+
+La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Detener captura**. En los dos casos se guarda y aparece en la vista de manipulación. Si sales de la página a mitad de una captura, se detiene.
+
+### Problemas frecuentes
+
+| Mensaje | Qué hacer |
+|---|---|
+| No se pudo comunicar con GNS3 | Comprueba que GNS3 esté abierto y que `GNS3_URL`, `GNS3_USER` y `GNS3_PASSWORD` sean correctos en `backend/.env`. Después reinicia el backend con `docker compose restart backend`. |
+| Inicia los nodos en GNS3: … | Enciende en GNS3 los nodos que indica el mensaje y presiona ↻ junto a la lista de enlaces. |
+| El enlace ya tiene una captura activa | Detén en GNS3 la captura de ese enlace, o elige otro enlace. |
+| Este proyecto está cerrado | Presiona **Abrir proyecto**. |
+
+### Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/api/gns3/projects` | Lista los proyectos de GNS3 |
+| `POST` | `/api/gns3/projects/{project_id}/open` | Abre un proyecto cerrado |
+| `GET` | `/api/gns3/projects/{project_id}/links` | Lista los enlaces e indica si se pueden capturar |
+| `POST` | `/api/capture/start` | Inicia una captura y devuelve su `session_id` |
+| `GET` | `/api/capture/{session_id}/stream` | Envía los paquetes en vivo (SSE) |
+| `GET` | `/api/capture/{session_id}/status` | Devuelve el estado de la captura |
+| `POST` | `/api/capture/{session_id}/stop` | Detiene la captura |
+| `GET` | `/api/captures/` | Lista las capturas guardadas; acepta `protocol` y `captured_date` |
+
+Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace no existen, 409 si la topología no permite capturar y 502 si GNS3 no responde. La documentación interactiva está en http://localhost:8000/docs.
 
 ## 🗂️ Estructura del proyecto
 
