@@ -9,7 +9,7 @@ import './FilterNoResults.css';
 
 /**
  * Componente que renderiza el aviso cuando ninguna captura coincide
- * con el filtro.
+ * con el filtro, o cuando todavía no hay capturas guardadas.
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {string} [props.protocol] - Protocolo del filtro.
@@ -19,6 +19,7 @@ import './FilterNoResults.css';
 function FilterNoResults({ protocol = '', date = '' }) {
     const navigate = useNavigate();
     const filters = [protocol.toUpperCase(), date].filter(Boolean);
+    const isFiltered = filters.length > 0;
 
     return (
         <div className='manipulation-no-results' role='status'>
@@ -27,13 +28,17 @@ function FilterNoResults({ protocol = '', date = '' }) {
                     <FontAwesomeIcon icon={faMagnifyingGlass} size='2x' />
                 </span>
                 <div className='manipulation-no-results__message'>
-                    <h3>No hay capturas que coincidan</h3>
-                    {filters.length > 0 && (
+                    <h3>{isFiltered ? 'No hay capturas que coincidan' : 'Aún no hay capturas guardadas'}</h3>
+                    {isFiltered && (
                         <ul className='manipulation-no-results__filters' aria-label='Filtros aplicados'>
                             {filters.map((filter) => <li key={filter}>{filter}</li>)}
                         </ul>
                     )}
-                    <p>Prueba con otro protocolo u otra fecha, o haz una captura nueva.</p>
+                    <p>
+                        {isFiltered
+                            ? 'Prueba con otro protocolo u otra fecha, o haz una captura nueva.'
+                            : 'Las capturas que hagas aparecerán aquí.'}
+                    </p>
                 </div>
                 <Button
                     buttonText='Ir a capturar'

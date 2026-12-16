@@ -25,3 +25,7 @@
     font-size: var(--font-size-lg);
     line-height: 1.5;
 }
+
+.capture-header__actions {
+    display: flex;
+}

@@ -40,7 +40,7 @@ function TopologySelector({ topology, disabled = false }) {
 
     return (
         <div className='topology-selector'>
-            <div className='topology-selector__field'>
+            <div className='topology-selector__field' data-tour='capture-project'>
                 <label htmlFor='select-project'>Proyecto de GNS3</label>
                 <div className='topology-selector__row'>
                     <select
@@ -83,7 +83,7 @@ function TopologySelector({ topology, disabled = false }) {
                 </div>
             )}
 
-            <div className='topology-selector__field'>
+            <div className='topology-selector__field' data-tour='capture-link'>
                 <label htmlFor='select-link'>Enlace</label>
                 <div className='topology-selector__row'>
                     <select
