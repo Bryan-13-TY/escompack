@@ -51,12 +51,8 @@
 
     /* acciones de iniciar o confirmar */
     --color-success: #018301;
-    --color-success-border: #03ba03;
 
     /* acciones de detener o eliminar, y errores */
     --color-danger: #de0606;
     --color-danger-border: #ff1f1f;
-
-    /* botones genericos */
-    --color-generic-border: var(--blue-300);
 }

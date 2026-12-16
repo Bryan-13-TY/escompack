@@ -7,6 +7,7 @@ para su posterior manipulación.
 Clases:
     - CaptureIndex: Clase que representa una captura indexada, que
     muestra información sobre la misma.
+    - CaptureIndexResponse: Captura indexada como la devuelve la API.
 """
 
 from datetime import datetime
@@ -49,10 +50,14 @@ class CaptureIndex(BaseModel):
     }
 
 
-class CaptureIndexResponse(CaptureIndex):
+class CaptureIndexResponse(BaseModel):
     """Captura indexada tal como la devuelve la API.
 
-    Agrega `id`, el identificador del documento en MongoDB como texto,
-    para que la interfaz muestre ese dato en lugar de la ruta del archivo.
+    Usa `id`, el identificador del documento en MongoDB como texto, y no
+    incluye `filepath`: la ruta del archivo solo la necesita el backend.
     """
     id: str
+    filename: str
+    protocol: Protocols
+    packet_count: int
+    captured_at: datetime

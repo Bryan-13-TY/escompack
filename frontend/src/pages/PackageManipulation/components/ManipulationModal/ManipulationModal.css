@@ -1,22 +1,52 @@
-main {
-    margin: 0;
-    position: relative; /* limita el modal absoluto a este espacio */
-    overflow: hidden; /* evita que el modal se desborde */
-}
-
-/* ventana modal */
+/* fondo que cubre toda la pantalla, por encima del header flotante */
 .manipulation-blur {
-    /* su posición y padding se definen en PackageManipulation.css */
-    z-index: 10; /* por encima del contenido de <main> */
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl);
+    box-sizing: border-box;
 
+    font-family: var(--font-family-base);
     background-color: var(--color-overlay-modal);
     backdrop-filter: blur(6px);
 }
 
 .manipulation-blur
 .manipulation-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(1000px, 100%);
+    max-height: 100%;
     border: var(--border-default);
     border-radius: var(--radius-md);
+    overflow: hidden;
 
     background-color: var(--color-bg-base);
+    box-shadow: var(--shadow-card);
+}
+
+/* el contenido hace scroll dentro de la ventana; el header y el
+footer quedan fijos */
+.manipulation-modal__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* celular: la ventana ocupa toda la pantalla */
+@media (max-width: 600px) {
+    .manipulation-blur {
+        padding: 0;
+    }
+
+    .manipulation-blur
+    .manipulation-modal {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+    }
 }

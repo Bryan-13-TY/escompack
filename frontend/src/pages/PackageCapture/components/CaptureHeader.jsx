@@ -19,7 +19,7 @@ function CaptureHeader({ onStartTour, disableTour = false }) {
                 Módulo de <span className='capture-header__title-accent'>Captura de paquetes</span>
             </h1>
             <p className='capture-header__summary'>
-                Captura el tráfico de un enlace de GNS3 y obsérvalo en tiempo real..
+                Captura el tráfico de un enlace de GNS3 y obsérvalo en tiempo real.
             </p>
             <div className='capture-header__actions'>
                 <Button

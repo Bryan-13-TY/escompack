@@ -78,7 +78,6 @@ async def _search_captures(
         {
             "id": "66b0f1c2a4e5d6f7a8b9c0d1",
             "filename": "captura_tcp_20260805.pcap",
-            "filepath": "/data/captures/capture_tcp_20260805.pcap",
             "protocol": "tcp",
             "packet_count": 20,
             "captured_at": "2026-08-05T04:33:42Z",

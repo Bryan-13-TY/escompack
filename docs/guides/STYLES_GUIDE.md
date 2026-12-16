@@ -66,7 +66,7 @@ Van por capas: cada elemento usa un nivel más claro que el que lo contiene.
 | `--color-accent` | Botones, iconos, etiquetas y texto resaltado |
 | `--color-accent-hover` | Fondo de un botón de marca al hacer hover |
 | `--color-accent-border` | Borde de un elemento con fondo de marca |
-| `--color-success`, `-border` | Iniciar o confirmar |
+| `--color-success` | Iniciar o confirmar |
 | `--color-danger`, `-border` | Detener, eliminar o mostrar errores |
 | `--color-border` | Color de borde general |
 | `--color-border-strong` | Borde sobre `--color-bg-highlight` |

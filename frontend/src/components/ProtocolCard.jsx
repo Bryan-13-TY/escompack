@@ -15,6 +15,7 @@ import './ProtocolCard.css';
  * @param {string} props.description - Explicación sobre el propósito del protocolo.
  * @param {string} props.layer - Capa a la que pertenece el protocolo.
  * @param {Object} props.layer_icon - Icono de FontAwesome de la capa.
+ * @param {function} props.onShowTopology - Función callback que abre la topología del protocolo.
  * @example
  * return (
  *  <ProtocolCard
@@ -26,7 +27,7 @@ import './ProtocolCard.css';
  * );
  * @returns {React.JSX.Element}
  */
-function ProtocolCard({ icon, acronym, rep, description, layer, layer_icon}) {
+function ProtocolCard({ icon, acronym, rep, description, layer, layer_icon, onShowTopology }) {
     return (
         <div className='protocol-card'>
             <header className='protocol-card__header'>
@@ -42,10 +43,16 @@ function ProtocolCard({ icon, acronym, rep, description, layer, layer_icon}) {
                     <FontAwesomeIcon icon={layer_icon} />
                     {layer}
                 </span>
-                <span className='protocol-card__topology-link' title='Ver topología de red'>
+                <button
+                    type='button'
+                    className='protocol-card__topology-link'
+                    onClick={onShowTopology}
+                    aria-label={`Ver topología para capturar ${acronym}`}
+                    title='Ver topología de red'
+                >
                     <FontAwesomeIcon icon={faEye} />
                     Topología
-                </span>
+                </button>
             </footer>
         </div>
     );
@@ -72,6 +79,9 @@ ProtocolCard.propTypes = {
 
     /** Icono de la capa */
     layer_icon: PropTypes.object.isRequired,
+
+    /** Función callback que abre la topología del protocolo */
+    onShowTopology: PropTypes.func.isRequired,
 };
 
 export default ProtocolCard;
