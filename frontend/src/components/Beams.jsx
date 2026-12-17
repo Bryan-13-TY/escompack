@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import './Beams.css';
 
@@ -347,7 +347,11 @@ export const Beams = ({
     dpr
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  // se actualiza después de cada render, antes de los efectos y del
+  // siguiente cuadro de la animación
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const container = containerRef.current;

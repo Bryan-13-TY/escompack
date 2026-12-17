@@ -5,9 +5,19 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from app.api.v1.dependencies import TopologyDep
-from app.schemas.topology import LinkInfo, ProjectInfo
+from app.schemas.topology import Gns3Status, LinkInfo, ProjectInfo
 
 router_topology = APIRouter(prefix="/api/gns3", tags=["Topologías"])
+
+
+@router_topology.get("/status")
+async def gns3_status(topology: TopologyDep) -> Gns3Status:
+    """Indica si el backend se comunica con GNS3 y su versión.
+
+    Si GNS3 no está abierto o rechaza el usuario y la contraseña de
+    `backend/.env`, responde 502 (ver `error_handlers`).
+    """
+    return await topology.status()
 
 
 @router_topology.get("/projects")

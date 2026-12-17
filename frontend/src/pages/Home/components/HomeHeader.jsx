@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 
 import Beams from '@components/Beams';
 import Button from '@components/Button';
+import Gns3Status from '@components/Gns3Status';
 
 import escomPackIcon from '@assets/others/icon-v2.png';
 
@@ -52,6 +53,7 @@ function HomeHeader() {
                         background_color='elevated'
                     />
                 </div>
+                <Gns3Status />
             </div>
             <img className='home-header__icon' src={escomPackIcon} alt="" width={300}/>
         </header>

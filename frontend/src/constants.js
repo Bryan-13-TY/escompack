@@ -14,10 +14,6 @@ import {
     faGlobe,
     faEthernet,
     faLaptopCode,
-    faFolderOpen,
-    faLink,
-    faSliders,
-    faBoxArchive,
     faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -42,7 +38,6 @@ import darkUdpIcon from './assets/icons/icon-udp-dark.png';
 /** @typedef {import('./constants.types').ProtocolCard} ProtocolCard */
 /** @typedef {import('./constants.types').CaptureTopology} CaptureTopology */
 /** @typedef {import('./constants.types').Developer} Developer */
-/** @typedef {import('./constants.types').HowItWorksStep} HowItWorksStep */
 /** @typedef {import('./constants.types').ButtonRoleConfig} ButtonRoleConfig */
 /** @typedef {import('./constants.types').IconAnimationConfig} IconAnimationConfig */
 
@@ -228,44 +223,6 @@ export const DEVELOPERS = [
         email: 'correo2@example.com',
         linkedin: 'https://www.linkedin.com/',
         github: 'https://github.com/',
-    },
-];
-
-/**
- * Pasos para realizar una captura que se muestran en la sección
- * "¿Cómo funciona?" de la vista principal.
- * @type {HowItWorksStep[]}
- */
-export const CAPTURE_STEPS = [
-    {
-        id: 'capture-project',
-        icon: faFolderOpen,
-        title: 'Elige el proyecto',
-        description: 'Selecciona tu proyecto de GNS3 con sus nodos encendidos. Si está cerrado, ábrelo con el botón "Abrir proyecto".',
-    },
-    {
-        id: 'capture-link',
-        icon: faLink,
-        title: 'Elige el enlace',
-        description: 'Selecciona el enlace entre dos nodos donde quieres escuchar el tráfico. Si un enlace no está disponible, se indica el motivo.',
-    },
-    {
-        id: 'capture-protocol',
-        icon: faSliders,
-        title: 'Configura la captura',
-        description: 'Marca el protocolo que te interesa e indica cuántos paquetes capturar, de 5 a 100.',
-    },
-    {
-        id: 'capture-start',
-        icon: faCirclePlay,
-        title: 'Inicia la captura',
-        description: 'Presiona "Empezar captura" y observa los paquetes llegar en tiempo real. Puedes detenerla cuando quieras.',
-    },
-    {
-        id: 'capture-saved',
-        icon: faBoxArchive,
-        title: 'Consulta tu captura',
-        description: 'Al terminar, la captura se guarda en formato .pcap y la encuentras en la vista de manipulación.',
     },
 ];
 

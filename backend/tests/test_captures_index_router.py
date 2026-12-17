@@ -116,3 +116,33 @@ async def test_lista_capturas_de_la_mas_reciente_a_la_mas_antigua(
     assert collection.cursor is not None
     assert collection.cursor.sort_spec == ("captured_at", -1)
     assert collection.query == {}
+
+
+async def test_limit_returns_only_the_most_recent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    collection = FakeCollection([
+        _capture(datetime(2026, 12, 7, 1, 30)),
+        _capture(datetime(2026, 12, 14, 8, 13)),
+        _capture(datetime(2026, 12, 10, 18, 45)),
+    ])
+    monkeypatch.setattr(captures_index, "capture_collection", collection)
+
+    response = await _get_captures({"limit": 2})
+
+    assert response.status_code == 200
+    assert [capture["captured_at"] for capture in response.json()] == [
+        "2026-12-14T08:13:00",
+        "2026-12-10T18:45:00",
+    ]
+
+
+@pytest.mark.parametrize("limit", [0, 101])
+async def test_limit_out_of_range_returns_422(
+    monkeypatch: pytest.MonkeyPatch, limit: int
+) -> None:
+    monkeypatch.setattr(captures_index, "capture_collection", FakeCollection([]))
+
+    response = await _get_captures({"limit": limit})
+
+    assert response.status_code == 422

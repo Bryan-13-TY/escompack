@@ -32,12 +32,16 @@ class FakeTopologySource:
         self.nodes = nodes
         self.links = links
         self.opened: list[str] = []
+        self.version = "2.2.54"
 
     def _project(self, project_id: str) -> Raw:
         try:
             return self.projects[project_id]
         except KeyError:
             raise Gns3Error("GNS3 respondió 404: no existe", status_code=404) from None
+
+    async def get_version(self) -> str:
+        return self.version
 
     async def list_projects(self) -> list[Raw]:
         return list(self.projects.values())

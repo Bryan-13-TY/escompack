@@ -30,6 +30,7 @@ function HomeOperationCards() {
                     title='Capturar Paquetes'
                     description='Captura paquetes del tráfico de red en tiempo real de una topología GNS3.'
                     pageLink='/capture'
+                    note='La primera vez te guiamos paso a paso.'
                 />
                 <OperationCard
                     icon={faGear}
@@ -41,7 +42,7 @@ function HomeOperationCards() {
                     icon={faNetworkWired}
                     title='Construir Topología'
                     description='Construye y diseña tu propia topología GNS3 remotamente.'
-                    pageLink='/manipulation'
+                    comingSoon
                 />
             </div>
         </section>

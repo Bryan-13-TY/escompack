@@ -87,3 +87,27 @@ async def test_gns3_failure_returns_502_without_leaking_details() -> None:
 
     assert response.status_code == 502
     assert "secreto" not in response.json()["detail"]
+
+
+async def test_status_returns_gns3_version() -> None:
+    async with _client(build_sample_source()) as client:
+        response = await client.get("/api/gns3/status")
+
+    assert response.status_code == 200
+    assert response.json() == {"connected": True, "version": "2.2.54"}
+
+
+async def test_status_returns_502_when_gns3_does_not_answer() -> None:
+    source = build_sample_source()
+
+    async def broken() -> str:
+        raise Gns3Error("GNS3 respondió 401: credenciales inválidas", status_code=401)
+
+    source.get_version = broken
+    async with _client(source) as client:
+        response = await client.get("/api/gns3/status")
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "No se pudo comunicar con GNS3. Comprueba que esté abierto."
+    )

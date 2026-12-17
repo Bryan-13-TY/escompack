@@ -1,0 +1,87 @@
+.gns3-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    background-color: var(--color-overlay-soft);
+    backdrop-filter: blur(4px);
+}
+
+.gns3-status__dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    background-color: var(--color-text-muted);
+}
+
+.gns3-status--checking .gns3-status__dot {
+    animation: gns3-status-pulse 1s ease-in-out infinite alternate;
+}
+
+.gns3-status--connected .gns3-status__dot {
+    background-color: var(--color-success);
+    box-shadow: 0 0 6px var(--color-success);
+}
+
+.gns3-status--disconnected .gns3-status__dot {
+    background-color: var(--color-danger-border);
+    box-shadow: 0 0 6px var(--color-danger-border);
+}
+
+.gns3-status--connected .gns3-status__text,
+.gns3-status--disconnected .gns3-status__text {
+    color: var(--color-text-primary);
+}
+
+.gns3-status__version {
+    color: var(--color-text-secondary);
+}
+
+.gns3-status__retry {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 2px var(--space-sm);
+    border: none;
+    border-radius: var(--radius-sm);
+
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--color-accent);
+    background: none;
+    cursor: pointer;
+}
+
+.gns3-status__retry:hover:enabled {
+    color: var(--color-accent-hover);
+    background-color: var(--color-bg-highlight);
+}
+
+.gns3-status__retry:disabled {
+    cursor: progress;
+}
+
+.gns3-status__retry:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+@keyframes gns3-status-pulse {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gns3-status--checking .gns3-status__dot {
+        animation: none;
+    }
+}
