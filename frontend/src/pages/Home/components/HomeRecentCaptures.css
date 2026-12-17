@@ -1,0 +1,191 @@
+.home-recent-captures {
+    box-sizing: border-box;
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+}
+
+.home-recent-captures__title-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-3xl);
+
+    text-align: center;
+}
+
+.home-recent-captures__title {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.home-recent-captures__title-section h2,
+.home-recent-captures__title-section p {
+    margin: 0;
+}
+
+.home-recent-captures__title-section h2 {
+    font-size: var(--font-size-2xl);
+}
+
+.home-recent-captures__title-section p {
+    font-size: var(--font-size-lg);
+}
+
+.home-recent-captures__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.home-recent-captures__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    list-style: none;
+
+    background-color: var(--color-bg-surface);
+}
+
+/* una captura: protocolo, archivo, paquetes y fecha */
+.home-recent-captures__item {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto 13rem;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+}
+
+.home-recent-captures__item + .home-recent-captures__item {
+    border-top: var(--border-default);
+}
+
+.home-recent-captures__protocol {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    font-weight: bold;
+    color: var(--color-accent);
+}
+
+.home-recent-captures__filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-recent-captures__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.home-recent-captures__meta svg {
+    color: var(--color-accent);
+}
+
+.home-recent-captures__actions {
+    display: flex;
+    justify-content: center;
+}
+
+/* cargando, error o sin capturas */
+.home-recent-captures__message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    margin: 0;
+    padding: var(--space-xl);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.home-recent-captures__message p {
+    margin: 0;
+}
+
+.home-recent-captures__message--error svg {
+    color: var(--color-danger-border);
+}
+
+.home-recent-captures__retry {
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+
+    font-family: inherit;
+    color: var(--color-text-primary);
+    background-color: var(--color-accent);
+    cursor: pointer;
+}
+
+.home-recent-captures__retry:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.home-recent-captures__retry:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+}
+
+/* celular: el archivo arriba y los datos debajo */
+@media (max-width: 760px) {
+    .home-recent-captures {
+        padding: 4rem 1.5rem;
+    }
+
+    .home-recent-captures__item {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            'protocol filename'
+            'protocol meta';
+        column-gap: var(--space-md);
+        row-gap: var(--space-xs);
+    }
+
+    .home-recent-captures__protocol {
+        grid-area: protocol;
+        flex-direction: column;
+        gap: 2px;
+        font-size: var(--font-size-sm);
+    }
+
+    .home-recent-captures__filename {
+        grid-area: filename;
+    }
+
+    .home-recent-captures__meta {
+        grid-column: 2;
+    }
+}
+
+@media (min-width: 761px) {
+    .home-recent-captures {
+        padding: 2rem 5%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .home-recent-captures {
+        padding: 2rem 12%;
+    }
+}

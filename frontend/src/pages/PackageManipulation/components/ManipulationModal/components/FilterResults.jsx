@@ -4,28 +4,9 @@ import { faBoxesStacked, faClock, faFingerprint } from '@fortawesome/free-solid-
 
 import { PROTOCOLS } from '@constants';
 import Button from '@components/Button';
+import { formatCapturedAt } from '@/utils/captures';
 
 import './FilterResults.css';
-
-/** Fecha y hora en UTC, igual que el filtro de fecha. */
-const DATE_FORMAT = new Intl.DateTimeFormat('es-MX', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-});
-
-/**
- * Da formato a la fecha de una captura. MongoDB la devuelve en UTC,
- * pero sin zona horaria.
- * 
- * @param {string} capturedAt - Fecha en formato ISO.
- * @returns {string}
- */
-function formatCapturedAt(capturedAt) {
-    const hasTimeZone = /(Z|[+-]\d{2}:\d{2})$/.test(capturedAt);
-    const date = new Date(hasTimeZone ? capturedAt : `${capturedAt}Z`);
-    return Number.isNaN(date.getTime()) ? capturedAt : `${DATE_FORMAT.format(date)} UTC`;
-}
 
 /**
  * Componente que renderiza una de las capturas encontradas después
