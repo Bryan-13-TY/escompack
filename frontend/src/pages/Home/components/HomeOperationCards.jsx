@@ -41,7 +41,7 @@ function HomeOperationCards() {
                     icon={faNetworkWired}
                     title='Construir Topología'
                     description='Construye y diseña tu propia topología GNS3 remotamente.'
-                    pageLink='/manipulation'
+                    comingSoon
                 />
             </div>
         </section>

@@ -72,3 +72,39 @@
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
 }
+
+/* función que todavía no está disponible */
+.operation-card--soon {
+    cursor: default;
+}
+
+.operation-card--soon:hover {
+    background-color: var(--color-bg-surface);
+}
+
+.operation-card--soon:active {
+    transform: none;
+}
+
+.operation-card--soon .operation-card__icon {
+    background-color: var(--color-bg-highlight);
+}
+
+.operation-card--soon .operation-card__title {
+    color: var(--color-text-secondary);
+}
+
+.operation-card--soon .operation-card__description {
+    color: var(--color-text-muted);
+}
+
+.operation-card__badge {
+    align-self: flex-start;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-sm);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-border);
+    white-space: nowrap;
+}
