@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpRightFromSquare, faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 
 import './OperationCard.css';
 
@@ -21,6 +21,7 @@ import './OperationCard.css';
  * @param {string} [props.pageLink] - URL a la que lleva la tarjeta.
  * @param {boolean} [props.comingSoon] - Marca la función como "Próximamente";
  * la tarjeta no lleva a ninguna página.
+ * @param {string} [props.note] - Aviso breve al pie de la tarjeta.
  * @example
  * import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
  * 
@@ -40,6 +41,7 @@ function OperationCard({
     description,
     pageLink = '',
     comingSoon = false,
+    note = '',
 }) {
     const content = (
         <>
@@ -55,6 +57,12 @@ function OperationCard({
                 <p className='operation-card__title'>{title}</p>
                 <p className='operation-card__description'>{description}</p>
             </div>
+            {note && (
+                <p className='operation-card__note'>
+                    <FontAwesomeIcon icon={faCircleQuestion} />
+                    {note}
+                </p>
+            )}
         </>
     );
 
@@ -93,6 +101,9 @@ OperationCard.propTypes = {
 
     /** Marca la función como "Próximamente" y desactiva la tarjeta */
     comingSoon: PropTypes.bool,
+
+    /** Aviso breve que se muestra al pie de la tarjeta */
+    note: PropTypes.string,
 };
 
 export default OperationCard;

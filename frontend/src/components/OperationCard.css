@@ -73,6 +73,21 @@
     color: var(--color-text-primary);
 }
 
+/* aviso al pie, por ejemplo el recorrido guiado */
+.operation-card__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: auto 0 0;
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.operation-card__note svg {
+    color: var(--color-accent);
+}
+
 /* función que todavía no está disponible */
 .operation-card--soon {
     cursor: default;
