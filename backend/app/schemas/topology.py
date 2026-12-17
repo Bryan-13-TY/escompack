@@ -6,6 +6,21 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 
+class Gns3Status(BaseModel):
+    """Estado de la conexión del backend con GNS3.
+
+    Attributes:
+        connected: Siempre `True`: si GNS3 no responde, el endpoint
+            devuelve 502.
+        version: Versión del servidor de GNS3, por ejemplo `2.2.54`.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    connected: Literal[True]
+    version: str
+
+
 class ProjectInfo(BaseModel):
     """Proyecto de GNS3 que el usuario puede elegir.
 

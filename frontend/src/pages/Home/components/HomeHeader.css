@@ -52,6 +52,10 @@
     margin-top: var(--space-md);
 }
 
+.home-header__content .gns3-status {
+    align-self: flex-start;
+}
+
 .home-header__icon {
     width: 100%;
     max-width: 300px; /* tamaño máximo en escritorio */
@@ -77,6 +81,10 @@
 
     .home-header__actions {
         justify-content: center;
+    }
+
+    .home-header__content .gns3-status {
+        align-self: center;
     }
 
     .home-header__icon {

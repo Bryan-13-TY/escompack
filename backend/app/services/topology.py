@@ -4,7 +4,7 @@ import asyncio
 from typing import Any, Protocol
 from uuid import UUID
 
-from app.schemas.topology import LinkInfo, ProjectInfo
+from app.schemas.topology import Gns3Status, LinkInfo, ProjectInfo
 from app.services.gns3_client import Gns3Error
 
 Raw = dict[str, Any]
@@ -38,6 +38,8 @@ class LinkCapturingError(TopologyError):
 
 class TopologySource(Protocol):
     """Lo que se necesita de GNS3 (lo cumple `Gns3Client`)."""
+
+    async def get_version(self) -> str: ...
 
     async def list_projects(self) -> list[Raw]: ...
 
@@ -100,6 +102,14 @@ class TopologyService:
 
     def __init__(self, source: TopologySource) -> None:
         self._source = source
+
+    async def status(self) -> Gns3Status:
+        """Comprueba la conexión con GNS3 pidiéndole su versión.
+
+        Raises:
+            Gns3Error: GNS3 no responde o rechaza el usuario y la contraseña.
+        """
+        return Gns3Status(connected=True, version=await self._source.get_version())
 
     async def list_projects(self) -> list[ProjectInfo]:
         """Lista los proyectos, ordenados por nombre."""
