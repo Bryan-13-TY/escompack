@@ -926,7 +926,9 @@ const LetterGlitch = ({
       gl.deleteTexture(stateTexture);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program.program);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      // solo se libera el contexto si el canvas ya no está en la página: si
+      // se vuelve a montar sobre el mismo canvas (StrictMode), lo necesita
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);
 
