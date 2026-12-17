@@ -27,7 +27,8 @@ router_captures = APIRouter(prefix="/api/captures", tags=["Índice de captura"])
 @router_captures.get("/", response_model=List[CaptureIndexResponse])
 async def _search_captures(
     protocol: Optional[Protocols] = Query(default=None),
-    captured_date: Optional[date] = Query(default=None)
+    captured_date: Optional[date] = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=100),
 ) -> list[dict]:
     """
     Endpoint para filtrar las capturas.
@@ -37,6 +38,7 @@ async def _search_captures(
     - `/api/captures/?captured_date=2026-08-05`
     - `/api/captures/?protocol=icmp&captured_date=2026-08-05`
     - `/api/captures/`
+    - `/api/captures/?limit=5` (las 5 más recientes)
 
     Y extrae los parámetros opciones query string `protocol` y
     `captured_date`.
@@ -102,7 +104,7 @@ async def _search_captures(
     cursor = capture_collection.find(query).sort("captured_at", -1)
 
     # devuelve la lista de los paquetes encontrados 
-    results: list[dict] = await cursor.to_list(length=100)
+    results: list[dict] = await cursor.to_list(length=limit)
 
     for r in results:
         # convertimos el ID de tipo 'ObjectId' que usa MongoDB en un string
