@@ -65,6 +65,11 @@ class PcapStreamParser:
         self._record: struct.Struct | None = None
 
     @property
+    def has_pending_bytes(self) -> bool:
+        """``True`` si quedan bytes de un paquete que no llegó completo."""
+        return bool(self._buffer)
+
+    @property
     def header(self) -> PcapHeader | None:
         """Encabezado global, o `None` si aún no se recibe completo."""
         return self._header
