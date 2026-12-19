@@ -1,0 +1,351 @@
+# Módulo de manipulación de paquetes
+
+Especificación del módulo que permite ver y modificar los paquetes de una
+captura guardada por capas del modelo TCP/IP. Responde a la iteración 2 del
+documento de reestructuración (motor de coherencia y edición de
+parámetros).
+
+**Estado:** diseño aprobado el 17 de diciembre de 2026. El motor de edición
+cubre Ethernet, IPv4, ICMP, TCP, IGMP, DVMRP, PIM, MSDP y datos; el resto
+está pendiente. Ver [Avance](#avance).
+
+## 1. Decisiones de diseño
+
+| # | Decisión |
+|---|---|
+| 1 | Cada "Guardar cambios" crea **un PCAP derivado nuevo**, con el ID de la captura original. La captura original nunca se modifica. |
+| 2 | Las **opciones** de IPv4 y TCP son editables. |
+| 3 | Los campos automáticos (checksums, longitudes…) se pueden **forzar a mano**; el paquete queda marcado como incoherente. |
+| 4 | Los mensajes de **DVMRP y MSDP se parsean** campo por campo. |
+| 5 | Orden de trabajo: backend primero (Ethernet, IPv4, ICMP), después los demás protocolos uno por uno. |
+
+## 2. Representación por capas
+
+Un paquete se entrega al frontend como cuatro capas; cada capa contiene
+encabezados y cada encabezado, campos:
+
+```
+capa (link | internet | transport | application)
+ └─ encabezado (ethernet, ipv4, icmp, tcp…)    offset y longitud en bytes
+     └─ campo { key, label, kind, mode, value, consistent, choices, hint, bits }
+```
+
+| Capa | Encabezados | Protocolos |
+|---|---|---|
+| Enlace | Ethernet, ARP | ARP |
+| Internet | IPv4 y, debajo, ICMP / IGMP / DVMRP / PIM | ICMP, IGMP, DVMRP, PIM |
+| Transporte | TCP, UDP | TCP, UDP |
+| Aplicación | MSDP o datos (`payload`) | MSDP |
+
+Las cuatro capas siempre se devuelven, aunque alguna esté vacía.
+
+**Tipos de campo (`kind`):** `mac`, `ipv4`, `uint` (con su ancho en bits en
+`bits`, para que el frontend conozca el máximo antes de mandar el valor;
+`null` en los demás tipos), `flags` (lista de nombres) y `hex`.
+
+**Modo de un campo (`mode`):**
+
+- `editable`: el usuario lo cambia y se conserva tal cual.
+- `auto`: se recalcula solo. Para fijarlo, el cambio debe llevar
+  `manual: true`.
+- `readonly`: se muestra pero no se edita (p. ej. la versión de IP).
+
+Un campo `auto` que Scapy no sabría calcular (p. ej. el EtherType de una
+trama que no lleva IPv4) se trata como `editable`.
+
+`consistent` es `false` en un campo `auto` cuyo valor no es el que se
+calcularía, por ejemplo un checksum forzado.
+
+## 3. Reglas de validación
+
+Tres niveles; solo el primero bloquea:
+
+| Nivel | Significa | Bloquea |
+|---|---|---|
+| `error` | El valor no cabe o no se puede escribir (IP mal escrita, puerto 70000, hex impar). No se construye el paquete. | Sí |
+| `warning` | Es válido en bits pero el paquete es incoherente o raro. Se aplica y se explica. | No |
+| `info` | Dato para entender el cambio, p. ej. "el checksum se recalculó". | No |
+
+Cada problema trae `code`, `message`, `header` y `field`.
+
+### 3.1 Reglas por encabezado
+
+| Encabezado | Advertencias |
+|---|---|
+| Ethernet | MAC origen multicast o broadcast |
+| IPv4 | TTL 0; IP origen multicast/broadcast; IP origen = destino; DF y MF a la vez; bit reservado activo |
+| ICMP | tipo no asignado; código inexistente para el tipo |
+| ARP | operación distinta de 1 y 2; tipos distintos de Ethernet/IPv4; MAC origen distinta de la de Ethernet o multicast; IP origen multicast/broadcast; solicitud que no va a broadcast; respuesta cuya MAC destino no es la de Ethernet |
+| UDP | puerto destino 0; (informativo) checksum 0 = «sin checksum» |
+| TCP | puerto 0; SYN+FIN; SYN+RST. *Pendiente:* sin flags; ACK activo con ack = 0 |
+| IGMP | tipo no asignado; TTL distinto de 1; grupo no multicast; IP destino que no corresponde al tipo (consulta general → 224.0.0.1, informe → el grupo, Leave → 224.0.0.2, informe v3 → 224.0.0.22); longitud |
+| DVMRP | código no asignado; Probe/Report no van a 224.0.1.4; Ask/Neighbors 2 a una IP multicast; vecinos declarados que no caben; bytes sobrantes |
+| PIM | versión distinta de 2; tipo no asignado; Hello a una IP distinta de 224.0.0.13 o con TTL distinto de 1; opción con longitud inesperada, sin asignar o truncada |
+| MSDP | tipo no asignado; longitud menor de 3; TLV truncado (¿viene partido?); Keepalive de longitud distinta de 3; Source-Active con n.º de entradas que no coincide o grupo no multicast |
+
+### 3.2 Coherencia entre capas
+
+| Relación | Regla | Estado |
+|---|---|---|
+| Campos automáticos | Cada campo `auto` coincide con el valor calculado (`auto_inconsistent`) | Hecho |
+| IP multicast ↔ MAC multicast | `224.x.x.x` mapea a `01:00:5e:…` con los 23 bits bajos (RFC 1112) | Hecho |
+| EtherType ↔ capa de Internet | `0x0800` IPv4, `0x0806` ARP | Hecho |
+| `IP.proto` ↔ encabezado siguiente | 1 ICMP, 2 IGMP, 6 TCP, 17 UDP, 103 PIM | Parcial (ICMP, TCP y UDP se calculan; IGMP y PIM quedan editables) |
+| Checksum TCP/UDP ↔ IP origen y destino | Cambiar una IP recalcula el checksum de transporte | Hecho |
+| ARP: MAC origen ↔ Ethernet origen | Deberían ser iguales | Hecho |
+| Puerto TCP 639 ↔ MSDP | Si cambia el puerto, la carga deja de interpretarse como MSDP | Hecho (la vista vuelve a «Datos») |
+
+## 4. Campos editables por encabezado
+
+| Encabezado | Editables | Automáticos |
+|---|---|---|
+| Ethernet | MAC destino, MAC origen | EtherType |
+| ARP | operación, MAC y IP origen, MAC y IP destino | EtherType de la trama. Los tipos de hardware y protocolo y las longitudes son **solo lectura**: con otros valores Scapy reescribe las direcciones como texto y alteraría bytes que el usuario no tocó |
+| IPv4 | ToS, ID, banderas (RF/DF/MF), offset de fragmento, TTL, IP origen, IP destino, **opciones** | IHL, longitud total, protocolo, checksum |
+| ICMP | tipo, código, ID y secuencia (solo en eco), datos | checksum |
+| IGMP | tipo, tiempo máximo de respuesta, grupo | checksum |
+| DVMRP | código y campos de cada mensaje (§5.1) | checksum |
+| PIM | tipo y opciones de Hello (§5.2) | checksum |
+| TCP | puertos, seq, ack, 9 flags, ventana, urgent ptr, **opciones**, datos | data offset, checksum |
+| UDP | puertos, datos | longitud, checksum |
+| MSDP | mensajes TLV (§5.3) | longitud |
+| Datos | contenido en hexadecimal | — |
+
+Fuera del alcance: cambiar de protocolo (p. ej. TCP a UDP) y agregar o quitar
+capas.
+
+### 4.1 Opciones de IPv4 y TCP
+
+Se muestran como una lista de opciones, cada una con sus propios campos:
+
+- **TCP:** fin de lista, NOP, MSS, escala de ventana, SACK permitido,
+  marca de tiempo.
+- **IPv4:** fin de lista, NOP, Router Alert (la usa IGMP), y el resto como
+  hexadecimal.
+
+IHL y data offset se recalculan al agregar o quitar opciones. Las opciones
+desconocidas se conservan como hexadecimal.
+
+## 5. Mensajes parseados
+
+IGMP, DVMRP, PIM y MSDP **no pasan por las capas de Scapy**: el motor los
+interpreta directamente sobre sus bytes (módulo `messages.py`). Un mensaje
+se describe como una lista de *secciones* (el encabezado, una opción, un
+registro de interfaz…), cada una con *campos* ubicados por posición. Editar
+un campo es sobrescribir sus bits; lo único que cambia en el paquete es lo
+que el usuario tocó. Los motivos: Scapy no tiene capas para DVMRP ni MSDP,
+y la versión 2.8 altera IGMP al reconstruirlo (agrega una opción Router
+Alert que la trama no traía).
+
+Los formatos se validaron con capturas reales de GNS3 (c7200, IOS 12.4) y
+con la salida de `mrinfo`. Cada sección es un encabezado de la API
+(`header`), por lo que las claves son dinámicas: `dvmrp_if0`, `pim_opt2`,
+`msdp_tlv1`, `msdp_tlv0_e3`…
+
+Lo que no se puede cambiar en una edición es la *estructura*: no se agregan
+ni se quitan interfaces, opciones o TLV. Sí se pueden escribir longitudes y
+contadores inconsistentes (el motor lo advierte), y el último campo de
+bytes de cada mensaje (`data`) admite cambiar de tamaño.
+
+### 5.1 IGMP (`igmp.py`)
+
+Protocolo IP 2. v1/v2: tipo, tiempo máximo de respuesta, checksum y grupo.
+v3: consulta con S, QRV, QQIC y fuentes; informe con registros de grupo.
+
+### 5.2 DVMRP (`dvmrp.py`)
+
+IGMP de tipo `0x13`. Código: 1 Probe, 2 Report, 3 Ask Neighbors,
+4 Neighbors, 5 Ask Neighbors 2, 6 Neighbors 2, 7 Prune, 8 Graft, 9 Graft
+Ack. Se interpretan a fondo los códigos 5 y 6 (los que genera `mrinfo`); los
+demás muestran sus bytes.
+
+```
+13 06 779f | 00 4a 04 0c | 0a000c02 01 00 44 01 0a000c01
+tipo código  reservado,     IP local, métrica, umbral, banderas,
+checksum     capacidades,   n.º de vecinos, vecinos
+             menor, mayor
+```
+
+| Dato | Evidencia |
+|---|---|
+| Capacidades `0x4a` = P + M + A | `mrinfo`: `[flags: PMA]` (P=`0x02`, M=`0x08`, A=`0x40`) |
+| Versión 4 / 12 | `mrinfo`: `[version 12.4]` |
+| Banderas de interfaz `0x44` = PIM + QUERIER | `mrinfo`: `[1/0/pim/querier]` |
+| `L`, `G`, `S`, netmask, `TUNNEL`, `DOWN`… | Convención de mrouted; no se observaron |
+
+### 5.3 PIM (`pim.py`)
+
+Protocolo IP 103. Versión y tipo comparten un byte (nibbles). Se interpreta
+Hello con sus opciones: Holdtime, LAN Prune Delay, DR Priority, Generation
+ID y State Refresh Capable; una opción con longitud inesperada se muestra
+como bytes. Los demás tipos muestran su cuerpo como bytes. El checksum
+cubre todo el mensaje, salvo en el Register, donde solo cubre los primeros
+8 bytes.
+
+### 5.4 MSDP (`msdp.py`)
+
+Segmentos TCP con puerto 639. Cada mensaje es un TLV: tipo (1 byte),
+longitud (2 bytes, **incluye** la cabecera) y valor; un segmento puede traer
+varios. Se interpretan Keepalive (`04 00 03`), Source-Active (con sus
+entradas y el paquete encapsulado) y Notification; los demás, como bytes. El
+flujo TCP no se reensambla: un TLV partido entre segmentos se muestra
+truncado y se advierte. Las capturas reales solo contienen Keepalive; el
+formato de Source-Active sigue la RFC 3618 y está probado con paquetes
+sintéticos.
+
+## 6. Flujo de manipulación
+
+1. El usuario elige una captura en el filtro y pulsa **Manipular**.
+2. La lista de paquetes se pagina (p. ej. 20 por página) para no congelar
+   el navegador.
+3. Al elegir un paquete se muestra por capas, con sus campos editables.
+4. Cada edición se acumula como un cambio
+   `{ header, field, value, manual }` en el frontend.
+5. Con cada edición (con un retardo de unos 300 ms) el frontend pide una
+   **vista previa**; el backend aplica los cambios, recalcula, valida y
+   devuelve el paquete resultante y los problemas. No guarda nada.
+6. **Guardar cambios** envía los cambios de todos los paquetes editados y
+   el backend escribe un PCAP derivado con *todos* los paquetes de la
+   captura original (los editados, ya modificados). Conserva la marca de
+   tiempo de cada paquete y se indexa con el ID de la original.
+7. Exportar y reenviar usan el PCAP derivado (módulos siguientes). Antes de
+   reenviar se valida de nuevo y se pide confirmación si hay advertencias.
+
+### 6.1 API
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /api/manipulation/captures/{id}/packets?offset=&limit=` | Lista de paquetes con un resumen |
+| `GET /api/manipulation/captures/{id}/packets/{n}` | Un paquete por capas, con sus advertencias |
+| `POST /api/manipulation/captures/{id}/packets/{n}/preview` | Aplica `changes` sin guardar |
+| `POST /api/manipulation/captures/{id}/save` | Escribe el PCAP derivado (201) |
+
+Los paquetes se numeran **desde 1**, como en la tabla; `offset` cuenta desde
+0 y la página es de 20 por omisión (máximo 100). Cuerpos:
+
+```json
+// preview
+{"changes": [{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}]}
+// save: varios paquetes; cada número una sola vez
+{"edits": [{"number": 1, "changes": [{"header": "ipv4", "field": "ttl", "value": 5}]}]}
+```
+
+Errores (todos con `detail` en español):
+
+| Código | Cuándo |
+|---|---|
+| 404 | La captura no existe (id mal formado o ausente, o su archivo ya no está) o el paquete no existe |
+| 422 | `save` con algún cambio inválido (trae además `packets`: los errores por número de paquete; no se guarda nada), o sin ningún cambio efectivo, o PCAP que no es Ethernet |
+| 500 | El archivo de la captura está corrupto o cortado |
+
+La vista previa responde 200 aunque los cambios sean inválidos
+(`valid: false`). Las advertencias nunca impiden guardar.
+
+Respuesta de la vista previa:
+
+```json
+{
+  "valid": true,
+  "issues": [
+    {"severity": "info", "code": "auto_recalculated", "header": "ipv4",
+     "field": "chksum", "message": "chksum de ipv4 se recalculó: 26106 → 25850."}
+  ],
+  "packet": {"layers": [], "hex": "…"}
+}
+```
+
+Con `valid: false` el cuerpo trae solo los errores y `packet: null`.
+
+### 6.2 PCAP derivado
+
+Documento en MongoDB con los mismos campos que una captura, más:
+
+- `source_capture_id`: ID de la captura de la que se partió (si se edita un
+  derivado, es ese derivado). Nunca se modifica.
+- `modified_packets`: números (desde 1) de los paquetes que cambiaron en
+  este guardado. Un paquete cuyo resultado queda idéntico no cuenta.
+
+Nombre del archivo: el de la captura de origen más
+`_edit_AAAAMMDD_HHMMSS_xxxx.pcap` (el sufijo anterior se quita antes de
+agregar uno nuevo). `captured_at` es el momento de guardar, de modo que el
+derivado aparece primero en el filtro, junto a las capturas; el listado
+(`GET /api/captures/`) agrega `source_capture_id` y `modified_packets` a
+estos documentos.
+
+El archivo conserva el encabezado PCAP de la original (tipo de enlace,
+precisión de las marcas de tiempo) y los bytes y la marca de tiempo de
+cada paquete que no se editó; si no se edita nada, reescribir el PCAP da
+el mismo archivo bit a bit. Si falla el índice, se borra el archivo
+nuevo.
+
+## 7. Motor de edición
+
+Código en `backend/app/services/packet_editor/`:
+
+| Archivo | Contenido |
+|---|---|
+| `model.py` | Modelos: capas, encabezados, campos, cambios y problemas |
+| `values.py` | Lectura y validación del valor de cada tipo de campo |
+| `headers.py` | Catálogo de encabezados de Scapy (Ethernet, IPv4, ICMP, TCP, datos) y de mensajes por bytes |
+| `messages.py` | Marco de los mensajes por bytes: `Slot`, `Section`, `MessageSpec`, checksum RFC 1071 |
+| `igmp.py`, `dvmrp.py`, `pim.py`, `msdp.py` | Parser y reglas de cada protocolo |
+| `editor.py` | `PacketEditor`: `dissect`, `validate` y `apply` |
+
+Alrededor del motor: `services/manipulation.py` (`ManipulationService`: lee la
+captura, lista, prueba cambios y escribe el PCAP derivado),
+`services/pcap_file.py` (lee y escribe PCAP completos),
+`api/v1/routers/manipulation.py` y `schemas/manipulation.py`.
+
+`PacketEditor.apply(raw, changes)`:
+
+1. Diseca la trama con Scapy y le quita el relleno de Ethernet.
+2. Valida y escribe cada cambio; si alguno es un error, devuelve solo los
+   errores.
+3. Borra los campos automáticos que el usuario no fijó, para que Scapy los
+   calcule al construir.
+4. Construye los bytes y devuelve el relleno solo si el tamaño no cambió.
+5. Valida el resultado: reglas por encabezado y campos automáticos
+   incoherentes.
+
+La carga de TCP y UDP también se deja siempre como `Raw`, para que Scapy no
+la reinterprete (p. ej. el puerto 53 como DNS) y la reconstruya alterada.
+Si Scapy no puede construir un paquete con los valores pedidos, `apply`
+devuelve el error `build_failed` en lugar de fallar.
+
+Los mensajes por bytes se editan aparte: sus cambios se escriben en un
+`bytearray` de la carga, se recalcula su checksum (si el usuario no lo fijó)
+y se vuelve a colocar en la carga. Al diseccionar, la carga de IGMP, DVMRP
+y PIM se deja siempre como `Raw` para que Scapy no la reinterprete.
+
+Para agregar un protocolo basado en Scapy se declara su `HeaderSpec` en
+`headers.py`; para uno por bytes, su `MessageSpec` en un módulo propio. El
+motor no cambia.
+
+## 8. Pruebas
+
+- **Fidelidad bit a bit:** reescribir un campo con su propio valor en cada
+  paquete IP de `tests/data/captura_gns3.pcap` devuelve exactamente los
+  mismos bytes.
+- Valores válidos e inválidos por tipo de campo.
+- Campos automáticos: recalculo, modo manual y marca de incoherencia.
+- Relleno de Ethernet: se conserva o se descarta según el tamaño.
+- Cada advertencia de §3.1 con un paquete que la provoca.
+- Mensajes por bytes (`tests/test_packet_editor_messages.py`): los bytes de
+  DVMRP, PIM y MSDP son los capturados; reescribir un campo con su valor
+  conserva la trama; el checksum del mensaje y el de TCP se recalculan;
+  mensajes truncados no rompen el parser; las reglas de §3.1 de cada
+  protocolo. Las pruebas pasan con Scapy 2.7.0 (fijada en el proyecto) y
+  con 2.8.
+
+## Avance
+
+| Parte | Estado |
+|---|---|
+| Motor: Ethernet, IPv4, ICMP, datos | Hecho (41 pruebas) |
+| TCP, UDP y ARP (encabezados, sin opciones) | Hecho (18 pruebas de ARP y UDP) |
+| IGMP v1/v2/v3, DVMRP (códigos 5 y 6), PIM Hello, MSDP (Keepalive, SA, Notification) | Hecho (82 pruebas) |
+| Endpoints de la §6.1 y guardado del PCAP derivado | Hecho (40 pruebas) |
+| PIM (Join/Prune, Assert, Register…) y DVMRP (Probe, Report, Prune, Graft) a fondo | Pendiente (hoy, como bytes; faltan capturas) |
+| Opciones de IPv4 y TCP | Pendiente |
+| Frontend de edición | Pendiente |
+| Exportación y reenvío | Módulos siguientes |

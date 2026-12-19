@@ -1,0 +1,88 @@
+/* barra para guardar: se queda visible bajo el header al hacer scroll */
+.save-bar {
+    position: sticky;
+    top: var(--header-space);
+    z-index: 10; /* por encima de los paneles, debajo del header */
+    border: 1px solid var(--color-border-strong);
+    border-left: 4px solid var(--color-success);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between; /* a los extremos */
+    align-items: center;
+    gap: var(--space-md) var(--space-xl);
+    padding: var(--space-md) var(--space-xl);
+
+    color: var(--color-text-secondary);
+
+    background-color: var(--color-bg-chrome);
+    box-shadow: var(--shadow-card);
+}
+
+.save-bar--error {
+    border-left-color: var(--color-danger-border);
+}
+
+.save-bar__info {
+    display: flex;
+    flex: 1 1 280px; /* ocupa el espacio libre, pero baja en pantallas pequeñas */
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.save-bar__count,
+.save-bar__errors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+}
+
+.save-bar__count {
+    color: var(--color-text-primary);
+}
+
+.save-bar__count svg {
+    color: var(--color-accent-border);
+}
+
+.save-bar__errors {
+    font-size: var(--font-size-sm);
+}
+
+.save-bar__errors svg {
+    color: var(--color-danger-border);
+}
+
+/* número de un paquete con errores: lleva a ese paquete */
+.save-bar__packet {
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-xs);
+
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+
+    background-color: transparent;
+
+    cursor: pointer;
+}
+
+.save-bar__packet:hover {
+    background-color: var(--color-bg-highlight);
+}
+
+.save-bar__message {
+    margin: 0;
+
+    color: var(--color-danger-border);
+    font-size: var(--font-size-sm);
+}
+
+.save-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}

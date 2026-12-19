@@ -1,0 +1,162 @@
+.packet-list .capture-panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+}
+
+.packet-list__range {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.packet-list__error {
+    margin: 0;
+
+    color: var(--color-danger-border);
+}
+
+.packet-list__wrapper {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    width: 100%;
+    overflow-x: auto; /* la tabla se desplaza si no cabe */
+
+    transition: opacity 0.2s ease;
+}
+
+/* la página anterior sigue visible, atenuada, mientras llega la nueva */
+.packet-list__wrapper--loading {
+    opacity: 0.5;
+}
+
+.packet-list__wrapper table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+
+    font-size: var(--font-size-sm);
+}
+
+.packet-list__wrapper thead tr {
+    color: var(--color-text-primary);
+
+    background-color: var(--color-bg-surface);
+}
+
+.packet-list__wrapper th,
+.packet-list__wrapper td {
+    padding: var(--space-md);
+
+    text-align: left;
+    white-space: nowrap;
+}
+
+.packet-list__wrapper tbody tr {
+    color: var(--color-text-secondary);
+
+    background-color: var(--color-bg-elevated);
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.packet-list__wrapper tbody tr:hover {
+    background-color: var(--color-bg-highlight);
+}
+
+.packet-list__wrapper tbody tr:focus-visible {
+    outline: 2px solid var(--color-accent-border);
+    outline-offset: -2px;
+}
+
+/* barra de la izquierda, igual que la tabla de la vista de captura */
+.packet-list__number {
+    position: relative;
+}
+
+.packet-list__number::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: var(--radius-md);
+
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+
+    background-color: var(--color-accent);
+}
+
+.packet-list__wrapper tbody tr:hover .packet-list__number::before,
+.packet-list__row--selected .packet-list__number::before {
+    transform: scaleY(1);
+}
+
+.packet-list__wrapper tbody tr.packet-list__row--selected {
+    color: var(--color-text-strong);
+
+    background-color: var(--color-bg-highlight);
+}
+
+.packet-list__protocol {
+    border-radius: var(--radius-sm);
+    padding: 2px var(--space-sm);
+
+    color: var(--color-text-primary);
+    font-weight: bold;
+
+    background-color: var(--color-accent);
+}
+
+.packet-list__pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-lg);
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.packet-list__page-btn {
+    border: var(--border-default);
+    border-radius: var(--radius-sm);
+    width: 36px;
+    height: 36px;
+
+    color: var(--color-text-primary);
+
+    background-color: var(--color-bg-surface);
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.packet-list__page-btn:hover:not(:disabled) {
+    background-color: var(--color-bg-highlight);
+}
+
+.packet-list__page-btn:active:not(:disabled) {
+    transform: var(--transform-pressed);
+}
+
+.packet-list__page-btn:disabled {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+}
+
+/* lápiz de un paquete modificado o marca de uno con errores */
+.packet-list__mark {
+    margin-left: var(--space-sm);
+
+    color: var(--color-accent-border);
+    font-size: 0.75rem;
+}
+
+.packet-list__mark--error {
+    color: var(--color-danger-border);
+}

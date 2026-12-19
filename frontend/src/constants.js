@@ -15,6 +15,8 @@ import {
     faEthernet,
     faLaptopCode,
     faCircleQuestion,
+    faFloppyDisk,
+    faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 
 /*========================================.
@@ -344,6 +346,15 @@ export const ROLE_CONFIGS = {
     guide: {
         className: '',
         icon: faCircleQuestion,
+    },
+    // mismos colores que iniciar y detener una captura
+    save_changes: {
+        className: 'custom-btn__icon--start-capture',
+        icon: faFloppyDisk,
+    },
+    discard_changes: {
+        className: 'custom-btn__icon--stop-capture',
+        icon: faTrashCan,
     },
 };
 

@@ -55,9 +55,14 @@ class CaptureIndexResponse(BaseModel):
 
     Usa `id`, el identificador del documento en MongoDB como texto, y no
     incluye `filepath`: la ruta del archivo solo la necesita el backend.
+    Los PCAP derivados (resultado de manipular una captura) traen además
+    `source_capture_id` y `modified_packets`; en una captura original son
+    `None`.
     """
     id: str
     filename: str
     protocol: Protocols
     packet_count: int
     captured_at: datetime
+    source_capture_id: str | None = None
+    modified_packets: list[int] | None = None

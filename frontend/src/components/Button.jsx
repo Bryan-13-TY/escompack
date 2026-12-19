@@ -84,7 +84,7 @@ Button.propTypes = {
     type: PropTypes.oneOf(['button', 'submit']),
 
     /** El rol del botón que define el color e icono del mismo */
-    rol: PropTypes.oneOf(['link', 'stop_capture', 'start_capture']),
+    rol: PropTypes.oneOf(Object.keys(ROLE_CONFIGS)),
 
     /** Posición del icono respecto al texto */
     position: PropTypes.oneOf(['before', 'after']),

@@ -20,9 +20,10 @@ import './ManipulationModal.css';
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón. 
+ * @param {function} props.onSelectCapture - Recibe el ID de la captura al pulsar "Manipular".
  * @returns {React.JSX.Element}
  */
-function FilterModal({ onClick }) {
+function FilterModal({ onClick, onSelectCapture }) {
     const {
         protocolSelected,
         setProtocolSelected,
@@ -79,6 +80,7 @@ function FilterModal({ onClick }) {
                                             protocol={capture.protocol}
                                             packet_count={capture.packet_count}
                                             captured_at={capture.captured_at}
+                                            onSelect={onSelectCapture}
                                         />
                                     ))}
                                 </div>
@@ -99,6 +101,9 @@ function FilterModal({ onClick }) {
 FilterModal.propTypes = {
     /** Función callback que ejecuta al jacer clic en el botón */
     onClick: PropTypes.func.isRequired,
+
+    /** Recibe el ID de la captura al pulsar "Manipular" */
+    onSelectCapture: PropTypes.func.isRequired,
 }
 
 export default FilterModal;

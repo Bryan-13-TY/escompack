@@ -1,0 +1,128 @@
+"""Modelos de datos del motor de edición de paquetes.
+
+Definen cómo se representa un paquete ante el frontend (capas,
+encabezados y campos), cómo se piden los cambios y cómo se informan los
+problemas encontrados al validarlos.
+"""
+
+from enum import StrEnum
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class LayerName(StrEnum):
+    """Capas del modelo TCP/IP, en el orden en que se muestran."""
+
+    LINK = "link"
+    INTERNET = "internet"
+    TRANSPORT = "transport"
+    APPLICATION = "application"
+
+
+class FieldKind(StrEnum):
+    """Tipo de valor de un campo; decide cómo se escribe y se valida."""
+
+    MAC = "mac"
+    IPV4 = "ipv4"
+    UINT = "uint"
+    FLAGS = "flags"
+    HEX = "hex"
+
+
+class FieldMode(StrEnum):
+    """Qué puede hacer el usuario con un campo."""
+
+    EDITABLE = "editable"
+    AUTO = "auto"
+    READONLY = "readonly"
+
+
+class Severity(StrEnum):
+    """Gravedad de un problema; solo `ERROR` impide aplicar los cambios."""
+
+    ERROR = "error"
+    WARNING = "warning"
+    INFO = "info"
+
+
+class Issue(BaseModel):
+    """Problema encontrado al validar un paquete."""
+
+    severity: Severity
+    code: str
+    message: str
+    header: str | None = None
+    field: str | None = None
+
+
+class FieldView(BaseModel):
+    """Un campo de un encabezado tal como lo ve el usuario.
+
+    :ivar consistent: Solo en campos automáticos. ``False`` si el valor
+        del paquete no es el que se calcularía (p. ej. checksum forzado).
+    :ivar choices: Opciones válidas de un campo de banderas.
+    :ivar hint: Nombre del valor actual cuando es uno conocido
+        (p. ej. «Hello» para el tipo 0 de PIM).
+    :ivar bits: Solo en campos ``uint``: ancho en bits, para que el
+        frontend sepa el máximo (``2**bits - 1``) antes de mandar el valor.
+    """
+
+    key: str
+    label: str
+    kind: FieldKind
+    mode: FieldMode
+    value: Any
+    consistent: bool = True
+    choices: list[str] = Field(default_factory=list)
+    hint: str | None = None
+    bits: int | None = None
+
+
+class HeaderView(BaseModel):
+    """Un encabezado (Ethernet, IPv4, ICMP…) con sus campos."""
+
+    key: str
+    label: str
+    offset: int
+    length: int
+    fields: list[FieldView]
+
+
+class LayerView(BaseModel):
+    """Una capa TCP/IP con los encabezados que contiene (puede estar vacía)."""
+
+    name: LayerName
+    headers: list[HeaderView]
+
+
+class PacketView(BaseModel):
+    """Paquete completo: sus cuatro capas y sus bytes en hexadecimal."""
+
+    layers: list[LayerView]
+    hex: str
+
+
+class FieldChange(BaseModel):
+    """Cambio pedido por el usuario sobre un campo.
+
+    :ivar manual: Obligatorio para editar un campo automático: indica que
+        el usuario quiere fijar ese valor, aunque sea incoherente.
+    """
+
+    header: str
+    field: str
+    value: Any
+    manual: bool = False
+
+
+class PreviewResult(BaseModel):
+    """Resultado de aplicar cambios a un paquete.
+
+    :ivar valid: ``False`` si hubo errores; en ese caso ``packet`` es
+        ``None`` y no se construyó ningún paquete.
+    """
+
+    valid: bool
+    issues: list[Issue]
+    packet: PacketView | None = None
