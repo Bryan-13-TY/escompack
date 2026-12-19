@@ -19,16 +19,31 @@ const SEVERITY_ORDER = ['error', 'warning', 'info'];
  * @param {Array} props.issues - Problemas de este encabezado.
  * @param {Object} props.changes - Cambios del paquete (`'encabezado.campo'` → cambio).
  * @param {function} props.onFieldChange - Recibe `{header, field, kind, value, manual, original}`.
- * @param {function} props.onFieldRemove - Recibe `(header, field)`.
+ * @param {function} [props.onHighlight] - Recibe la clave del encabezado al señalarlo, y `null` al dejarlo.
  * @returns {React.JSX.Element}
  */
-function HeaderCard({ header, originalHeader, issues, changes, onFieldChange, onFieldRemove }) {
+function HeaderCard({
+    header,
+    originalHeader,
+    issues,
+    changes,
+    onFieldChange,
+    onFieldRemove,
+    onHighlight = () => {},
+}) {
     const issuesOf = (fieldKey) => issues.filter((issue) => issue.field === fieldKey);
     const severityOf = (fieldIssues) => SEVERITY_ORDER.find((severity) =>
         fieldIssues.some((issue) => issue.severity === severity)) ?? null;
 
     return (
-        <section className='header-card'>
+        <section
+            className='header-card'
+            // señala sus bytes en la vista hexadecimal, con el ratón o el teclado
+            onMouseEnter={() => onHighlight(header.key)}
+            onMouseLeave={() => onHighlight(null)}
+            onFocus={() => onHighlight(header.key)}
+            onBlur={() => onHighlight(null)}
+        >
             <header className='header-card__header'>
                 <h3 className='header-card__title'>{header.label}</h3>
                 <span className='header-card__bytes'>
@@ -95,6 +110,9 @@ HeaderCard.propTypes = {
 
     /** Quita el cambio de un campo */
     onFieldRemove: PropTypes.func.isRequired,
+
+    /** Recibe la clave del encabezado al señalarlo */
+    onHighlight: PropTypes.func,
 };
 
 export default HeaderCard;

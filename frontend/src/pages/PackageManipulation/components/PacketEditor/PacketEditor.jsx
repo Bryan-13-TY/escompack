@@ -1,8 +1,10 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faCircleCheck,
+    faChevronDown,
+    faChevronRight,
     faCircleXmark,
     faLayerGroup,
     faRotateLeft,
@@ -13,6 +15,7 @@ import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
 import LayerTabs from '@pages/PackageManipulation/components/PacketEditor/components/LayerTabs';
 import HeaderCard from '@pages/PackageManipulation/components/PacketEditor/components/HeaderCard';
 import IssueList from '@pages/PackageManipulation/components/PacketEditor/components/IssueList';
+import HexView from '@pages/PackageManipulation/components/PacketEditor/components/HexView';
 import { LAYERS } from '@pages/PackageManipulation/layers';
 import { formatPacketTime } from '@/utils/captures';
 
@@ -49,6 +52,8 @@ function severityByLayer(layers, issues) {
  * Sin cambios se muestra el paquete de la captura. Con cambios se muestra
  * la vista previa del backend (campos automáticos ya recalculados); si la
  * última vista previa tiene errores, se sigue mostrando la última válida.
+ * La sección plegable «Ver hexadecimal» muestra los bytes del paquete; al
+ * pasar el ratón o el foco por una tarjeta se resaltan sus bytes.
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {Object|null} props.packet - Respuesta de `GET .../packets/{n}`; `null` mientras llega la primera.
@@ -76,6 +81,9 @@ function PacketEditor({
     onReset,
 }) {
     const panelId = useId();
+    const hexId = useId();
+    const [isHexOpen, setIsHexOpen] = useState(false);
+    const [highlightedHeader, setHighlightedHeader] = useState(null);
 
     const title = packet ? `Paquete #${packet.number}` : 'Paquete';
     const indicator = packet && (
@@ -140,10 +148,34 @@ function PacketEditor({
                                 changes={changes}
                                 onFieldChange={onFieldChange}
                                 onFieldRemove={onFieldRemove}
+                                onHighlight={setHighlightedHeader}
                             />
                         ))
                     )}
                 </div>
+                <section className='packet-editor__hex'>
+                    <button
+                        type='button'
+                        className='packet-editor__hex-toggle'
+                        aria-expanded={isHexOpen}
+                        aria-controls={hexId}
+                        onClick={() => setIsHexOpen((open) => !open)}
+                    >
+                        <FontAwesomeIcon icon={isHexOpen ? faChevronDown : faChevronRight} />
+                        {isHexOpen ? 'Ocultar hexadecimal' : 'Ver hexadecimal'}
+                    </button>
+                    {isHexOpen && (
+                        <div id={hexId}>
+                            <HexView
+                                hex={shown.hex}
+                                originalHex={packet.packet.hex}
+                                layers={layers}
+                                activeLayer={layer.name}
+                                highlightedHeader={highlightedHeader}
+                            />
+                        </div>
+                    )}
+                </section>
                 <IssueList issues={issues} />
             </div>
         );

@@ -103,3 +103,36 @@
 .packet-editor__reset:active {
     transform: var(--transform-pressed);
 }
+
+/* sección plegable con los bytes del paquete */
+.packet-editor__hex {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.packet-editor__hex-toggle {
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-xs) 0;
+
+    color: var(--color-accent-border);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+
+    background: none;
+
+    cursor: pointer;
+}
+
+.packet-editor__hex-toggle:hover {
+    text-decoration: underline;
+}
+
+.packet-editor__hex-toggle:focus-visible {
+    outline: 2px solid var(--color-accent-border);
+    outline-offset: 2px;
+}

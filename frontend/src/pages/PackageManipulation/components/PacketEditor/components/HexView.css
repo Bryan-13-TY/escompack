@@ -1,0 +1,125 @@
+.hex-view {
+    /* un color por capa; solo se usan en este volcado */
+    --hex-link: var(--color-accent-border);
+    --hex-internet: #b89cff;
+    --hex-transport: #4fd39a;
+    --hex-application: #f2a36b;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.hex-view__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.hex-view__summary-changed {
+    color: var(--color-text-primary);
+    font-weight: bold;
+}
+
+.hex-view__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    margin: 0;
+    padding: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+
+    list-style: none;
+}
+
+.hex-view__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.hex-view__swatch {
+    border-radius: 2px;
+    width: 10px;
+    height: 10px;
+
+    background-color: currentColor; /* toma el color de su capa */
+}
+
+.hex-view__swatch--changed {
+    border: 1px solid var(--color-text-strong);
+
+    background-color: var(--color-bg-highlight);
+}
+
+/* el volcado se desplaza a lo ancho en pantallas pequeñas */
+.hex-view__dump {
+    border: var(--border-default);
+    border-radius: var(--radius-sm);
+    max-height: 22rem;
+    overflow: auto;
+    padding: var(--space-sm) var(--space-md);
+
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+
+    background-color: var(--color-bg-chrome);
+}
+
+.hex-view__row {
+    display: flex;
+    gap: var(--space-lg);
+    width: max-content;
+}
+
+.hex-view__offset {
+    color: var(--color-text-muted);
+
+    user-select: none;
+}
+
+.hex-view__hex,
+.hex-view__ascii {
+    display: flex;
+}
+
+.hex-view__hex {
+    gap: 0.4em;
+    min-width: calc(16 * 2ch + 15 * 0.4em); /* la última fila conserva el ancho */
+}
+
+.hex-view__byte {
+    border-radius: 2px;
+
+    opacity: 0.45; /* bytes de otras capas, atenuados */
+    transition: opacity 0.15s ease;
+}
+
+.hex-view__byte--focused {
+    opacity: 1;
+}
+
+.hex-view__byte--link { color: var(--hex-link); }
+.hex-view__byte--internet { color: var(--hex-internet); }
+.hex-view__byte--transport { color: var(--hex-transport); }
+.hex-view__byte--application { color: var(--hex-application); }
+
+/* relleno de Ethernet u otros bytes sin encabezado */
+.hex-view__byte--none {
+    color: var(--color-text-muted);
+}
+
+/* bytes que cambiaron respecto a la captura: se ven aunque estén atenuados */
+.hex-view__byte--changed {
+    color: var(--color-text-strong);
+    font-weight: bold;
+    text-decoration: underline;
+
+    background-color: var(--color-bg-highlight);
+    opacity: 1;
+}
