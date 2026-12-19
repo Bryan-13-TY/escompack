@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import axios from 'axios';
 
-import { toApiValue } from '@pages/PackageManipulation/fieldValues';
+import { toApiChanges } from '@pages/PackageManipulation/fieldValues';
 import { describeApiError } from '@pages/PackageManipulation/hooks/useApiGet';
 
 /** Espera tras la última edición antes de pedir la vista previa (*debounce*). */
@@ -30,17 +30,11 @@ const PREVIEW_DELAY_MS = 300;
  *   isPending: boolean,
  *   error: string|null,
  *   invalidNumbers: Set<number>,
+ *   markInvalid: function(number[]): void,
  * }}
  */
 export function usePacketPreview(baseUrl, number, changes) {
-    const body = useMemo(() => ({
-        changes: Object.values(changes).map(({ header, field, kind, value, manual }) => ({
-            header,
-            field,
-            value: toApiValue(kind, value),
-            manual,
-        })),
-    }), [changes]);
+    const body = useMemo(() => ({ changes: toApiChanges(changes) }), [changes]);
     const hasChanges = body.changes.length > 0;
 
     // la petición se identifica por paquete y cambios
@@ -84,7 +78,16 @@ export function usePacketPreview(baseUrl, number, changes) {
         [validity],
     );
 
+    // el guardado puede descubrir errores en paquetes que no se previsualizaron
+    const markInvalid = useCallback((numbers) => {
+        setValidity((previous) => ({
+            ...previous,
+            ...Object.fromEntries(numbers.map((item) => [item, false])),
+        }));
+    }, []);
+
     return {
+        markInvalid,
         result: sameNumber ? response.data : null,
         lastValidPacket: hasChanges && lastValid.number === number ? lastValid.packet : null,
         error: isCurrent ? response.error : null,

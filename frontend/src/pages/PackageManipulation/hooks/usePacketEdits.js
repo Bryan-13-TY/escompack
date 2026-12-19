@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { changeKey, sameValue } from '@pages/PackageManipulation/fieldValues';
+import { changeKey, sameValue, toApiChanges } from '@pages/PackageManipulation/fieldValues';
 
 /** Sin cambios; referencia estable para no provocar renders de más. */
 const NO_CHANGES = Object.freeze({});
@@ -19,7 +19,9 @@ const NO_CHANGES = Object.freeze({});
  *   setChange: function(number, Object): void,
  *   removeChange: function(number, string, string): void,
  *   resetPacket: function(number): void,
+ *   clearAll: function(): void,
  *   editedNumbers: Set<number>,
+ *   toSaveEdits: function(): Array<Object>,
  * }}
  * @example
  * const edits = usePacketEdits();
@@ -70,10 +72,18 @@ export function usePacketEdits() {
         updatePacket(number, () => ({}));
     }, [updatePacket]);
 
+    /** Descarta los cambios de todos los paquetes. */
+    const clearAll = useCallback(() => setEdits({}), []);
+
+    /** Cuerpo `edits` de `POST .../save`: un elemento por paquete, en orden. */
+    const toSaveEdits = useCallback(() => Object.entries(edits)
+        .map(([number, changes]) => ({ number: Number(number), changes: toApiChanges(changes) }))
+        .sort((a, b) => a.number - b.number), [edits]);
+
     const editedNumbers = useMemo(
         () => new Set(Object.keys(edits).map(Number)),
         [edits],
     );
 
-    return { changesOf, setChange, removeChange, resetPacket, editedNumbers };
+    return { changesOf, setChange, removeChange, resetPacket, clearAll, editedNumbers, toSaveEdits };
 }

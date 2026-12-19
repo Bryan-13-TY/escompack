@@ -61,6 +61,23 @@ export function toApiValue(kind, value) {
 }
 
 /**
+ * Cambios de un paquete con la forma que pide la API
+ * (`{header, field, value, manual}`), sin los datos que solo usa el
+ * navegador.
+ *
+ * @param {Object} changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @returns {Array<Object>}
+ */
+export function toApiChanges(changes) {
+    return Object.values(changes).map(({ header, field, kind, value, manual }) => ({
+        header,
+        field,
+        value: toApiValue(kind, value),
+        manual,
+    }));
+}
+
+/**
  * Valida en el navegador un entero contra su ancho en bits, para avisar
  * al instante sin esperar la vista previa.
  *

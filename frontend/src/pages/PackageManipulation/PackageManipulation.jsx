@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Header } from '@components/Header';
@@ -17,7 +17,8 @@ import './PackageManipulation.css';
  *
  * La captura elegida vive en la URL (`/manipulation?capture=<id>`), así
  * que sobrevive a recargar la página y se puede enlazar. Sin captura, la
- * vista abre el filtro de capturas.
+ * vista abre el filtro de capturas. Si hay cambios sin guardar, pide
+ * confirmación antes de cambiar a otra captura.
  *
  * @returns {React.JSX.Element}
  */
@@ -25,13 +26,20 @@ function PackageManipulation() {
     const [searchParams, setSearchParams] = useSearchParams();
     const captureId = searchParams.get('capture');
     const [isModalShown, setIsModalShown] = useState(() => !captureId);
+    const [isDirty, setIsDirty] = useState(false);
 
     const openModal = () => setIsModalShown(true);
     const closeModal = () => setIsModalShown(false);
 
+    const openCapture = useCallback((id) => setSearchParams({ capture: id }), [setSearchParams]);
+
     // "Manipular" en el filtro: carga la captura y cierra el modal
     const selectCapture = (id) => {
-        setSearchParams({ capture: id });
+        const leavesChanges = isDirty && id !== captureId;
+        if (leavesChanges && !window.confirm(
+            'Hay cambios sin guardar en esta captura. ¿Abrir otra y descartarlos?',
+        )) return;
+        if (id !== captureId) openCapture(id);
         setIsModalShown(false);
     };
 
@@ -55,6 +63,8 @@ function PackageManipulation() {
                             key={captureId}
                             captureId={captureId}
                             onOpenFilter={openModal}
+                            onOpenCapture={openCapture}
+                            onDirtyChange={setIsDirty}
                         />
                     ) : (
                         <ManipulationNotice

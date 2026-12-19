@@ -4,7 +4,8 @@ import axios from 'axios';
 
 /**
  * Convierte un error de axios en un mensaje para el usuario. Usa el
- * `detail` del backend (ya viene en español) cuando lo hay.
+ * `detail` del backend (ya viene en español) cuando lo hay; los errores
+ * de validación de la petición (lista de FastAPI) se unen en uno.
  *
  * @param {Error} error - Error de la petición.
  * @returns {string}
@@ -12,6 +13,8 @@ import axios from 'axios';
 export function describeApiError(error) {
     const detail = error.response?.data?.detail;
     if (typeof detail === 'string') return detail;
+    // errores de validación de FastAPI: una lista con un `msg` por problema
+    if (Array.isArray(detail)) return detail.map((item) => item.msg).join(' ');
     if (error.response) return `El servidor respondió con el código ${error.response.status}.`;
     return 'No se pudo conectar con el servidor.';
 }
