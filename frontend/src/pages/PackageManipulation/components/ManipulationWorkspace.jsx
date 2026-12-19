@@ -8,17 +8,21 @@ import PacketList from '@pages/PackageManipulation/components/PacketList';
 import { PacketEditor } from '@pages/PackageManipulation/components/PacketEditor';
 import ManipulationNotice from '@pages/PackageManipulation/components/ManipulationNotice';
 import { useApiGet } from '@pages/PackageManipulation/hooks/useApiGet';
+import { usePacketEdits } from '@pages/PackageManipulation/hooks/usePacketEdits';
+import { usePacketPreview } from '@pages/PackageManipulation/hooks/usePacketPreview';
 import { PAGE_SIZE, PROTOCOL_LAYER } from '@pages/PackageManipulation/layers';
 
 import './ManipulationWorkspace.css';
 
 /**
  * Componente que renderiza el área de trabajo de una captura: un resumen
- * de la captura, la lista paginada de sus paquetes y el paquete elegido
- * por capas.
+ * de la captura, la lista paginada de sus paquetes y el editor del
+ * paquete elegido, por capas.
  *
  * Al cambiar de página se elige el primer paquete de la nueva página. La
- * pestaña de capa elegida se conserva al pasar de un paquete a otro.
+ * pestaña de capa elegida se conserva al pasar de un paquete a otro, y
+ * los cambios de cada paquete se conservan al cambiar de paquete o de
+ * página (se pierden al cambiar de captura).
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {string} props.captureId - ID de la captura en MongoDB.
@@ -37,6 +41,18 @@ function ManipulationWorkspace({ captureId, onOpenFilter }) {
     // una captura sin paquetes no tiene nada que pedir
     const isEmpty = page?.total === 0;
     const detail = useApiGet(isEmpty ? null : `${baseUrl}/packets/${selectedNumber}`);
+    const shownPacket = detail.data ?? detail.previousData;
+
+    // los cambios y la vista previa son del paquete que se ve
+    const shownNumber = shownPacket?.number ?? null;
+    const edits = usePacketEdits();
+    const changes = edits.changesOf(shownNumber);
+    const preview = usePacketPreview(baseUrl, shownNumber, changes);
+
+    // un paquete restablecido deja de contar como inválido
+    const invalidNumbers = new Set(
+        [...preview.invalidNumbers].filter((number) => edits.editedNumbers.has(number)),
+    );
 
     if (list.error && !page) {
         return (
@@ -94,13 +110,20 @@ function ManipulationWorkspace({ captureId, onOpenFilter }) {
                     selectedNumber={selectedNumber}
                     onSelect={setSelectedNumber}
                     onPageChange={changePage}
+                    editedNumbers={edits.editedNumbers}
+                    invalidNumbers={invalidNumbers}
                 />
                 <PacketEditor
-                    packet={detail.data ?? detail.previousData}
+                    packet={shownPacket}
                     isLoading={detail.isLoading}
                     error={detail.error}
                     activeLayer={activeLayer ?? PROTOCOL_LAYER[page.protocol] ?? 'link'}
                     onLayerChange={setActiveLayer}
+                    changes={changes}
+                    preview={preview}
+                    onFieldChange={(change) => edits.setChange(shownNumber, change)}
+                    onFieldRemove={(header, field) => edits.removeChange(shownNumber, header, field)}
+                    onReset={() => edits.resetPacket(shownNumber)}
                 />
             </div>
         </div>

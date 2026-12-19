@@ -1,16 +1,8 @@
 import PropTypes from 'prop-types';
 
-import './FieldValue.css';
+import { groupBytes } from '@pages/PackageManipulation/fieldValues';
 
-/**
- * Agrupa una cadena hexadecimal por bytes: `'45000054'` → `'45 00 00 54'`.
- *
- * @param {string} hex - Bytes en hexadecimal, sin separadores.
- * @returns {string}
- */
-function groupBytes(hex) {
-    return hex.match(/.{1,2}/g)?.join(' ') ?? '';
-}
+import './FieldValue.css';
 
 /**
  * Componente que muestra el valor de un campo según su tipo (`kind`):

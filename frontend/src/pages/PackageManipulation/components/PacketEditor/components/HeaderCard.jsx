@@ -1,31 +1,31 @@
 import PropTypes from 'prop-types';
 
-import FieldValue from '@pages/PackageManipulation/components/PacketEditor/components/FieldValue';
+import FieldRow from '@pages/PackageManipulation/components/PacketEditor/components/FieldRow';
+import { changeKey } from '@pages/PackageManipulation/fieldValues';
 
 import './HeaderCard.css';
-
-/** Etiqueta que se muestra según el modo del campo; `editable` no lleva. */
-const MODE_BADGES = {
-    auto: { label: 'auto', title: 'Se recalcula solo al modificar el paquete' },
-    readonly: { label: 'solo lectura', title: 'No se puede modificar' },
-};
 
 /** Gravedad más alta primero: decide el color de un campo con problemas. */
 const SEVERITY_ORDER = ['error', 'warning', 'info'];
 
 /**
  * Componente que renderiza un encabezado del paquete (Ethernet, IPv4, una
- * opción de PIM…) con sus campos. Un campo con problemas se resalta con
- * el color de su problema más grave.
+ * opción de PIM…) con sus campos editables. Un campo con problemas se
+ * resalta con el color de su problema más grave.
  *
  * @param {Object} props - Las propiedades del componente.
- * @param {Object} props.header - Encabezado: `key`, `label`, `offset`, `length` y `fields`.
+ * @param {Object} props.header - Encabezado tal como se ve: `key`, `label`, `offset`, `length` y `fields`.
+ * @param {Object} [props.originalHeader] - El mismo encabezado en la captura, para saber los valores originales.
  * @param {Array} props.issues - Problemas de este encabezado.
+ * @param {Object} props.changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @param {function} props.onFieldChange - Recibe `{header, field, kind, value, manual, original}`.
+ * @param {function} props.onFieldRemove - Recibe `(header, field)`.
  * @returns {React.JSX.Element}
  */
-function HeaderCard({ header, issues }) {
-    const severityOf = (fieldKey) => SEVERITY_ORDER.find((severity) =>
-        issues.some((issue) => issue.field === fieldKey && issue.severity === severity));
+function HeaderCard({ header, originalHeader, issues, changes, onFieldChange, onFieldRemove }) {
+    const issuesOf = (fieldKey) => issues.filter((issue) => issue.field === fieldKey);
+    const severityOf = (fieldIssues) => SEVERITY_ORDER.find((severity) =>
+        fieldIssues.some((issue) => issue.severity === severity)) ?? null;
 
     return (
         <section className='header-card'>
@@ -37,31 +37,27 @@ function HeaderCard({ header, issues }) {
             </header>
             <dl className='header-card__fields'>
                 {header.fields.map((field) => {
-                    const badge = MODE_BADGES[field.mode];
-                    const severity = severityOf(field.key);
+                    const fieldIssues = issuesOf(field.key);
+                    const original = originalHeader?.fields.find((item) => item.key === field.key)?.value
+                        ?? field.value;
                     return (
-                        <div
+                        <FieldRow
                             key={field.key}
-                            className={`header-card__field ${severity ? `header-card__field--${severity}` : ''}`}
-                        >
-                            <dt className='header-card__label'>
-                                {field.label}
-                                {badge && (
-                                    <span className='header-card__badge' title={badge.title}>{badge.label}</span>
-                                )}
-                                {!field.consistent && (
-                                    <span
-                                        className='header-card__badge header-card__badge--warning'
-                                        title='El valor no es el que se calcularía'
-                                    >
-                                        incoherente
-                                    </span>
-                                )}
-                            </dt>
-                            <dd className='header-card__value'>
-                                <FieldValue field={field} />
-                            </dd>
-                        </div>
+                            field={field}
+                            original={original}
+                            change={changes[changeKey(header.key, field.key)]}
+                            severity={severityOf(fieldIssues)}
+                            serverError={fieldIssues.find((issue) => issue.severity === 'error')?.message ?? null}
+                            onChange={({ value, manual }) => onFieldChange({
+                                header: header.key,
+                                field: field.key,
+                                kind: field.kind,
+                                value,
+                                manual,
+                                original,
+                            })}
+                            onRemove={() => onFieldRemove(header.key, field.key)}
+                        />
                     );
                 })}
             </dl>
@@ -79,11 +75,26 @@ HeaderCard.propTypes = {
         fields: PropTypes.array.isRequired,
     }).isRequired,
 
+    /** El mismo encabezado en la captura */
+    originalHeader: PropTypes.shape({
+        fields: PropTypes.array.isRequired,
+    }),
+
     /** Problemas de este encabezado */
     issues: PropTypes.arrayOf(PropTypes.shape({
         severity: PropTypes.oneOf(['error', 'warning', 'info']).isRequired,
         field: PropTypes.string,
+        message: PropTypes.string.isRequired,
     })).isRequired,
+
+    /** Cambios del paquete */
+    changes: PropTypes.object.isRequired,
+
+    /** Recibe el cambio de un campo */
+    onFieldChange: PropTypes.func.isRequired,
+
+    /** Quita el cambio de un campo */
+    onFieldRemove: PropTypes.func.isRequired,
 };
 
 export default HeaderCard;

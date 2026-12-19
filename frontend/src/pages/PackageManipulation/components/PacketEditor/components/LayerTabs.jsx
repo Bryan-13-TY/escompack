@@ -12,16 +12,18 @@ import './LayerTabs.css';
  * automática): solo la pestaña activa entra en el orden de Tab, y las
  * flechas, Inicio y Fin mueven la selección entre pestañas. Cada pestaña
  * muestra cuántos encabezados tiene la capa; una capa vacía se atenúa,
- * pero se puede abrir.
+ * pero se puede abrir. Una capa con errores o advertencias lleva un punto
+ * de su color, para que se note aunque su pestaña no esté abierta.
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {Array} props.layers - Capas del paquete (`name`, `headers`).
  * @param {string} props.activeLayer - Capa de la pestaña abierta.
  * @param {function} props.onLayerChange - Recibe el nombre de la capa elegida.
  * @param {string} props.panelId - ID del panel que controlan las pestañas.
+ * @param {Object} [props.severities] - Gravedad más alta por capa (`error` o `warning`).
  * @returns {React.JSX.Element}
  */
-function LayerTabs({ layers, activeLayer, onLayerChange, panelId }) {
+function LayerTabs({ layers, activeLayer, onLayerChange, panelId, severities = {} }) {
     const tabRefs = useRef([]);
 
     const headerCount = (name) =>
@@ -48,6 +50,7 @@ function LayerTabs({ layers, activeLayer, onLayerChange, panelId }) {
             {LAYERS.map((layer, index) => {
                 const isActive = layer.name === activeLayer;
                 const count = headerCount(layer.name);
+                const severity = severities[layer.name];
                 return (
                     <button
                         key={layer.name}
@@ -65,6 +68,12 @@ function LayerTabs({ layers, activeLayer, onLayerChange, panelId }) {
                         onClick={() => onLayerChange(layer.name)}
                     >
                         {layer.label}
+                        {severity && (
+                            <span
+                                className={`layer-tabs__dot layer-tabs__dot--${severity}`}
+                                aria-label={severity === 'error' ? 'con errores' : 'con advertencias'}
+                            />
+                        )}
                         <span className='layer-tabs__count' aria-label={`${count} encabezados`}>{count}</span>
                     </button>
                 );
@@ -88,6 +97,9 @@ LayerTabs.propTypes = {
 
     /** ID del panel que controlan las pestañas */
     panelId: PropTypes.string.isRequired,
+
+    /** Gravedad más alta por capa */
+    severities: PropTypes.objectOf(PropTypes.oneOf(['error', 'warning'])),
 };
 
 export default LayerTabs;

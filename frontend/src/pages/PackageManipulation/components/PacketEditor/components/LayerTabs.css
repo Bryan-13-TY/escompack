@@ -68,3 +68,19 @@
 .layer-tabs__tab--active .layer-tabs__count {
     background-color: var(--color-accent-hover);
 }
+
+/* punto de una capa con errores o advertencias */
+.layer-tabs__dot {
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+}
+
+.layer-tabs__dot--error {
+    background-color: var(--color-danger-border);
+}
+
+.layer-tabs__dot--warning {
+    background-color: var(--color-warning);
+}

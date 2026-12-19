@@ -88,7 +88,53 @@
 }
 
 .header-card__value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
     margin: 0;
 
     color: var(--color-text-primary);
+}
+
+.header-card__badge--changed {
+    border-color: var(--color-accent-border);
+
+    color: var(--color-accent-border);
+}
+
+/* ayuda (rango de un entero) o error del valor */
+.header-card__message {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.header-card__message--error {
+    color: var(--color-danger-border);
+}
+
+/* «Fijar a mano», «Recalcular» y «Deshacer» */
+.header-card__action {
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0;
+
+    color: var(--color-accent-border);
+    font-family: inherit;
+    font-size: 0.75rem;
+
+    background: none;
+
+    cursor: pointer;
+}
+
+.header-card__action:hover {
+    text-decoration: underline;
+}
+
+.header-card__action:focus-visible {
+    outline: 2px solid var(--color-accent-border);
+    outline-offset: 2px;
 }

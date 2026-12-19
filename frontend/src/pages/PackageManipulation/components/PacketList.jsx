@@ -1,6 +1,12 @@
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronLeft, faChevronRight, faList } from '@fortawesome/free-solid-svg-icons';
+import {
+    faChevronLeft,
+    faChevronRight,
+    faCircleXmark,
+    faList,
+    faPen,
+} from '@fortawesome/free-solid-svg-icons';
 
 import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
 
@@ -9,7 +15,8 @@ import './PacketList.css';
 /**
  * Componente que renderiza una página de la lista de paquetes de una
  * captura, con su paginación. Una fila se elige con un clic o con
- * Enter/Espacio.
+ * Enter/Espacio. Los paquetes con cambios llevan un lápiz, y los que no
+ * se pueden construir con sus cambios, una marca de error.
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {Object} props.page - Página que devuelve `GET /api/manipulation/captures/{id}/packets`.
@@ -18,9 +25,20 @@ import './PacketList.css';
  * @param {number} props.selectedNumber - Paquete elegido (desde 1).
  * @param {function} props.onSelect - Recibe el número del paquete elegido.
  * @param {function} props.onPageChange - Recibe el `offset` de la nueva página.
+ * @param {Set<number>} props.editedNumbers - Paquetes con cambios.
+ * @param {Set<number>} props.invalidNumbers - Paquetes con cambios que tienen errores.
  * @returns {React.JSX.Element}
  */
-function PacketList({ page, isLoading, error, selectedNumber, onSelect, onPageChange }) {
+function PacketList({
+    page,
+    isLoading,
+    error,
+    selectedNumber,
+    onSelect,
+    onPageChange,
+    editedNumbers,
+    invalidNumbers,
+}) {
     const { total, offset, limit, packets } = page;
     const currentPage = Math.floor(offset / limit) + 1;
     const pageCount = Math.max(1, Math.ceil(total / limit));
@@ -66,7 +84,22 @@ function PacketList({ page, isLoading, error, selectedNumber, onSelect, onPageCh
                                     onClick={() => onSelect(pkt.number)}
                                     onKeyDown={(event) => handleKeyDown(event, pkt.number)}
                                 >
-                                    <td className='packet-list__number'>{pkt.number}</td>
+                                    <td className='packet-list__number'>
+                                        {pkt.number}
+                                        {invalidNumbers.has(pkt.number) ? (
+                                            <FontAwesomeIcon
+                                                icon={faCircleXmark}
+                                                className='packet-list__mark packet-list__mark--error'
+                                                title='Sus cambios tienen errores'
+                                            />
+                                        ) : editedNumbers.has(pkt.number) && (
+                                            <FontAwesomeIcon
+                                                icon={faPen}
+                                                className='packet-list__mark'
+                                                title='Modificado'
+                                            />
+                                        )}
+                                    </td>
                                     <td>{pkt.source ?? '-'}</td>
                                     <td>{pkt.destination ?? '-'}</td>
                                     <td><span className='packet-list__protocol'>{pkt.protocol.toUpperCase()}</span></td>
@@ -134,6 +167,12 @@ PacketList.propTypes = {
 
     /** Recibe el offset de la nueva página */
     onPageChange: PropTypes.func.isRequired,
+
+    /** Paquetes con cambios */
+    editedNumbers: PropTypes.instanceOf(Set).isRequired,
+
+    /** Paquetes con cambios que tienen errores */
+    invalidNumbers: PropTypes.instanceOf(Set).isRequired,
 };
 
 export default PacketList;

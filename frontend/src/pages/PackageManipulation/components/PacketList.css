@@ -148,3 +148,15 @@
 
     cursor: not-allowed;
 }
+
+/* lápiz de un paquete modificado o marca de uno con errores */
+.packet-list__mark {
+    margin-left: var(--space-sm);
+
+    color: var(--color-accent-border);
+    font-size: 0.75rem;
+}
+
+.packet-list__mark--error {
+    color: var(--color-danger-border);
+}
