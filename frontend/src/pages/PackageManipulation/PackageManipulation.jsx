@@ -1,24 +1,38 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { Header } from '@components/Header';
 import Footer from '@components/Footer';
 import DotGrid from '@components/DotGrid';
 import ManipulationHeader from '@pages/PackageManipulation/components/ManipulationHeader';
 import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
+import ManipulationWorkspace from '@pages/PackageManipulation/components/ManipulationWorkspace';
+import ManipulationNotice from '@pages/PackageManipulation/components/ManipulationNotice';
 
 import './PackageManipulation.css';
 
 /**
  * Componente que renderiza la vista de manipulación de paquetes
  * de la aplicación.
- * 
+ *
+ * La captura elegida vive en la URL (`/manipulation?capture=<id>`), así
+ * que sobrevive a recargar la página y se puede enlazar. Sin captura, la
+ * vista abre el filtro de capturas.
+ *
  * @returns {React.JSX.Element}
  */
 function PackageManipulation() {
-    const [isModalShown, setIsModalShown] = useState(true);
-    
-    const toogleModal = () => {
-        setIsModalShown(!isModalShown);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const captureId = searchParams.get('capture');
+    const [isModalShown, setIsModalShown] = useState(() => !captureId);
+
+    const openModal = () => setIsModalShown(true);
+    const closeModal = () => setIsModalShown(false);
+
+    // "Manipular" en el filtro: carga la captura y cierra el modal
+    const selectCapture = (id) => {
+        setSearchParams({ capture: id });
+        setIsModalShown(false);
     };
 
     return (
@@ -34,10 +48,24 @@ function PackageManipulation() {
             <Header />
             <main>
                 <section className='package-manipulation__workspace'>
-                    <ManipulationHeader onOpenFilter={toogleModal} />
+                    <ManipulationHeader onOpenFilter={openModal} />
+                    {captureId ? (
+                        // la key reinicia página, paquete y pestaña al cambiar de captura
+                        <ManipulationWorkspace
+                            key={captureId}
+                            captureId={captureId}
+                            onOpenFilter={openModal}
+                        />
+                    ) : (
+                        <ManipulationNotice
+                            title='Ninguna captura seleccionada'
+                            message='Busca una captura guardada y pulsa «Manipular» para ver sus paquetes.'
+                            onOpenFilter={openModal}
+                        />
+                    )}
                 </section>
                 {isModalShown && (
-                    <ManipulationModal onClick={toogleModal} />
+                    <ManipulationModal onClick={closeModal} onSelectCapture={selectCapture} />
                 )}
             </main>
             <Footer />

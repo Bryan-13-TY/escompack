@@ -1,0 +1,39 @@
+.packet-editor .capture-panel__body {
+    padding: var(--space-lg);
+}
+
+.packet-editor__time {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.packet-editor__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+
+    transition: opacity 0.2s ease;
+}
+
+/* el paquete anterior sigue visible, atenuado, mientras llega el nuevo */
+.packet-editor__content--loading {
+    opacity: 0.5;
+}
+
+.packet-editor__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.packet-editor__empty {
+    margin: 0;
+
+    color: var(--color-text-muted);
+}
+
+.packet-editor__error {
+    margin: 0;
+
+    color: var(--color-danger-border);
+}

@@ -1,0 +1,94 @@
+.header-card {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden; /* recorta el encabezado en las esquinas */
+
+    background-color: var(--color-bg-surface);
+}
+
+.header-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between; /* a los extremos */
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+
+    background-color: var(--color-bg-elevated);
+}
+
+.header-card__title {
+    margin: 0;
+
+    color: var(--color-accent-border);
+    font-size: var(--font-size-md);
+}
+
+.header-card__bytes {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* campos en columnas de al menos 220px */
+.header-card__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-lg);
+}
+
+.header-card__field {
+    border-left: 3px solid transparent; /* marca de color si el campo tiene problemas */
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    min-width: 0;
+
+    background-color: var(--color-bg-base);
+}
+
+.header-card__field--error {
+    border-left-color: var(--color-danger-border);
+}
+
+.header-card__field--warning {
+    border-left-color: var(--color-warning);
+}
+
+.header-card__field--info {
+    border-left-color: var(--color-accent);
+}
+
+.header-card__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.header-card__badge {
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-xs);
+
+    color: var(--color-text-secondary);
+    font-size: 0.7rem;
+}
+
+.header-card__badge--warning {
+    border-color: var(--color-warning);
+
+    color: var(--color-warning);
+}
+
+.header-card__value {
+    margin: 0;
+
+    color: var(--color-text-primary);
+}

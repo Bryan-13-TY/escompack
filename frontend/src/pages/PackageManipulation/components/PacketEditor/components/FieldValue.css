@@ -1,0 +1,62 @@
+.field-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.field-value__text {
+    overflow-wrap: anywhere;
+}
+
+/* nombre del valor, p. ej. «Hello» o «Echo Request» */
+.field-value__hint {
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-xs);
+
+    color: var(--color-accent-border);
+    font-size: var(--font-size-sm);
+
+    background-color: var(--color-bg-elevated);
+}
+
+.field-value__muted {
+    color: var(--color-text-muted);
+}
+
+.field-value__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.field-value__flag {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-xs);
+
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.field-value__flag--set {
+    border-color: var(--color-accent-border);
+
+    color: var(--color-text-strong);
+    font-weight: bold;
+
+    background-color: var(--color-accent);
+}
+
+/* bytes largos: se parten y se desplazan sin agrandar la tarjeta */
+.field-value__hex {
+    display: block;
+    max-height: 8rem;
+    overflow-y: auto;
+    width: 100%;
+
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+}

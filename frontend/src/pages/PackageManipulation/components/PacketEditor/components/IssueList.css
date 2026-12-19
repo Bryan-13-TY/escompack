@@ -1,0 +1,63 @@
+.issue-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.issue-list__title {
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+}
+
+.issue-list__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.issue-list__item {
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+
+    background-color: var(--color-bg-surface);
+}
+
+.issue-list__item--error {
+    border-left-color: var(--color-danger-border);
+}
+
+.issue-list__item--warning {
+    border-left-color: var(--color-warning);
+}
+
+.issue-list__icon {
+    color: var(--color-accent);
+}
+
+.issue-list__item--error .issue-list__icon {
+    color: var(--color-danger-border);
+}
+
+.issue-list__item--warning .issue-list__icon {
+    color: var(--color-warning);
+}
+
+/* encabezado y campo del problema */
+.issue-list__where {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}

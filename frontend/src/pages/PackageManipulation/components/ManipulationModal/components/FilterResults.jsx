@@ -18,6 +18,7 @@ import './FilterResults.css';
  * @param {string} props.protocol - Protocolo de los paquetes de la captura.
  * @param {number} props.packet_count - Número de paquetes capturados.
  * @param {string} props.captured_at - Fecha en la que se hizo la captura.
+ * @param {function} props.onSelect - Recibe el ID de la captura al pulsar "Manipular".
  * @returns {React.JSX.Element}
  */
 function FilterResults({
@@ -26,6 +27,7 @@ function FilterResults({
     protocol,
     packet_count,
     captured_at,
+    onSelect,
 }) {
     const protocolInfo = PROTOCOLS.find((item) => item.id === protocol.toLowerCase());
 
@@ -58,6 +60,7 @@ function FilterResults({
                 rol='load_capture'
                 position='before'
                 background_color='elevated'
+                onClick={() => onSelect(id)}
             />
         </article>
     );
@@ -78,6 +81,9 @@ FilterResults.propTypes = {
 
     /** Fecha en la que se hizo la captura */
     captured_at: PropTypes.string.isRequired,
+
+    /** Recibe el ID de la captura al pulsar "Manipular" */
+    onSelect: PropTypes.func.isRequired,
 };
 
 export default FilterResults;

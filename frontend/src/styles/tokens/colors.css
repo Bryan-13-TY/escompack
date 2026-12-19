@@ -55,4 +55,7 @@
     /* acciones de detener o eliminar, y errores */
     --color-danger: #de0606;
     --color-danger-border: #ff1f1f;
+
+    /* advertencias: algo válido pero incoherente o raro */
+    --color-warning: #e0a100;
 }

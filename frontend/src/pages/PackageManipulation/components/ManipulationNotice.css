@@ -1,0 +1,48 @@
+.manipulation-notice {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap; /* el botón baja cuando no cabe */
+    align-items: center; /* alinea verticalmente */
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+
+    font-family: var(--font-family-base);
+
+    background-color: var(--color-bg-base);
+}
+
+.manipulation-notice__icon {
+    color: var(--color-accent);
+}
+
+.manipulation-notice--error {
+    border-color: var(--color-danger);
+}
+
+.manipulation-notice--error
+.manipulation-notice__icon {
+    color: var(--color-danger-border);
+}
+
+.manipulation-notice__text {
+    display: flex;
+    flex: 1 1 260px; /* ocupa el espacio libre, pero baja en pantallas pequeñas */
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.manipulation-notice__title {
+    margin: 0;
+
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+}
+
+.manipulation-notice__message {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
