@@ -422,6 +422,13 @@ Cómo se muestra un paquete:
   vuelve editable con «Fijar a mano» (`manual: true`).
 - Los problemas se ubican por `header` y `field`: borde del campo, punto en
   la pestaña de su capa y la lista de problemas.
+- En una capa con dos encabezados o más (p. ej. TCP y sus seis opciones)
+  las tarjetas son plegables, con «Expandir todo» y «Contraer todo».
+  Empiezan abiertos el primer encabezado de la capa y los que tienen
+  cambios, errores o advertencias. Cerrada, una tarjeta resume sus campos,
+  cambios y problemas; sus campos se ocultan sin desmontarse. Lo que el
+  usuario abre o cierra se olvida al cambiar de paquete (`HeaderList` se
+  monta con el número del paquete como `key`).
 - La vista hexadecimal colorea cada byte por la capa del encabezado que lo
   contiene (el más chico si dos se enciman), usando `offset` y `length`, y
   marca los bytes distintos de la captura original.

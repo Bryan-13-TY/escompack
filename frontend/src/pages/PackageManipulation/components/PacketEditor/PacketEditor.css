@@ -26,6 +26,51 @@
     gap: var(--space-lg);
 }
 
+/* «Expandir todo» y «Contraer todo» de una capa con varias tarjetas */
+.packet-editor__fold {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+
+    font-size: var(--font-size-sm);
+}
+
+.packet-editor__fold-count {
+    margin-right: auto; /* los botones quedan a la derecha */
+
+    color: var(--color-text-muted);
+}
+
+.packet-editor__fold-button {
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+
+    color: var(--color-accent-border);
+    font-family: inherit;
+    font-size: inherit;
+
+    background-color: var(--color-bg-elevated);
+
+    cursor: pointer;
+}
+
+.packet-editor__fold-button:hover:not(:disabled) {
+    background-color: var(--color-bg-highlight);
+}
+
+.packet-editor__fold-button:disabled {
+    color: var(--color-text-muted);
+
+    cursor: default;
+}
+
+.packet-editor__fold-button:focus-visible {
+    outline: 2px solid var(--color-accent-border);
+    outline-offset: 2px;
+}
+
 .packet-editor__empty {
     margin: 0;
 

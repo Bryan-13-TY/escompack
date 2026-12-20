@@ -24,6 +24,27 @@ import './PacketEditor.css';
 /** Gravedades que se marcan en las pestañas, de mayor a menor. */
 const TAB_SEVERITIES = ['error', 'warning'];
 
+/** Desde cuántos encabezados en una capa sus tarjetas se pueden plegar. */
+const COLLAPSIBLE_FROM = 2;
+
+/**
+ * Si una tarjeta empieza abierta: el primer encabezado de la capa (el
+ * principal, p. ej. TCP antes de sus opciones) y los que tienen cambios,
+ * errores o advertencias, para no esconderlos.
+ *
+ * @param {Object} header - Encabezado de la tarjeta.
+ * @param {number} index - Posición del encabezado en su capa.
+ * @param {Object} changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @param {Array} issues - Problemas del paquete.
+ * @returns {boolean}
+ */
+function opensByDefault(header, index, changes, issues) {
+    return index === 0
+        || Object.keys(changes).some((key) => key.startsWith(`${header.key}.`))
+        || issues.some((issue) => issue.header === header.key
+            && TAB_SEVERITIES.includes(issue.severity));
+}
+
 /**
  * Gravedad más alta de los problemas de cada capa, para marcar las
  * pestañas: así se ve un error aunque esté en otra capa.
@@ -54,6 +75,9 @@ function severityByLayer(layers, issues) {
  * última vista previa tiene errores, se sigue mostrando la última válida.
  * La sección plegable «Ver hexadecimal» muestra los bytes del paquete; al
  * pasar el ratón o el foco por una tarjeta se resaltan sus bytes.
+ *
+ * En una capa con dos encabezados o más (p. ej. TCP y sus opciones) las
+ * tarjetas son plegables (ver `HeaderList`).
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {Object|null} props.packet - Respuesta de `GET .../packets/{n}`; `null` mientras llega la primera.
@@ -134,24 +158,18 @@ function PacketEditor({
                     className='packet-editor__panel'
                     aria-busy={isLoading}
                 >
-                    {layer.headers.length === 0 ? (
-                        <p className='packet-editor__empty'>
-                            Este paquete no tiene encabezados en la capa de {layerLabel}.
-                        </p>
-                    ) : (
-                        layer.headers.map((header) => (
-                            <HeaderCard
-                                key={header.key}
-                                header={header}
-                                originalHeader={originalHeaders.get(header.key)}
-                                issues={issues.filter((issue) => issue.header === header.key)}
-                                changes={changes}
-                                onFieldChange={onFieldChange}
-                                onFieldRemove={onFieldRemove}
-                                onHighlight={setHighlightedHeader}
-                            />
-                        ))
-                    )}
+                    {/* la key olvida lo abierto o cerrado al cambiar de paquete */}
+                    <HeaderList
+                        key={packet.number}
+                        layerLabel={layerLabel}
+                        headers={layer.headers}
+                        originalHeaders={originalHeaders}
+                        issues={issues}
+                        changes={changes}
+                        onFieldChange={onFieldChange}
+                        onFieldRemove={onFieldRemove}
+                        onHighlight={setHighlightedHeader}
+                    />
                 </div>
                 <section className='packet-editor__hex'>
                     <button
@@ -187,6 +205,113 @@ function PacketEditor({
         </CapturePanel>
     );
 }
+
+/**
+ * Tarjetas de los encabezados de una capa.
+ *
+ * Con dos encabezados o más (p. ej. TCP y sus opciones) las tarjetas son
+ * plegables y arriba aparecen «Expandir todo» y «Contraer todo». Cada
+ * tarjeta empieza como dice `opensByDefault` hasta que el usuario la abre
+ * o la cierra. Lo elegido se conserva al cambiar de pestaña (la lista no
+ * se desmonta, ni con una capa vacía) y se olvida al cambiar de paquete
+ * (el componente se monta con su número como `key`).
+ *
+ * @param {Object} props - Las propiedades del componente.
+ * @param {string} props.layerLabel - Nombre de la capa, para el aviso de capa vacía.
+ * @param {Array} props.headers - Encabezados de la capa, en orden.
+ * @param {Map} props.originalHeaders - Encabezados de la captura por clave.
+ * @param {Array} props.issues - Problemas del paquete.
+ * @param {Object} props.changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @param {function} props.onFieldChange - Recibe el cambio de un campo.
+ * @param {function} props.onFieldRemove - Quita el cambio de un campo.
+ * @param {function} props.onHighlight - Recibe la clave del encabezado señalado.
+ * @returns {React.JSX.Element}
+ */
+function HeaderList({
+    layerLabel,
+    headers,
+    originalHeaders,
+    issues,
+    changes,
+    onFieldChange,
+    onFieldRemove,
+    onHighlight,
+}) {
+    // tarjetas que el usuario abrió (`true`) o cerró (`false`)
+    const [chosen, setChosen] = useState({});
+
+    const collapsible = headers.length >= COLLAPSIBLE_FROM;
+    const isOpen = (header, index) => !collapsible
+        || (chosen[header.key] ?? opensByDefault(header, index, changes, issues));
+    const setOpen = (keys, open) => setChosen((current) => ({
+        ...current,
+        ...Object.fromEntries(keys.map((key) => [key, open])),
+    }));
+    const keys = headers.map((header) => header.key);
+    const openCount = headers.filter(isOpen).length;
+
+    if (headers.length === 0) {
+        return (
+            <p className='packet-editor__empty'>
+                Este paquete no tiene encabezados en la capa de {layerLabel}.
+            </p>
+        );
+    }
+
+    return (
+        <>
+            {collapsible && (
+                <div className='packet-editor__fold'>
+                    <span className='packet-editor__fold-count'>
+                        {headers.length} encabezados · {openCount} {openCount === 1 ? 'abierto' : 'abiertos'}
+                    </span>
+                    <button
+                        type='button'
+                        className='packet-editor__fold-button'
+                        disabled={openCount === headers.length}
+                        onClick={() => setOpen(keys, true)}
+                    >
+                        Expandir todo
+                    </button>
+                    <button
+                        type='button'
+                        className='packet-editor__fold-button'
+                        disabled={openCount === 0}
+                        onClick={() => setOpen(keys, false)}
+                    >
+                        Contraer todo
+                    </button>
+                </div>
+            )}
+            {headers.map((header, index) => (
+                <HeaderCard
+                    key={header.key}
+                    header={header}
+                    originalHeader={originalHeaders.get(header.key)}
+                    issues={issues.filter((issue) => issue.header === header.key)}
+                    changes={changes}
+                    onFieldChange={onFieldChange}
+                    onFieldRemove={onFieldRemove}
+                    onHighlight={onHighlight}
+                    collapsible={collapsible}
+                    isOpen={isOpen(header, index)}
+                    onToggle={() => setOpen([header.key], !isOpen(header, index))}
+                />
+            ))}
+        </>
+    );
+}
+
+HeaderList.propTypes = {
+    layerLabel: PropTypes.string,
+    headers: PropTypes.array.isRequired,
+    originalHeaders: PropTypes.instanceOf(Map).isRequired,
+    issues: PropTypes.array.isRequired,
+    changes: PropTypes.object.isRequired,
+    onFieldChange: PropTypes.func.isRequired,
+    onFieldRemove: PropTypes.func.isRequired,
+    onHighlight: PropTypes.func.isRequired,
+};
 
 /**
  * Barra con el número de cambios del paquete, el estado de su vista
