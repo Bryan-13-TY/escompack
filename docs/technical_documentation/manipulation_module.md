@@ -5,9 +5,10 @@ captura guardada por capas del modelo TCP/IP. Responde a la iteración 2 del
 documento de reestructuración (motor de coherencia y edición de
 parámetros).
 
-**Estado:** diseño aprobado el 17 de diciembre de 2026. El motor de edición
-cubre Ethernet, IPv4, ICMP, TCP, IGMP, DVMRP, PIM, MSDP y datos; el resto
-está pendiente. Ver [Avance](#avance).
+**Estado:** diseño aprobado el 17 de diciembre de 2026; backend y frontend
+terminados el 18 de diciembre. El motor de edición cubre Ethernet, ARP,
+IPv4, ICMP, TCP, UDP, IGMP, DVMRP, PIM, MSDP y datos. Faltan las opciones de
+IPv4 y TCP y el parseo a fondo de PIM y DVMRP. Ver [Avance](#avance).
 
 ## 1. Decisiones de diseño
 
@@ -336,6 +337,55 @@ motor no cambia.
   mensajes truncados no rompen el parser; las reglas de §3.1 de cada
   protocolo. Las pruebas pasan con Scapy 2.7.0 (fijada en el proyecto) y
   con 2.8.
+- Ancho en bits: todo campo `uint` trae `bits` y su valor cabe en él; los
+  demás tipos no lo traen; el máximo se acepta y uno más es `invalid_value`.
+- Frontend: no tiene pruebas automáticas en el repositorio. Se probó en el
+  navegador y montando la pantalla en jsdom contra el backend real (ver
+  `docs/cambios_2026-12-18.md`).
+
+## 9. Frontend
+
+Código en `frontend/src/pages/PackageManipulation/`. La captura elegida
+vive en la URL (`/manipulation?capture=<id>`).
+
+```
+PackageManipulation        captura de la URL, filtro, confirmación al cambiar de captura
+ └─ ManipulationWorkspace  (key = ID de la captura: cambiar de captura reinicia todo)
+     ├─ SaveResult / SaveBar
+     ├─ PacketList         20 paquetes por página, marcas de modificado y con errores
+     └─ PacketEditor       pestañas por capa, barra de estado, «Ver hexadecimal»
+         ├─ LayerTabs      patrón de pestañas de WAI-ARIA, punto de gravedad por capa
+         ├─ HeaderCard → FieldRow → FieldInput | FieldValue
+         ├─ IssueList
+         └─ HexView
+```
+
+| Hook | Qué hace |
+|---|---|
+| `useApiGet` | GET que se repite al cambiar la URL y cancela la petición anterior (`AbortController`); conserva la respuesta anterior para no parpadear |
+| `usePacketEdits` | Cambios por número de paquete. Volver al valor original quita el cambio, salvo que fije a mano un campo automático |
+| `usePacketPreview` | Pide la vista previa 300 ms después de la última edición (*debounce*) con todos los cambios del paquete; recuerda la última vista válida y qué paquetes tienen errores |
+| `useSaveCapture` | `POST .../save`; si responde 422, devuelve los paquetes rechazados (`packets`) |
+
+Cómo se muestra un paquete:
+
+- Sin cambios, el de la captura. Con cambios, el de la vista previa (campos
+  automáticos ya recalculados); si la vista previa tiene errores, la última
+  válida, para que la estructura no salte.
+- Cada campo según su `kind`: texto para `mac`, `ipv4` y `uint` (decimal o
+  `0x…`; con `bits` se valida el rango al instante), chips para `flags` y
+  área de texto para `hex`. Un campo `auto` se muestra recalculado y se
+  vuelve editable con «Fijar a mano» (`manual: true`).
+- Los problemas se ubican por `header` y `field`: borde del campo, punto en
+  la pestaña de su capa y la lista de problemas.
+- La vista hexadecimal colorea cada byte por la capa del encabezado que lo
+  contiene (el más chico si dos se enciman), usando `offset` y `length`, y
+  marca los bytes distintos de la captura original.
+
+Al guardar, los cambios se quitan de la vista (ya están en el derivado) y se
+ofrece abrirlo. Hay confirmación al cerrar o recargar la pestaña y al elegir
+otra captura con cambios sin guardar. Los enlaces del header y el botón
+«Atrás» no avisan: requeriría pasar `App.jsx` a `createBrowserRouter`.
 
 ## Avance
 
@@ -345,7 +395,8 @@ motor no cambia.
 | TCP, UDP y ARP (encabezados, sin opciones) | Hecho (18 pruebas de ARP y UDP) |
 | IGMP v1/v2/v3, DVMRP (códigos 5 y 6), PIM Hello, MSDP (Keepalive, SA, Notification) | Hecho (82 pruebas) |
 | Endpoints de la §6.1 y guardado del PCAP derivado | Hecho (40 pruebas) |
+| Ancho en bits de los enteros (`bits`) | Hecho (14 pruebas) |
 | PIM (Join/Prune, Assert, Register…) y DVMRP (Probe, Report, Prune, Graft) a fondo | Pendiente (hoy, como bytes; faltan capturas) |
 | Opciones de IPv4 y TCP | Pendiente |
-| Frontend de edición | Pendiente |
+| Frontend: lista, vista por capas, edición con vista previa, guardado y vista hexadecimal (§9) | Hecho |
 | Exportación y reenvío | Módulos siguientes |
