@@ -19,6 +19,7 @@ from .igmp import IGMP
 from .messages import MessageSpec
 from .model import FieldKind, FieldMode, Issue, LayerName, Severity
 from .msdp import MSDP
+from .options import IPV4_OPTIONS, TCP_OPTIONS, OptionsSpec
 from .pim import PIM
 
 Rule = Callable[[Packet], list[Issue]]
@@ -52,7 +53,11 @@ class FieldSpec:
 
 @dataclass(frozen=True)
 class HeaderSpec:
-    """Descripción de un encabezado: clase de Scapy, capa, campos y reglas."""
+    """Descripción de un encabezado: clase de Scapy, capa, campos y reglas.
+
+    :ivar options: Lista de opciones del encabezado (IPv4 y TCP), que se
+        edita sobre sus bytes y se muestra como secciones propias.
+    """
 
     key: str
     label: str
@@ -61,6 +66,7 @@ class HeaderSpec:
     fields: tuple[FieldSpec, ...]
     rules: tuple[Rule, ...] = ()
     normalize: Callable[[Packet], None] | None = None
+    options: OptionsSpec | None = None
 
 
 def _issue(
@@ -245,6 +251,7 @@ IPV4 = HeaderSpec(
         FieldSpec("dst", "IP destino", "dst", FieldKind.IPV4),
     ),
     rules=(_ipv4_rules,),
+    options=IPV4_OPTIONS,
 )
 
 
@@ -374,6 +381,7 @@ TCP_HEADER = HeaderSpec(
         FieldSpec("urgptr", "Puntero urgente", "urgptr", FieldKind.UINT, bits=16),
     ),
     rules=(_tcp_rules,),
+    options=TCP_OPTIONS,
 )
 
 

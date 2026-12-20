@@ -204,6 +204,18 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
                         clearSaveError();
                         edits.removeChange(shownNumber, header, field);
                     }}
+                    onOptionAdd={(owner, kind) => {
+                        clearSaveError();
+                        edits.addOption(shownNumber, owner, kind);
+                    }}
+                    onOptionRemove={(header) => {
+                        clearSaveError();
+                        edits.removeOption(shownNumber, header);
+                    }}
+                    onOptionRestore={(header) => {
+                        clearSaveError();
+                        edits.restoreOption(shownNumber, header);
+                    }}
                     onReset={() => {
                         clearSaveError();
                         edits.resetPacket(shownNumber);

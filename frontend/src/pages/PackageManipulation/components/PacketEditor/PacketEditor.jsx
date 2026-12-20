@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -16,13 +16,36 @@ import LayerTabs from '@pages/PackageManipulation/components/PacketEditor/compon
 import HeaderCard from '@pages/PackageManipulation/components/PacketEditor/components/HeaderCard';
 import IssueList from '@pages/PackageManipulation/components/PacketEditor/components/IssueList';
 import HexView from '@pages/PackageManipulation/components/PacketEditor/components/HexView';
+import OptionControls from '@pages/PackageManipulation/components/PacketEditor/components/OptionControls';
 import { LAYERS } from '@pages/PackageManipulation/layers';
 import { formatPacketTime } from '@/utils/captures';
+import { optionChangeKey } from '@pages/PackageManipulation/fieldValues';
 
 import './PacketEditor.css';
 
 /** Gravedades que se marcan en las pestañas, de mayor a menor. */
 const TAB_SEVERITIES = ['error', 'warning'];
+
+/** Desde cuántos encabezados en una capa sus tarjetas se pueden plegar. */
+const COLLAPSIBLE_FROM = 2;
+
+/**
+ * Si una tarjeta empieza abierta: el primer encabezado de la capa (el
+ * principal, p. ej. TCP antes de sus opciones) y los que tienen cambios,
+ * errores o advertencias, para no esconderlos.
+ *
+ * @param {Object} header - Encabezado de la tarjeta.
+ * @param {number} index - Posición del encabezado en su capa.
+ * @param {Object} changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @param {Array} issues - Problemas del paquete.
+ * @returns {boolean}
+ */
+function opensByDefault(header, index, changes, issues) {
+    return index === 0
+        || Object.keys(changes).some((key) => key.startsWith(`${header.key}.`))
+        || issues.some((issue) => issue.header === header.key
+            && TAB_SEVERITIES.includes(issue.severity));
+}
 
 /**
  * Gravedad más alta de los problemas de cada capa, para marcar las
@@ -55,6 +78,9 @@ function severityByLayer(layers, issues) {
  * La sección plegable «Ver hexadecimal» muestra los bytes del paquete; al
  * pasar el ratón o el foco por una tarjeta se resaltan sus bytes.
  *
+ * En una capa con dos encabezados o más (p. ej. TCP y sus opciones) las
+ * tarjetas son plegables (ver `HeaderList`).
+ *
  * @param {Object} props - Las propiedades del componente.
  * @param {Object|null} props.packet - Respuesta de `GET .../packets/{n}`; `null` mientras llega la primera.
  * @param {boolean} props.isLoading - Hay otro paquete en camino; el actual se atenúa.
@@ -65,6 +91,9 @@ function severityByLayer(layers, issues) {
  * @param {Object} props.preview - Estado de la vista previa (ver `usePacketPreview`).
  * @param {function} props.onFieldChange - Recibe `{header, field, kind, value, manual, original}`.
  * @param {function} props.onFieldRemove - Recibe `(header, field)`.
+ * @param {function} props.onOptionAdd - Recibe `(dueño, tipo)`: agrega una opción de IPv4 o TCP.
+ * @param {function} props.onOptionRemove - Recibe la clave de la opción que se quita.
+ * @param {function} props.onOptionRestore - Recibe la clave de una opción quitada.
  * @param {function} props.onReset - Descarta los cambios del paquete.
  * @returns {React.JSX.Element}
  */
@@ -78,6 +107,9 @@ function PacketEditor({
     preview,
     onFieldChange,
     onFieldRemove,
+    onOptionAdd,
+    onOptionRemove,
+    onOptionRestore,
     onReset,
 }) {
     const panelId = useId();
@@ -134,24 +166,21 @@ function PacketEditor({
                     className='packet-editor__panel'
                     aria-busy={isLoading}
                 >
-                    {layer.headers.length === 0 ? (
-                        <p className='packet-editor__empty'>
-                            Este paquete no tiene encabezados en la capa de {layerLabel}.
-                        </p>
-                    ) : (
-                        layer.headers.map((header) => (
-                            <HeaderCard
-                                key={header.key}
-                                header={header}
-                                originalHeader={originalHeaders.get(header.key)}
-                                issues={issues.filter((issue) => issue.header === header.key)}
-                                changes={changes}
-                                onFieldChange={onFieldChange}
-                                onFieldRemove={onFieldRemove}
-                                onHighlight={setHighlightedHeader}
-                            />
-                        ))
-                    )}
+                    {/* la key olvida lo abierto o cerrado al cambiar de paquete */}
+                    <HeaderList
+                        key={packet.number}
+                        layerLabel={layerLabel}
+                        headers={layer.headers}
+                        originalHeaders={originalHeaders}
+                        issues={issues}
+                        changes={changes}
+                        onFieldChange={onFieldChange}
+                        onFieldRemove={onFieldRemove}
+                        onHighlight={setHighlightedHeader}
+                        onOptionAdd={onOptionAdd}
+                        onOptionRemove={onOptionRemove}
+                        onOptionRestore={onOptionRestore}
+                    />
                 </div>
                 <section className='packet-editor__hex'>
                     <button
@@ -187,6 +216,160 @@ function PacketEditor({
         </CapturePanel>
     );
 }
+
+/**
+ * Si `header` es `owner` o una de sus opciones (`tcp_opt3`, `tcp_new0`,
+ * `tcp_opt_pad`…).
+ *
+ * @param {Object} header - Encabezado de la capa.
+ * @param {Object} owner - Encabezado con lista de opciones (IPv4 o TCP).
+ * @returns {boolean}
+ */
+function belongsTo(header, owner) {
+    return header.key === owner.key
+        || header.key.startsWith(`${owner.key}_opt`)
+        || header.key.startsWith(`${owner.key}_new`);
+}
+
+/**
+ * Tarjetas de los encabezados de una capa.
+ *
+ * Con dos encabezados o más (p. ej. TCP y sus opciones) las tarjetas son
+ * plegables y arriba aparecen «Expandir todo» y «Contraer todo». Cada
+ * tarjeta empieza como dice `opensByDefault` hasta que el usuario la abre
+ * o la cierra. Lo elegido se conserva al cambiar de pestaña (la lista no
+ * se desmonta, ni con una capa vacía) y se olvida al cambiar de paquete
+ * (el componente se monta con su número como `key`).
+ *
+ * @param {Object} props - Las propiedades del componente.
+ * @param {string} props.layerLabel - Nombre de la capa, para el aviso de capa vacía.
+ * @param {Array} props.headers - Encabezados de la capa, en orden.
+ * @param {Map} props.originalHeaders - Encabezados de la captura por clave.
+ * @param {Array} props.issues - Problemas del paquete.
+ * @param {Object} props.changes - Cambios del paquete (`'encabezado.campo'` → cambio).
+ * @param {function} props.onFieldChange - Recibe el cambio de un campo.
+ * @param {function} props.onFieldRemove - Quita el cambio de un campo.
+ * @param {function} props.onHighlight - Recibe la clave del encabezado señalado.
+ * @param {function} props.onOptionAdd - Recibe `(dueño, tipo)` para agregar una opción.
+ * @param {function} props.onOptionRemove - Recibe la clave de la opción que se quita.
+ * @param {function} props.onOptionRestore - Recibe la clave de una opción quitada.
+ * @returns {React.JSX.Element}
+ */
+function HeaderList({
+    layerLabel,
+    headers,
+    originalHeaders,
+    issues,
+    changes,
+    onFieldChange,
+    onFieldRemove,
+    onHighlight,
+    onOptionAdd,
+    onOptionRemove,
+    onOptionRestore,
+}) {
+    // tarjetas que el usuario abrió (`true`) o cerró (`false`)
+    const [chosen, setChosen] = useState({});
+
+    const collapsible = headers.length >= COLLAPSIBLE_FROM;
+    const isOpen = (header, index) => !collapsible
+        || (chosen[header.key] ?? opensByDefault(header, index, changes, issues));
+    const setOpen = (keys, open) => setChosen((current) => ({
+        ...current,
+        ...Object.fromEntries(keys.map((key) => [key, open])),
+    }));
+    const keys = headers.map((header) => header.key);
+    const openCount = headers.filter(isOpen).length;
+
+    // los controles de opciones van tras la última tarjeta de su dueño
+    const owners = headers.filter((header) => header.addable?.length > 0);
+    const controlsAfter = new Map(owners.map((owner) => [
+        headers.findLastIndex((header) => belongsTo(header, owner)),
+        owner,
+    ]));
+    const removedOf = (owner) => Object.values(changes)
+        .filter((change) => change.action === 'remove' && change.header.startsWith(`${owner.key}_opt`))
+        .map((change) => ({
+            key: change.header,
+            label: originalHeaders.get(change.header)?.label ?? change.header,
+        }));
+
+    if (headers.length === 0) {
+        return (
+            <p className='packet-editor__empty'>
+                Este paquete no tiene encabezados en la capa de {layerLabel}.
+            </p>
+        );
+    }
+
+    return (
+        <>
+            {collapsible && (
+                <div className='packet-editor__fold'>
+                    <span className='packet-editor__fold-count'>
+                        {headers.length} encabezados · {openCount} {openCount === 1 ? 'abierto' : 'abiertos'}
+                    </span>
+                    <button
+                        type='button'
+                        className='packet-editor__fold-button'
+                        disabled={openCount === headers.length}
+                        onClick={() => setOpen(keys, true)}
+                    >
+                        Expandir todo
+                    </button>
+                    <button
+                        type='button'
+                        className='packet-editor__fold-button'
+                        disabled={openCount === 0}
+                        onClick={() => setOpen(keys, false)}
+                    >
+                        Contraer todo
+                    </button>
+                </div>
+            )}
+            {headers.map((header, index) => (
+                <Fragment key={header.key}>
+                    <HeaderCard
+                        header={header}
+                        originalHeader={originalHeaders.get(header.key)}
+                        issues={issues.filter((issue) => issue.header === header.key)}
+                        changes={changes}
+                        onFieldChange={onFieldChange}
+                        onFieldRemove={onFieldRemove}
+                        onHighlight={onHighlight}
+                        collapsible={collapsible}
+                        isOpen={isOpen(header, index)}
+                        onToggle={() => setOpen([header.key], !isOpen(header, index))}
+                        onRemove={() => onOptionRemove(header.key)}
+                        isNew={changes[optionChangeKey(header.key)]?.action === 'add'}
+                    />
+                    {controlsAfter.has(index) && (
+                        <OptionControls
+                            owner={controlsAfter.get(index)}
+                            removed={removedOf(controlsAfter.get(index))}
+                            onAdd={onOptionAdd}
+                            onRestore={onOptionRestore}
+                        />
+                    )}
+                </Fragment>
+            ))}
+        </>
+    );
+}
+
+HeaderList.propTypes = {
+    layerLabel: PropTypes.string,
+    headers: PropTypes.array.isRequired,
+    originalHeaders: PropTypes.instanceOf(Map).isRequired,
+    issues: PropTypes.array.isRequired,
+    changes: PropTypes.object.isRequired,
+    onFieldChange: PropTypes.func.isRequired,
+    onFieldRemove: PropTypes.func.isRequired,
+    onHighlight: PropTypes.func.isRequired,
+    onOptionAdd: PropTypes.func.isRequired,
+    onOptionRemove: PropTypes.func.isRequired,
+    onOptionRestore: PropTypes.func.isRequired,
+};
 
 /**
  * Barra con el número de cambios del paquete, el estado de su vista
@@ -274,6 +457,15 @@ PacketEditor.propTypes = {
 
     /** Quita el cambio de un campo */
     onFieldRemove: PropTypes.func.isRequired,
+
+    /** Agrega una opción de IPv4 o TCP */
+    onOptionAdd: PropTypes.func.isRequired,
+
+    /** Quita una opción */
+    onOptionRemove: PropTypes.func.isRequired,
+
+    /** Devuelve una opción quitada */
+    onOptionRestore: PropTypes.func.isRequired,
 
     /** Descarta los cambios del paquete */
     onReset: PropTypes.func.isRequired,

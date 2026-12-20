@@ -19,7 +19,7 @@
 ![GNS3](https://img.shields.io/badge/GNS3-183F55?style=for-the-badge&logo=gns3&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-**Aplicación web para capturar, filtrar y consultar paquetes de red de topologías simuladas en GNS3.**
+**Aplicación web para capturar, consultar y modificar paquetes de red de topologías simuladas en GNS3.**
 
 </div>
 
@@ -31,6 +31,8 @@
 
 ESCOMPack es una herramienta de apoyo para la unidad de aprendizaje de **Redes de Computadoras** en ESCOM. Se conecta a un servidor de [GNS3](https://www.gns3.com/), captura el tráfico que circula por un enlace de la topología y lo muestra en el navegador en tiempo real, para que el alumno observe cómo se comportan los protocolos.
 
+Después, el alumno puede abrir cualquier captura guardada, ver cada paquete campo por campo en las cuatro capas del modelo TCP/IP y modificarlo: la aplicación recalcula los campos automáticos (longitudes y checksums), explica qué cambios dejan el paquete incoherente y guarda el resultado en una captura nueva, sin tocar la original.
+
 Se desarrolla como Trabajo Terminal No. 2027-A020.
 
 ## ✨ Funciones
@@ -40,13 +42,13 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
 | Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
-| Manipulación de paquetes | Modifica los paquetes de una captura guardada | 🚧 En desarrollo |
+| Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva | ✅ Disponible |
 | Exportación y reenvío | Exporta los paquetes modificados y los reenvía a una red de GNS3 | 🚧 En desarrollo |
 | Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
-## ⚙️ ¿Cómo funciona?
+## ⚙️ ¿Cómo funciona la captura?
 
 ```mermaid
 flowchart LR
@@ -91,10 +93,12 @@ GNS3_PASSWORD=tu_contraseña
 
 **¿Dónde encuentro el usuario y la contraseña?**
 
-GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. Para verlos:
+GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. GNS3 no los muestra en su interfaz; están en su archivo de configuración:
 
-- En GNS3, abre **Edit → Preferences → Server**. En la pestaña **Main server**, la opción **Protect server with password** muestra el usuario y la contraseña. Puedes copiarlos o cambiarlos ahí; si los cambias, reinicia GNS3.
-- En Windows también están en `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
+- En Windows: `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
+- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después actualiza `backend/.env` (y `gns3.mk`, si usas `make`) y reinicia el backend con `docker compose restart backend`.
+
+El archivo guarda la contraseña en texto plano: no lo compartas ni lo copies al repositorio.
 
 Si el usuario o la contraseña son incorrectos, la aplicación muestra "No se pudo comunicar con GNS3".
 
@@ -160,6 +164,54 @@ La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Det
 
 Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace no existen, 409 si la topología no permite capturar y 502 si GNS3 no responde. La documentación interactiva está en http://localhost:8000/docs.
 
+## ✏️ Módulo de manipulación de paquetes
+
+### Primera manipulación
+
+1. Abre http://localhost:5173/manipulation. Se abre el filtro de capturas guardadas, de la más reciente a la más antigua; puedes filtrarlas por protocolo y fecha.
+2. Presiona **Manipular** en una captura. Su ID queda en la dirección (`/manipulation?capture=<id>`), así que puedes recargar la página o guardar el enlace.
+3. Elige un paquete en la lista de la izquierda y una capa en las pestañas: **Enlace**, **Internet**, **Transporte** o **Aplicación**.
+4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
+5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
+
+### Qué muestra la página
+
+- **Lista de paquetes:** de 20 en 20, con un lápiz en los paquetes modificados y una marca roja en los que tienen errores.
+- **Paquete por capas:** cada encabezado (Ethernet, IPv4, TCP, una opción de PIM…) es una tarjeta con sus campos. Cada campo se edita según su tipo: direcciones MAC e IPv4, enteros (en decimal o `0x…`, con su rango), banderas y bytes en hexadecimal.
+- **Campos automáticos:** las longitudes y los checksums se recalculan solos. Con **Fijar a mano** se puede escribir un valor propio, aunque deje el paquete incoherente; **Recalcular** lo deshace.
+- **Problemas:** la vista previa los clasifica en tres niveles y resalta el campo afectado y la pestaña de su capa:
+
+  | Nivel | Significa | ¿Impide guardar? |
+  |---|---|---|
+  | Error | El valor no cabe o no tiene el formato (IP mal escrita, puerto 70000) | Sí |
+  | Advertencia | El paquete es válido pero incoherente o raro (TTL 0, MAC de origen multicast) | No |
+  | Información | Datos para entender el cambio (por ejemplo, el checksum que se recalculó) | No |
+
+- **Vista hexadecimal:** los bytes del paquete en filas de 16, coloreados por capa. Al pasar el ratón por una tarjeta se resaltan sus bytes, y los bytes que cambiaron respecto a la captura aparecen marcados.
+- **Barra de guardado:** cuántos paquetes cambiaron, cuáles tienen errores (cada uno lleva a su paquete), **Descartar todo** y **Guardar cambios**. Al guardar se muestra la captura nueva con el botón **Abrir captura nueva**.
+
+Si cierras o recargas la pestaña, o eliges otra captura en el filtro, con cambios sin guardar, la aplicación pide confirmación.
+
+### La captura nueva
+
+- Contiene **todos** los paquetes de la original, con sus marcas de tiempo; solo cambian los que modificaste. Los demás conservan sus bytes exactos.
+- Se llama como la original más `_edit_AAAAMMDD_HHMMSS_xxxx.pcap` y aparece primero en el filtro.
+- Su registro en MongoDB guarda de qué captura viene (`source_capture_id`) y qué paquetes cambiaron (`modified_packets`).
+- También se puede abrir y modificar; cada guardado crea otra captura.
+
+Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, porque Scapy no tiene capas para DVMRP ni MSDP y altera IGMP al reconstruirlo. Por eso no se pueden agregar ni quitar opciones, interfaces o mensajes, aunque sí se pueden forzar sus contadores y longitudes. La [documentación del módulo](docs/technical_documentation/manipulation_module.md) explica las reglas de cada protocolo.
+
+### Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/api/manipulation/captures/{id}/packets?offset=&limit=` | Una página de la lista de paquetes (20 por omisión, máximo 100) |
+| `GET` | `/api/manipulation/captures/{id}/packets/{n}` | Un paquete por capas, con sus problemas |
+| `POST` | `/api/manipulation/captures/{id}/packets/{n}/preview` | Aplica cambios sin guardar y devuelve el resultado |
+| `POST` | `/api/manipulation/captures/{id}/save` | Crea la captura nueva (201) |
+
+Los paquetes se numeran desde 1. Un cambio es `{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}`. Errores: 404 si la captura o el paquete no existen, 422 si algún cambio es inválido (con los errores de cada paquete; no se guarda nada) y 500 si el archivo de la captura está dañado.
+
 ## 🗂️ Estructura del proyecto
 
 ```
@@ -169,7 +221,9 @@ escompack/
 │   │   ├── api/         # Endpoints
 │   │   ├── core/        # Configuración y conexión a MongoDB
 │   │   ├── schemas/     # Datos de entrada y salida
-│   │   └── services/    # Captura, análisis, almacenamiento y cliente de GNS3
+│   │   └── services/    # Captura, análisis, almacenamiento, cliente de GNS3
+│   │                    # y editor de paquetes (packet_editor/)
+│   ├── scripts/         # Herramientas de diagnóstico
 │   └── tests/           # Pruebas
 ├── frontend/            # Interfaz en React + Vite
 │   └── src/
@@ -195,9 +249,10 @@ docker compose exec backend python -m pytest
 - [Arquitectura general](docs/technical_documentation/general_architecture.md)
 - [Módulo de captura](docs/technical_documentation/capture_module.md)
 - [Módulo de base de datos](docs/technical_documentation/database_module.md)
+- [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
 
 > [!NOTE]
-> Estos documentos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.
+> Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.
 
 **Guías de comandos y estilos**
 
@@ -205,6 +260,7 @@ docker compose exec backend python -m pytest
 - [Git](docs/guides/GIT_GUIDE.md)
 - [GNS3](docs/guides/GNS3_GUIDE.md)
 - [Topologías para capturar cada protocolo](docs/guides/CAPTURE_TOPOLOGIES_GUIDE.md)
+- [Estudio de los protocolos: cada campo y cada validación](docs/guides/PROTOCOLS_STUDY_GUIDE.md)
 - [Python](docs/guides/PYTHON_GUIDE.md)
 - [React + Vite](docs/guides/REACT_GUIDE.md)
 - [Estilos y tokens CSS](docs/guides/STYLES_GUIDE.md)

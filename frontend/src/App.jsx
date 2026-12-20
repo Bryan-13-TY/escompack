@@ -1,30 +1,15 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
-import { Home } from '@pages/Home';
-import { PackageCapture } from '@pages/PackageCapture';
-import { PackageManipulation } from '@pages/PackageManipulation';
-import NotFound from '@pages/NotFound';
+import routes from './routes';
 
-// aquí se define que componente se muestra en cada URL
+// Router de datos y no `<BrowserRouter>`: solo así funciona `useBlocker`,
+// con el que Manipulación avisa de los cambios sin guardar al salir por un
+// enlace o con «Atrás».
+const router = createBrowserRouter(routes);
+
+// sincroniza la URL con la interfaz de usuario
 function App() {
-    return (
-        // sincroniza la URL con la interfaz de usuario
-        <BrowserRouter>
-            {/* elije que componente mostrar según la URL */}
-            <Routes>
-                {/* rediriir a Home */}
-                <Route path='/' element={<Navigate to='/home' replace />} />
-
-                {/* vistas validas */}
-                <Route path='/home' element={<Home />} />
-                <Route path='/capture' element={<PackageCapture />} />
-                <Route path='/manipulation' element={<PackageManipulation />} />
-
-                {/* cualquier otro path muestra el 404 */}
-                <Route path='*' element={<NotFound />} />
-            </Routes>  
-        </BrowserRouter>
-    );
+    return <RouterProvider router={router} />;
 }
 
 export default App;

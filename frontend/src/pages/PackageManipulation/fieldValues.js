@@ -69,12 +69,12 @@ export function toApiValue(kind, value) {
  * @returns {Array<Object>}
  */
 export function toApiChanges(changes) {
-    return Object.values(changes).map(({ header, field, kind, value, manual }) => ({
-        header,
-        field,
-        value: toApiValue(kind, value),
-        manual,
-    }));
+    return Object.values(changes).map(({ header, field, kind, value, manual, action }) => (
+        action
+            // agregar o quitar una opción: `value` es el tipo de la opción nueva
+            ? { header, action, value: action === 'add' ? value : null }
+            : { header, field, value: toApiValue(kind, value), manual }
+    ));
 }
 
 /**
@@ -112,4 +112,16 @@ export function groupBytes(hex) {
  */
 export function changeKey(header, field) {
     return `${header}.${field}`;
+}
+
+/**
+ * Clave del cambio que agrega o quita la opción `header` (IPv4 o TCP).
+ * Empieza con la clave del encabezado, como la de sus campos, para que
+ * cuente como un cambio de esa tarjeta.
+ *
+ * @param {string} header - Clave de la opción (`tcp_opt3`, `tcp_new0`…).
+ * @returns {string}
+ */
+export function optionChangeKey(header) {
+    return changeKey(header, '#option');
 }

@@ -1,0 +1,55 @@
+.topology-builder {
+    isolation: isolate; /* crea un contexto de apilamiento propio */
+}
+
+.topology-builder__background {
+    position: fixed; /* cubre la pantalla aunque se haga scroll */
+    inset: 0;
+    z-index: -1; /* detrás del contenido, pero dentro de .topology-builder */
+}
+
+.topology-builder__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* alinea verticalmente */
+    align-items: center; /* alinea horizontalmente */
+    gap: var(--space-xl);
+    min-height: 850px; /* deja espacio al footer, como las demás vistas */
+    padding: calc(var(--header-space) + var(--space-xl)) 1.5rem var(--space-3xl);
+
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+    text-align: center;
+}
+
+.topology-builder__icon {
+    font-size: 4rem;
+    color: var(--color-accent);
+}
+
+.topology-builder__badge {
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-sm);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-border);
+}
+
+.topology-builder__title {
+    margin: 0;
+
+    font-size: var(--font-size-3xl);
+}
+
+.topology-builder__description {
+    max-width: 40rem;
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+}
+
+.topology-builder__actions {
+    margin-top: var(--space-md);
+}
