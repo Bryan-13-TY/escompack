@@ -93,10 +93,12 @@ GNS3_PASSWORD=tu_contraseña
 
 **¿Dónde encuentro el usuario y la contraseña?**
 
-GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. Para verlos:
+GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. GNS3 no los muestra en su interfaz; están en su archivo de configuración:
 
-- En GNS3, abre **Edit → Preferences → Server**. En la pestaña **Main server**, la opción **Protect server with password** muestra el usuario y la contraseña. Puedes copiarlos o cambiarlos ahí; si los cambias, reinicia GNS3.
-- En Windows también están en `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
+- En Windows: `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
+- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después actualiza `backend/.env` (y `gns3.mk`, si usas `make`) y reinicia el backend con `docker compose restart backend`.
+
+El archivo guarda la contraseña en texto plano: no lo compartas ni lo copies al repositorio.
 
 Si el usuario o la contraseña son incorrectos, la aplicación muestra "No se pudo comunicar con GNS3".
 
