@@ -33,8 +33,7 @@ function HeaderMain() {
                         <NavLink to={'/home'}><li>Inicio</li></NavLink>
                         <NavLink to={'/capture'}><li>Capturar</li></NavLink>
                         <NavLink to={'/manipulation'}><li>Manipular</li></NavLink>
-                        {/* cambiar a NavLink cuando tenga su propia ruta */}
-                        <Link to={'/manipulation'}><li>Construir topología</li></Link>
+                        <NavLink to={'/topology'}><li>Construir topología</li></NavLink>
                     </ul>
                 </nav>
             </div>
