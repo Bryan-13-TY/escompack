@@ -8,8 +8,8 @@ parámetros).
 **Estado:** diseño aprobado el 17 de diciembre de 2026; backend y frontend
 terminados el 18 de diciembre. El motor de edición cubre Ethernet, ARP,
 IPv4 (con sus opciones), ICMP, TCP (con sus opciones), UDP, IGMP, DVMRP,
-PIM, MSDP y datos. Las opciones se editan desde el 19 de diciembre y se
-agregan y quitan desde el 20; falta el parseo a fondo de PIM y DVMRP. Ver
+PIM, MSDP y datos. Las opciones se editan, se agregan y se quitan desde
+el 19 de diciembre; falta el parseo a fondo de PIM y DVMRP. Ver
 [Avance](#avance).
 
 ## 1. Decisiones de diseño
@@ -17,7 +17,7 @@ agregan y quitan desde el 20; falta el parseo a fondo de PIM y DVMRP. Ver
 | # | Decisión |
 |---|---|
 | 1 | Cada "Guardar cambios" crea **un PCAP derivado nuevo**, con el ID de la captura original. La captura original nunca se modifica. |
-| 2 | Las **opciones** de IPv4 y TCP son editables, y se pueden quitar y agregar **al final** de la lista desde un catálogo con valores por omisión (decisiones del 19 y 20 de diciembre). |
+| 2 | Las **opciones** de IPv4 y TCP son editables, y se pueden quitar y agregar **al final** de la lista desde un catálogo con valores por omisión (decisiones del 19 de diciembre). |
 | 3 | Los campos automáticos (checksums, longitudes…) se pueden **forzar a mano**; el paquete queda marcado como incoherente. |
 | 4 | Los mensajes de **DVMRP y MSDP se parsean** campo por campo. |
 | 5 | Orden de trabajo: backend primero (Ethernet, IPv4, ICMP), después los demás protocolos uno por uno. |
