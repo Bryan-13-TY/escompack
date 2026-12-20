@@ -1,7 +1,8 @@
 import PropTypes from 'prop-types';
 import { Joyride } from 'react-joyride';
 
-import CaptureTourTooltip from '@pages/PackageCapture/components/CaptureTourTooltip';
+import TourTooltip from '@components/TourTooltip';
+import { TOUR_LOCALE, TOUR_OPTIONS } from '@/utils/tourConfig';
 
 /** Pasos del recorrido, en el orden en que se hace una captura. */
 const TOUR_STEPS = [
@@ -61,24 +62,9 @@ function CaptureTour({ run, onEvent }) {
             continuous
             scrollToFirstStep
             onEvent={onEvent}
-            tooltipComponent={CaptureTourTooltip}
-            options={{
-                skipBeacon: true,
-                arrowColor: 'var(--color-accent-border)', // mismo color que el borde de la ventana
-                overlayClickAction: false,
-                overlayColor: 'rgba(3, 8, 18, 0.72)',
-                spotlightPadding: 8,
-                spotlightRadius: 8,
-                scrollOffset: 120, // deja libre el header flotante
-                zIndex: 1000,
-            }}
-            locale={{
-                back: 'Atrás',
-                close: 'Cerrar',
-                last: 'Terminar',
-                next: 'Siguiente',
-                skip: 'Saltar recorrido',
-            }}
+            tooltipComponent={TourTooltip}
+            options={TOUR_OPTIONS}
+            locale={TOUR_LOCALE}
         />
     );
 }

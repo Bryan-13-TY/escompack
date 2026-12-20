@@ -57,6 +57,7 @@ function PacketList({
             title='Paquetes'
             icon={faList}
             className='packet-list'
+            tourId='manipulation-packets'
             indicator={<span className='packet-list__range'>{first}–{last} de {total}</span>}
         >
             {error && <p className='packet-list__error' role='alert'>{error}</p>}

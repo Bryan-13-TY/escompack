@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Header } from '@components/Header';
@@ -8,7 +8,9 @@ import ManipulationHeader from '@pages/PackageManipulation/components/Manipulati
 import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
 import ManipulationWorkspace from '@pages/PackageManipulation/components/ManipulationWorkspace';
 import ManipulationNotice from '@pages/PackageManipulation/components/ManipulationNotice';
+import ManipulationTour from '@pages/PackageManipulation/components/ManipulationTour';
 import useLeaveConfirmation, { CONFIRMED_NAVIGATION } from '@pages/PackageManipulation/hooks/useLeaveConfirmation';
+import { useManipulationTour } from '@pages/PackageManipulation/hooks/useManipulationTour';
 
 import './PackageManipulation.css';
 
@@ -22,6 +24,9 @@ import './PackageManipulation.css';
  * confirmación antes de cambiar a otra captura y antes de salir de la
  * vista (enlaces del header, «Atrás» y «Adelante» del navegador).
  *
+ * Mientras corre el recorrido guiado, el recorrido decide cuándo se ve
+ * el filtro: solo en sus pasos del filtro.
+ *
  * @returns {React.JSX.Element}
  */
 function PackageManipulation() {
@@ -30,6 +35,12 @@ function PackageManipulation() {
     const [isModalShown, setIsModalShown] = useState(() => !captureId);
     const [isDirty, setIsDirty] = useState(false);
 
+    // capturas que muestra el filtro: «Siguiente» del recorrido abre la primera
+    const resultsRef = useRef([]);
+    const keepResults = useCallback((captures) => {
+        resultsRef.current = captures;
+    }, []);
+
     const openModal = () => setIsModalShown(true);
     const closeModal = () => setIsModalShown(false);
 
@@ -37,16 +48,37 @@ function PackageManipulation() {
 
     const openCapture = useCallback((id) => setSearchParams({ capture: id }), [setSearchParams]);
 
-    // "Manipular" en el filtro: carga la captura y cierra el modal
-    const selectCapture = (id) => {
+    // carga la captura y cierra el modal; `false` si el usuario no quiso
+    // descartar los cambios de la captura abierta
+    const loadCapture = (id) => {
         const leavesChanges = isDirty && id !== captureId;
         if (leavesChanges && !window.confirm(
             'Hay cambios sin guardar en esta captura. ¿Abrir otra y descartarlos?',
-        )) return;
+        )) return false;
         // ya se confirmó: el aviso de salida no vuelve a preguntar
         if (id !== captureId) setSearchParams({ capture: id }, { state: CONFIRMED_NAVIGATION });
         setIsModalShown(false);
+        return true;
     };
+
+    // «Siguiente» en los resultados del recorrido: abre la primera captura.
+    // Si el usuario no quiso descartar sus cambios, el recorrido sigue con
+    // la captura que ya estaba abierta.
+    const openFirstCapture = () => {
+        const [first] = resultsRef.current;
+        if (!first) return false;
+        loadCapture(first.id);
+        return true;
+    };
+
+    const tour = useManipulationTour(openFirstCapture);
+
+    // "Manipular" en el filtro
+    const selectCapture = (id) => {
+        if (loadCapture(id)) tour.captureOpened();
+    };
+
+    const showsModal = tour.run ? tour.showsFilter : isModalShown;
 
     return (
         <div className='package-manipulation'>
@@ -61,7 +93,11 @@ function PackageManipulation() {
             <Header />
             <main>
                 <section className='package-manipulation__workspace'>
-                    <ManipulationHeader onOpenFilter={openModal} />
+                    <ManipulationHeader
+                        onOpenFilter={openModal}
+                        onStartTour={tour.startTour}
+                        disableTour={tour.run}
+                    />
                     {captureId ? (
                         // la key reinicia página, paquete y pestaña al cambiar de captura
                         <ManipulationWorkspace
@@ -79,10 +115,20 @@ function PackageManipulation() {
                         />
                     )}
                 </section>
-                {isModalShown && (
-                    <ManipulationModal onClick={closeModal} onSelectCapture={selectCapture} />
+                {showsModal && (
+                    <ManipulationModal
+                        onClick={closeModal}
+                        onSelectCapture={selectCapture}
+                        onResultsChange={keepResults}
+                    />
                 )}
             </main>
+            <ManipulationTour
+                key={tour.tourKey}
+                run={tour.run}
+                stepIndex={tour.stepIndex}
+                onEvent={tour.handleTourEvent}
+            />
             <Footer />
         </div>
     );

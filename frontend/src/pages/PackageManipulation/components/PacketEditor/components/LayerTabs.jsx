@@ -46,7 +46,7 @@ function LayerTabs({ layers, activeLayer, onLayerChange, panelId, severities = {
     };
 
     return (
-        <div className='layer-tabs' role='tablist' aria-label='Capas del paquete' onKeyDown={handleKeyDown}>
+        <div className='layer-tabs' role='tablist' data-tour='manipulation-layers' aria-label='Capas del paquete' onKeyDown={handleKeyDown}>
             {LAYERS.map((layer, index) => {
                 const isActive = layer.name === activeLayer;
                 const count = headerCount(layer.name);

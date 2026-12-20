@@ -1,15 +1,16 @@
 import PropTypes from 'prop-types';
 
-import './CaptureTourTooltip.css';
+import './TourTooltip.css';
 
 /**
- * Componente que renderiza la ventana de cada paso del recorrido
- * guiado. Joyride le pasa las propiedades de sus botones.
+ * Componente que renderiza la ventana de cada paso de los recorridos
+ * guiados (captura y manipulación). Joyride le pasa las propiedades de
+ * sus botones.
  * 
  * @param {Object} props - Las propiedades que entrega Joyride.
  * @returns {React.JSX.Element}
  */
-function CaptureTourTooltip({
+function TourTooltip({
     index,
     size,
     isLastStep,
@@ -20,24 +21,24 @@ function CaptureTourTooltip({
     tooltipProps,
 }) {
     return (
-        <div className='capture-tour' {...tooltipProps}>
-            <div className='capture-tour__header'>
-                <span className='capture-tour__progress'>Paso {index + 1} de {size}</span>
+        <div className='tour-tooltip' {...tooltipProps}>
+            <div className='tour-tooltip__header'>
+                <span className='tour-tooltip__progress'>Paso {index + 1} de {size}</span>
                 {!isLastStep && (
-                    <button className='capture-tour__skip' {...skipProps}>
+                    <button className='tour-tooltip__skip' {...skipProps}>
                         Saltar
                     </button>
                 )}
             </div>
-            {step.title && <h3 className='capture-tour__title'>{step.title}</h3>}
-            <p className='capture-tour__content'>{step.content}</p>
-            <div className='capture-tour__actions'>
+            {step.title && <h3 className='tour-tooltip__title'>{step.title}</h3>}
+            <p className='tour-tooltip__content'>{step.content}</p>
+            <div className='tour-tooltip__actions'>
                 {index > 0 && (
-                    <button className='capture-tour__button' {...backProps}>
+                    <button className='tour-tooltip__button' {...backProps}>
                         Atrás
                     </button>
                 )}
-                <button className='capture-tour__button capture-tour__button--primary' {...primaryProps}>
+                <button className='tour-tooltip__button tour-tooltip__button--primary' {...primaryProps}>
                     {isLastStep ? 'Terminar' : 'Siguiente'}
                 </button>
             </div>
@@ -45,7 +46,7 @@ function CaptureTourTooltip({
     );
 }
 
-CaptureTourTooltip.propTypes = {
+TourTooltip.propTypes = {
     index: PropTypes.number.isRequired,
     size: PropTypes.number.isRequired,
     isLastStep: PropTypes.bool.isRequired,
@@ -56,4 +57,4 @@ CaptureTourTooltip.propTypes = {
     tooltipProps: PropTypes.object.isRequired,
 };
 
-export default CaptureTourTooltip;
+export default TourTooltip;

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -21,9 +21,10 @@ import './ManipulationModal.css';
  * @param {Object} props - Las propiedades del componente.
  * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón. 
  * @param {function} props.onSelectCapture - Recibe el ID de la captura al pulsar "Manipular".
+ * @param {function} [props.onResultsChange] - Recibe las capturas que muestra el filtro cada vez que cambian (el recorrido guiado abre la primera).
  * @returns {React.JSX.Element}
  */
-function FilterModal({ onClick, onSelectCapture }) {
+function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
     const {
         protocolSelected,
         setProtocolSelected,
@@ -36,6 +37,10 @@ function FilterModal({ onClick, onSelectCapture }) {
     } = usePackageManipulation();
     const titleId = useId();
     const { dialogRef, initialFocusRef } = useModalBehavior(onClick);
+
+    useEffect(() => {
+        onResultsChange?.(captures);
+    }, [captures, onResultsChange]);
 
     return createPortal(
         <div
@@ -53,7 +58,7 @@ function FilterModal({ onClick, onSelectCapture }) {
             >
                 <FilterModalHeader onClick={onClick} titleId={titleId} closeRef={initialFocusRef} />
                 <div className='manipulation-modal__body'>
-                    <div className='manipulation-form'>
+                    <div className='manipulation-form' data-tour='manipulation-filter'>
                         <FilterForm
                             protocolSelected={protocolSelected}
                             setProtocolSelected={setProtocolSelected}
@@ -70,7 +75,7 @@ function FilterModal({ onClick, onSelectCapture }) {
                                     date={capturedDate}
                                 />
                             </div>
-                            <div className='manipulation-results'>
+                            <div className='manipulation-results' data-tour='manipulation-results'>
                                 <div className='manipulation-results__list'>
                                     {captures.map((capture) => (
                                         <FilterResults
@@ -104,6 +109,9 @@ FilterModal.propTypes = {
 
     /** Recibe el ID de la captura al pulsar "Manipular" */
     onSelectCapture: PropTypes.func.isRequired,
+
+    /** Recibe las capturas que muestra el filtro cada vez que cambian */
+    onResultsChange: PropTypes.func,
 }
 
 export default FilterModal;

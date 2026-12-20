@@ -437,7 +437,10 @@ Código en `frontend/src/pages/PackageManipulation/`. La captura elegida
 vive en la URL (`/manipulation?capture=<id>`).
 
 ```
-PackageManipulation        captura de la URL, filtro, confirmación al cambiar de captura
+PackageManipulation        captura de la URL, filtro, confirmación al cambiar de captura, recorrido guiado
+ ├─ ManipulationHeader     «Recorrido guiado» y «Buscar capturas»
+ ├─ ManipulationModal      filtro de capturas guardadas
+ ├─ ManipulationTour       Joyride controlado (pasos en tourSteps.js)
  └─ ManipulationWorkspace  (key = ID de la captura: cambiar de captura reinicia todo)
      ├─ SaveResult / SaveBar
      ├─ PacketList         20 paquetes por página, marcas de modificado y con errores
@@ -455,6 +458,7 @@ PackageManipulation        captura de la URL, filtro, confirmación al cambiar d
 | `usePacketPreview` | Pide la vista previa 300 ms después de la última edición (*debounce*) con todos los cambios del paquete; recuerda la última vista válida y qué paquetes tienen errores |
 | `useSaveCapture` | `POST .../save`; si responde 422, devuelve los paquetes rechazados (`packets`) |
 | `useLeaveConfirmation` | Con cambios sin guardar, detiene con `useBlocker` toda navegación a otra vista o a otra captura y pregunta con `window.confirm` |
+| `useManipulationTour` | Recorrido guiado: se inicia solo la primera vez (`escompack.manipulationTourSeen` en `localStorage`) y después con «Recorrido guiado»; lleva el paso (`stepIndex`) y decide cuándo se ve el filtro |
 
 Cómo se muestra un paquete:
 
@@ -490,6 +494,36 @@ ofrece abrirlo. Con cambios sin guardar se pide confirmación:
 - al salir por los enlaces del header o con «Atrás» y «Adelante» del
   navegador, y al cambiar `?capture=` en la URL (`useLeaveConfirmation`).
 
+### 9.1 Recorrido guiado
+
+Nueve pasos con React Joyride, desde el filtro hasta la vista por capas:
+bienvenida, «Buscar capturas», formulario del filtro, resultados, lista de
+paquetes, pestañas de capa, tarjetas de encabezados, vista hexadecimal (y
+problemas) y guardado. Cada paso señala un elemento con
+`data-tour="manipulation-..."`.
+
+Como cruza dos pantallas, es un recorrido **controlado** (`stepIndex`):
+
+- Mientras corre, el recorrido decide si se ve el filtro: solo en sus pasos
+  del formulario y de los resultados (`FILTER_STEPS`). Al terminar o
+  saltarlo, el filtro vuelve a lo que estaba (abierto si no hay captura).
+- En los resultados, «Manipular» abre la captura elegida y el recorrido
+  sigue en el área de trabajo (`captureOpened`); «Siguiente» abre la
+  primera de los resultados (el filtro las reporta con
+  `onResultsChange`). Sin capturas, «Siguiente» termina el recorrido. Si
+  hay cambios sin guardar y el usuario no quiere descartarlos, sigue con
+  la captura abierta.
+- Los pasos del área de trabajo esperan hasta 5 s a que la captura y el
+  paquete carguen (`targetWaitTimeout`); un elemento que no aparece se
+  salta en la misma dirección.
+- Esc termina el recorrido (en el filtro, también cierra la ventana).
+
+La ventana de cada paso (`components/TourTooltip.jsx`), las opciones de
+Joyride (`utils/tourConfig.js`) y la marca de «ya visto»
+(`utils/tourStorage.js`) son las mismas que usa el recorrido de captura.
+
+### 9.2 Router de datos
+
 `useBlocker` solo funciona con un router de datos, por eso `App.jsx` usa
 `createBrowserRouter` con las rutas de `src/routes.jsx`. Elegir otra
 captura en el filtro ya pregunta por su cuenta y navega con el estado
@@ -509,4 +543,5 @@ parámetro de la URL sin cambiar de captura no pregunta.
 | Opciones de IPv4 y TCP: ver y editar las que trae el paquete | Hecho (29 pruebas) |
 | Opciones de IPv4 y TCP: agregar y quitar | Hecho (22 pruebas) |
 | Frontend: lista, vista por capas, edición con vista previa, guardado y vista hexadecimal (§9) | Hecho |
+| Recorrido guiado del filtro a la vista por capas (§9.1) | Hecho |
 | Exportación y reenvío | Módulos siguientes |

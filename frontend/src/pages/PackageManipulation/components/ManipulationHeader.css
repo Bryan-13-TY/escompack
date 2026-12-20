@@ -34,3 +34,10 @@
     font-size: var(--font-size-lg);
     line-height: 1.5;
 }
+
+.manipulation-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+}

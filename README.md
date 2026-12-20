@@ -42,7 +42,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
 | Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
-| Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva | ✅ Disponible |
+| Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación y reenvío | Exporta los paquetes modificados y los reenvía a una red de GNS3 | 🚧 En desarrollo |
 | Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
 
@@ -174,6 +174,8 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
 5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
 
+La primera vez que abras la página de manipulación se inicia un recorrido guiado: abre el filtro, te deja elegir una captura (o abre la primera con **Siguiente**) y recorre la vista por capas hasta el guardado. Puedes repetirlo con el botón **Recorrido guiado**.
+
 ### Qué muestra la página
 
 - **Lista de paquetes:** de 20 en 20, con un lápiz en los paquetes modificados y una marca roja en los que tienen errores.
@@ -190,7 +192,7 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 - **Vista hexadecimal:** los bytes del paquete en filas de 16, coloreados por capa. Al pasar el ratón por una tarjeta se resaltan sus bytes, y los bytes que cambiaron respecto a la captura aparecen marcados.
 - **Barra de guardado:** cuántos paquetes cambiaron, cuáles tienen errores (cada uno lleva a su paquete), **Descartar todo** y **Guardar cambios**. Al guardar se muestra la captura nueva con el botón **Abrir captura nueva**.
 
-Si cierras o recargas la pestaña, o eliges otra captura en el filtro, con cambios sin guardar, la aplicación pide confirmación.
+Si tienes cambios sin guardar y cierras o recargas la pestaña, eliges otra captura en el filtro o sales por los enlaces del encabezado o con **Atrás**, la aplicación pide confirmación.
 
 ### La captura nueva
 

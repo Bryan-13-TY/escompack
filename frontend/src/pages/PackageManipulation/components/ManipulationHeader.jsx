@@ -10,9 +10,11 @@ import './ManipulationHeader.css';
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {function} props.onOpenFilter - Función callback que abre la ventana modal del filtro de capturas.
+ * @param {function} props.onStartTour - Función callback que inicia el recorrido guiado.
+ * @param {boolean} props.disableTour - Deshabilita el botón del recorrido.
  * @returns {React.JSX.Element}
  */
-function ManipulationHeader({ onOpenFilter }) {
+function ManipulationHeader({ onOpenFilter, onStartTour, disableTour = false }) {
     return (
         <header className='manipulation-header'>
             <div className='manipulation-header__text'>
@@ -23,12 +25,23 @@ function ManipulationHeader({ onOpenFilter }) {
                     Manipula los paquetes capturados a tu gusto
                 </p>
             </div>
-            <Button
-                buttonText='Buscar capturas'
-                rol='apply_filter'
-                position='before'
-                onClick={onOpenFilter}
-            />
+            <div className='manipulation-header__actions'>
+                <Button
+                    buttonText='Recorrido guiado'
+                    rol='guide'
+                    onClick={onStartTour}
+                    disable={disableTour}
+                    background_color='elevated'
+                />
+                <div data-tour='manipulation-search'>
+                    <Button
+                        buttonText='Buscar capturas'
+                        rol='apply_filter'
+                        position='before'
+                        onClick={onOpenFilter}
+                    />
+                </div>
+            </div>
         </header>
     );
 }
@@ -36,6 +49,12 @@ function ManipulationHeader({ onOpenFilter }) {
 ManipulationHeader.propTypes = {
     /** Función callback que abre la ventana modal del filtro de capturas */
     onOpenFilter: PropTypes.func.isRequired,
+
+    /** Función callback que inicia el recorrido guiado */
+    onStartTour: PropTypes.func.isRequired,
+
+    /** Deshabilita el botón del recorrido */
+    disableTour: PropTypes.bool,
 };
 
 export default ManipulationHeader;
