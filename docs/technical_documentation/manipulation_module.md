@@ -409,6 +409,7 @@ PackageManipulation        captura de la URL, filtro, confirmación al cambiar d
 | `usePacketEdits` | Cambios por número de paquete. Volver al valor original quita el cambio, salvo que fije a mano un campo automático |
 | `usePacketPreview` | Pide la vista previa 300 ms después de la última edición (*debounce*) con todos los cambios del paquete; recuerda la última vista válida y qué paquetes tienen errores |
 | `useSaveCapture` | `POST .../save`; si responde 422, devuelve los paquetes rechazados (`packets`) |
+| `useLeaveConfirmation` | Con cambios sin guardar, detiene con `useBlocker` toda navegación a otra vista o a otra captura y pregunta con `window.confirm` |
 
 Cómo se muestra un paquete:
 
@@ -426,9 +427,18 @@ Cómo se muestra un paquete:
   marca los bytes distintos de la captura original.
 
 Al guardar, los cambios se quitan de la vista (ya están en el derivado) y se
-ofrece abrirlo. Hay confirmación al cerrar o recargar la pestaña y al elegir
-otra captura con cambios sin guardar. Los enlaces del header y el botón
-«Atrás» no avisan: requeriría pasar `App.jsx` a `createBrowserRouter`.
+ofrece abrirlo. Con cambios sin guardar se pide confirmación:
+
+- al cerrar o recargar la pestaña (`beforeunload`, en el workspace);
+- al elegir otra captura en el filtro;
+- al salir por los enlaces del header o con «Atrás» y «Adelante» del
+  navegador, y al cambiar `?capture=` en la URL (`useLeaveConfirmation`).
+
+`useBlocker` solo funciona con un router de datos, por eso `App.jsx` usa
+`createBrowserRouter` con las rutas de `src/routes.jsx`. Elegir otra
+captura en el filtro ya pregunta por su cuenta y navega con el estado
+`{ leaveConfirmed: true }`, para no preguntar dos veces. Cambiar otro
+parámetro de la URL sin cambiar de captura no pregunta.
 
 ## Avance
 

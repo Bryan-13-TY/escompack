@@ -8,6 +8,7 @@ import ManipulationHeader from '@pages/PackageManipulation/components/Manipulati
 import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
 import ManipulationWorkspace from '@pages/PackageManipulation/components/ManipulationWorkspace';
 import ManipulationNotice from '@pages/PackageManipulation/components/ManipulationNotice';
+import useLeaveConfirmation, { CONFIRMED_NAVIGATION } from '@pages/PackageManipulation/hooks/useLeaveConfirmation';
 
 import './PackageManipulation.css';
 
@@ -18,7 +19,8 @@ import './PackageManipulation.css';
  * La captura elegida vive en la URL (`/manipulation?capture=<id>`), así
  * que sobrevive a recargar la página y se puede enlazar. Sin captura, la
  * vista abre el filtro de capturas. Si hay cambios sin guardar, pide
- * confirmación antes de cambiar a otra captura.
+ * confirmación antes de cambiar a otra captura y antes de salir de la
+ * vista (enlaces del header, «Atrás» y «Adelante» del navegador).
  *
  * @returns {React.JSX.Element}
  */
@@ -31,6 +33,8 @@ function PackageManipulation() {
     const openModal = () => setIsModalShown(true);
     const closeModal = () => setIsModalShown(false);
 
+    useLeaveConfirmation(isDirty, 'Hay cambios sin guardar en esta captura. ¿Salir y descartarlos?');
+
     const openCapture = useCallback((id) => setSearchParams({ capture: id }), [setSearchParams]);
 
     // "Manipular" en el filtro: carga la captura y cierra el modal
@@ -39,7 +43,8 @@ function PackageManipulation() {
         if (leavesChanges && !window.confirm(
             'Hay cambios sin guardar en esta captura. ¿Abrir otra y descartarlos?',
         )) return;
-        if (id !== captureId) openCapture(id);
+        // ya se confirmó: el aviso de salida no vuelve a preguntar
+        if (id !== captureId) setSearchParams({ capture: id }, { state: CONFIRMED_NAVIGATION });
         setIsModalShown(false);
     };
 
