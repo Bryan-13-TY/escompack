@@ -7,7 +7,8 @@ Flujo de :meth:`PacketEditor.apply`:
    Un valor que no cabe en el campo es un *error* y cancela todo.
 3. **Recálculo**: los campos automáticos (longitudes, checksums…) que el
    usuario no fijó a mano se borran para que Scapy los calcule al
-   construir el paquete.
+   construir el paquete. Las opciones de IPv4 y TCP se escriben con sus
+   bytes (editados o no), sin que Scapy las vuelva a codificar.
 4. **Validación**: sobre el paquete resultante se aplican las reglas de
    cada encabezado y se detectan los campos automáticos que no
    corresponden al valor calculado. Solo producen *advertencias*: el
@@ -17,7 +18,7 @@ El motor no guarda nada; es una función de ``bytes`` y cambios a
 ``bytes`` y avisos, lo que lo hace fácil de probar.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 from scapy.layers.inet import ICMP, IP, TCP, UDP
@@ -26,6 +27,7 @@ from scapy.packet import NoPayload, Packet, Padding, Raw
 
 from .headers import HEADERS, HEADERS_BY_KEY, MESSAGES, FieldSpec, HeaderSpec
 from .messages import MessageSpec, Section
+from .options import OptionsSpec
 from .model import (
     FieldChange,
     FieldKind,
@@ -138,6 +140,39 @@ class _MessageEdit:
     touched: bool = False
 
 
+@dataclass
+class _OptionsEdit:
+    """Lista de opciones (IPv4 o TCP) en edición, con sus bytes originales."""
+
+    spec: OptionsSpec
+    layer: Packet
+    data: bytearray
+    sections: list[Section]
+    manual: set[tuple[str, str]] = field(default_factory=set)
+    touched: bool = False
+
+    def store(self, manual: set[tuple[int, str]]) -> None:
+        """Escribe las opciones en la capa antes de construir el paquete."""
+        keep_length = (id(self.layer), self.spec.words_attr) in manual
+        self.spec.store(self.layer, bytes(self.data), keep_length)
+
+
+def _option_edits(packet: Packet) -> list[_OptionsEdit]:
+    """Listas de opciones del paquete, leídas de los bytes recibidos.
+
+    Se leen antes de tocar el paquete: dependen del IHL o del *data
+    offset* original, que el recálculo borra.
+    """
+    edits = []
+    for spec, layer in _present_headers(packet):
+        if spec.options is not None and layer is not None:
+            data = spec.options.region(layer)
+            edits.append(
+                _OptionsEdit(spec.options, layer, bytearray(data), spec.options.parse(data))
+            )
+    return edits
+
+
 def _present_headers(packet: Packet) -> list[tuple[HeaderSpec, Packet | None]]:
     """Encabezados del catálogo presentes en el paquete, en orden de capa.
 
@@ -242,10 +277,11 @@ class PacketEditor:
             _MessageEdit(spec, layer, bytearray(layer.load), spec.parse(bytes(layer.load)))
             for spec, layer in _located(packet)
         ]
+        options = _option_edits(packet)
         errors: list[Issue] = []
 
         for change in changes:
-            error = self._apply_change(packet, change, manual, messages)
+            error = self._apply_change(packet, change, manual, messages, options)
             if error is not None:
                 errors.append(error)
         if errors:
@@ -262,6 +298,8 @@ class PacketEditor:
         for _spec, layer, field_spec in _auto_fields(packet):
             if (id(layer), field_spec.attr) not in manual:
                 layer.delfieldval(field_spec.attr)
+        for edit in options:
+            edit.store(manual)
         _drop_caches(packet)
 
         try:
@@ -288,11 +326,12 @@ class PacketEditor:
         change: FieldChange,
         manual: set[tuple[int, str]],
         messages: list[_MessageEdit],
+        options: list[_OptionsEdit],
     ) -> Issue | None:
         """Escribe un cambio en el paquete; devuelve un error si no procede."""
         spec = HEADERS_BY_KEY.get(change.header)
         if spec is None:
-            return self._apply_message_change(messages, change)
+            return self._apply_section_change([*options, *messages], change)
         field_spec = next((f for f in spec.fields if f.key == change.field), None)
         if field_spec is None:
             return _error("unknown_field",
@@ -346,18 +385,21 @@ class PacketEditor:
         return None
 
     @staticmethod
-    def _apply_message_change(
-        messages: list[_MessageEdit], change: FieldChange
+    def _apply_section_change(
+        edits: list[_OptionsEdit | _MessageEdit], change: FieldChange
     ) -> Issue | None:
-        """Escribe un cambio en los bytes de un mensaje (IGMP, DVMRP, PIM, MSDP)."""
-        for edit in messages:
+        """Escribe un cambio sobre bytes: una opción de IPv4 o TCP, o un
+        mensaje (IGMP, DVMRP, PIM, MSDP)."""
+        for edit in edits:
             section = next((s for s in edit.sections if s.key == change.header), None)
             if section is not None:
                 break
         else:
-            known = any(
-                change.header == m.key or change.header.startswith(f"{m.key}_")
-                for m in MESSAGES
+            prefixes = [f"{m.key}_" for m in MESSAGES] + [
+                spec.options.prefix for spec in HEADERS if spec.options is not None
+            ]
+            known = any(change.header == m.key for m in MESSAGES) or any(
+                change.header.startswith(prefix) for prefix in prefixes
             )
             if known:
                 return _error(
@@ -410,6 +452,8 @@ class PacketEditor:
                 continue
             for rule in spec.rules:
                 issues.extend(rule(packet))
+        for edit in _option_edits(packet):
+            issues.extend(edit.spec.check(packet, bytes(edit.data), edit.sections))
         for message, layer in _located(packet):
             payload = bytes(layer.load)
             sections = message.parse(payload)
@@ -481,8 +525,11 @@ class PacketEditor:
         """El mismo paquete con todos los campos automáticos recalculados."""
         packet = _dissect(data)
         _strip_padding(packet)
+        options = _option_edits(packet)
         for _spec, layer, field_spec in _auto_fields(packet):
             layer.delfieldval(field_spec.attr)
+        for edit in options:
+            edit.store(set())
         _drop_caches(packet)
         return _dissect(bytes(packet))
 
@@ -502,53 +549,29 @@ class PacketEditor:
         packet = _dissect(data)
         expected = self._expected(data)
         by_layer: dict[LayerName, list[HeaderView]] = {n: [] for n in LayerName}
+        option_edits = {id(edit.layer): edit for edit in _option_edits(packet)}
         for spec, layer in _present_headers(packet):
-            by_layer[spec.layer].append(
-                self._header_view(data, packet, expected, spec, layer)
-            )
+            view = self._header_view(data, packet, expected, spec, layer)
+            by_layer[spec.layer].append(view)
+            edit = option_edits.get(id(layer))
+            if edit is not None:
+                base = view.offset + edit.spec.base
+                by_layer[spec.layer].extend(
+                    _section_views(bytes(edit.data), edit.sections, base,
+                                   lambda _key: True)
+                )
         for message, layer in _located(packet):
+            payload = bytes(layer.load)
             by_layer[message.layer].extend(
-                self._message_views(data, message, layer)
+                _section_views(
+                    payload,
+                    message.parse(payload),
+                    len(data) - len(layer),
+                    lambda key, m=message, p=payload: m.is_consistent(p, key),
+                )
             )
         layers = [LayerView(name=name, headers=by_layer[name]) for name in LayerName]
         return PacketView(layers=layers, hex=data.hex())
-
-    @staticmethod
-    def _message_views(
-        data: bytes, message: MessageSpec, layer: Packet
-    ) -> list[HeaderView]:
-        """Una vista por sección de un mensaje editado sobre bytes."""
-        payload = bytes(layer.load)
-        base = len(data) - len(layer)
-        views = []
-        for section in message.parse(payload):
-            fields = [
-                FieldView(
-                    key=slot.key,
-                    label=slot.label,
-                    kind=slot.kind,
-                    mode=slot.mode,
-                    value=slot.read(payload),
-                    consistent=(
-                        slot.mode is not FieldMode.AUTO
-                        or message.is_consistent(payload, slot.key)
-                    ),
-                    choices=list(slot.flag_bits),
-                    hint=slot.hint(payload),
-                    bits=slot.bits if slot.kind is FieldKind.UINT else None,
-                )
-                for slot in section.slots
-            ]
-            views.append(
-                HeaderView(
-                    key=section.key,
-                    label=section.label,
-                    offset=base + section.offset,
-                    length=section.length,
-                    fields=fields,
-                )
-            )
-        return views
 
     def _header_view(
         self,
@@ -606,6 +629,47 @@ class PacketEditor:
         return HeaderView(
             key=spec.key, label=spec.label, offset=offset, length=length, fields=fields
         )
+
+
+def _section_views(
+    payload: bytes,
+    sections: list[Section],
+    base: int,
+    is_consistent: Callable[[str], bool],
+) -> list[HeaderView]:
+    """Una vista por sección de unos bytes editados por posición.
+
+    :param payload: Los bytes que describen las secciones (un mensaje o
+        una lista de opciones).
+    :param base: Posición de ``payload`` dentro de la trama.
+    :param is_consistent: Si un campo automático vale lo que se calcularía.
+    """
+    views = []
+    for section in sections:
+        fields = [
+            FieldView(
+                key=slot.key,
+                label=slot.label,
+                kind=slot.kind,
+                mode=slot.mode,
+                value=slot.read(payload),
+                consistent=slot.mode is not FieldMode.AUTO or is_consistent(slot.key),
+                choices=list(slot.flag_bits),
+                hint=slot.hint(payload),
+                bits=slot.bits if slot.kind is FieldKind.UINT else None,
+            )
+            for slot in section.slots
+        ]
+        views.append(
+            HeaderView(
+                key=section.key,
+                label=section.label,
+                offset=base + section.offset,
+                length=section.length,
+                fields=fields,
+            )
+        )
+    return views
 
 
 def _inconsistent(

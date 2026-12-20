@@ -368,8 +368,39 @@ aplicación está en la capa de **Internet**.
 > el número de protocolo a partir de lo que va dentro. Un campo automático
 > que no se puede calcular se trata como editable.
 
-Las **opciones** de IPv4 (por ejemplo *Router Alert*) todavía no se editan
-en la aplicación; está pendiente.
+### Opciones de IPv4
+
+Si IHL es mayor que 5, entre el byte 20 y el final de la cabecera van
+**opciones**: hasta 40 bytes. Casi no se usan, salvo **Router Alert**
+(RFC 2113). Esta opción le pide a cada router del camino que examine el
+paquete aunque no vaya dirigido a él. La llevan los mensajes que el router
+debe procesar al pasar, como los de IGMPv2/v3 y RSVP.
+
+Formato (es el mismo que el de las opciones de TCP):
+
+```
+Fin de lista (EOL) y NOP:  [tipo]                    1 byte
+Las demás:                 [tipo][longitud][valor…]  la longitud incluye tipo y longitud
+```
+
+Después de un EOL, lo que queda hasta el final de la cabecera es relleno en
+ceros, porque la cabecera mide un múltiplo de 4 bytes. El byte de tipo de
+IPv4 junta tres cosas: el bit «copiar en cada fragmento», la clase
+(2 bits) y el número (5 bits). Por eso Router Alert es el 148
+(`1 00 10100`): se copia en los fragmentos, clase 0 (control) y número 20.
+
+En ESCOMPack cada opción es un encabezado más de la capa de Internet
+(«Opción 1: Router Alert»), justo después de IPv4:
+
+| Campo en la app | Tamaño | Qué significa | Modo |
+|---|---|---|---|
+| Tipo | 8 bits | Qué opción es: 0 EOL, 1 NOP, 7 Record Route, 68 Timestamp, 131 y 137 rutas de origen, 148 Router Alert… | Editable |
+| Longitud (con tipo y longitud) | 8 bits | Bytes de la opción completa. Router Alert mide 4 | Editable |
+| Valor (0 = examinar el paquete) | 16 bits | Solo en Router Alert. 0 es el único valor definido | Editable |
+| Valor (hex) | Variable | El valor de las demás opciones, en bytes | Editable (mismo tamaño) |
+
+Las opciones se editan sobre sus bytes: se pueden cambiar sus campos, pero
+todavía no agregar ni quitar opciones, así que IHL no cambia.
 
 **Validaciones**
 
@@ -381,6 +412,11 @@ en la aplicación; está pendiente.
 | `ip_df_and_mf` | DF y MF a la vez | Contradictorias: «no me fragmentes» y «soy un fragmento con más detrás» |
 | `ip_reserved_flag` | Bit RF activado | La RFC 791 lo reserva y debe ser 0. (La RFC 3514, de broma del 1 de abril, lo llama *evil bit*) |
 | `auto_inconsistent` | Un campo automático fijado a mano no coincide con el que se calcularía | El receptor descartaría el paquete (checksum incorrecto) o lo leería mal (longitud) |
+| `ip_router_alert_value` | Router Alert con un valor distinto de 0 | La RFC 2113 solo define el 0; los demás están reservados |
+| `ipv4_unknown_option` | Tipo de opción que la IANA no tiene asignado | Un router no sabría interpretarla |
+| `ipv4_option_length` | Una opción de tamaño fijo con otra longitud (Router Alert ≠ 4) | El receptor leería mal el valor y las opciones siguientes |
+| `ipv4_option_truncated` | La longitud se sale de la cabecera, es menor que 2 o falta el byte de longitud | La lista está mal formada; la opción no termina donde dice |
+| `ipv4_option_padding` | Bytes distintos de cero después del fin de lista | El relleno debe ir en ceros |
 
 **Ejemplo real** (eco ICMP de PC1 a PC2):
 
@@ -777,9 +813,29 @@ Cliente                         Servidor
    │── ACK       ack=y+1 ──────────►│
 ```
 
-Las **opciones** (MSS, escala de ventana, SACK, marcas de tiempo) forman
-parte del encabezado y cuentan en su longitud, pero todavía no se muestran
-como campos editables; está pendiente.
+### Opciones de TCP
+
+Si el *data offset* es mayor que 5, después de los 20 bytes fijos van las
+**opciones** (hasta 40 bytes), con el mismo formato que las de IPv4: EOL y
+NOP miden un byte, las demás llevan tipo, longitud (con esos dos bytes) y
+valor. El **NOP** sirve para alinear la opción siguiente a 4 bytes; por eso
+aparece entre las demás.
+
+| Opción | Tipo | Longitud | Qué negocia o informa |
+|---|---|---|---|
+| MSS | 2 | 4 | El segmento más grande que el emisor acepta recibir (sin encabezados). En Ethernet suele ser 1460 = 1500 − 20 (IP) − 20 (TCP). Solo va en el SYN |
+| Escala de ventana | 3 | 3 | Desplazamiento *n*: la ventana real es la del encabezado × 2<sup>n</sup>, para pasar de 64 KiB. Máximo 14. Solo va en el SYN (RFC 7323) |
+| SACK permitido | 4 | 2 | «Acepto confirmaciones selectivas». Solo va en el SYN (RFC 2018) |
+| SACK | 5 | 10, 18, 26 o 34 | De 1 a 4 bloques (borde izquierdo y derecho) de datos que llegaron fuera de orden; así se retransmite solo lo que falta |
+| Marcas de tiempo | 8 | 10 | TSval (reloj del emisor) y TSecr (el TSval del otro, como eco): miden el tiempo de ida y vuelta y evitan confundir números de secuencia viejos (RFC 7323) |
+
+En ESCOMPack cada opción es un encabezado más de la capa de Transporte
+(«Opción 1: Tamaño máximo de segmento (MSS)»), después de TCP. Sus campos
+son el tipo, la longitud y el valor con su propio nombre: «MSS (bytes)»,
+«Desplazamiento (ventana × 2^n)», los bordes de cada bloque de SACK, o TSval
+y TSecr. Las demás opciones muestran su valor en hexadecimal. Se pueden
+editar sus campos, incluso forzar una longitud incoherente, pero todavía no
+agregar ni quitar opciones; el *data offset* no cambia.
 
 **Validaciones**
 
@@ -788,6 +844,12 @@ como campos editables; está pendiente.
 | `tcp_port_zero` | Puerto origen o destino 0 | El puerto 0 está reservado; ningún servicio lo usa |
 | `tcp_syn_fin` | SYN y FIN a la vez | Abrir y cerrar a la vez no existe en TCP; se usa en escaneos para identificar sistemas |
 | `tcp_syn_rst` | SYN y RST a la vez | Abrir y cortar a la vez es contradictorio |
+| `tcp_option_needs_syn` | MSS, escala de ventana o SACK permitido en un segmento sin SYN | Se negocian al abrir la conexión; después el receptor los ignora |
+| `tcp_wscale_too_big` | Escala de ventana mayor que 14 | La RFC 7323 la limita a 14 (ventana de hasta 1 GiB); un valor mayor se toma como 14 |
+| `tcp_unknown_option` | Tipo de opción no asignado | El receptor la salta usando su longitud, sin entenderla |
+| `tcp_option_length` | Opción de formato fijo con otra longitud (por ejemplo, MSS ≠ 4) | El receptor leería mal el valor y las opciones siguientes |
+| `tcp_option_truncated` | La longitud se sale del encabezado, es menor que 2 o falta el byte de longitud | La lista está mal formada |
+| `tcp_option_padding` | Bytes distintos de cero después del fin de lista | El relleno debe ir en ceros |
 
 **Ejemplo real** (PC1 abre una conexión al puerto 80 de PC2):
 
@@ -804,8 +866,19 @@ como campos editables; está pendiente.
 └ puerto origen 29687 (efímero)
 ```
 
-Las opciones de este SYN son MSS 1460, marcas de tiempo y escala de
-ventana.
+Las opciones de este SYN ocupan los 20 bytes que siguen:
+
+```
+02 04 05 b4                    MSS = 1460
+01 | 01                        NOP, NOP (alinean la siguiente a 4 bytes)
+08 0a 6b 22 25 97 00 00 00 00  marcas de tiempo: TSval 1797399959, TSecr 0 (aún no hay eco)
+01                             NOP
+03 03 01                       escala de ventana: desplazamiento 1 (ventana × 2)
+```
+
+En la aplicación aparecen como seis encabezados, «Opción 1» a «Opción 6».
+Si se cambia la MSS a 536 solo cambian 4 bytes: los 2 de la MSS y los 2
+del checksum de TCP.
 
 ---
 
@@ -1022,6 +1095,13 @@ no traía. Editar sobre los bytes garantiza que **solo cambia lo que el
 usuario tocó**. La desventaja es que no se pueden agregar ni quitar
 opciones o TLV, aunque sí forzar sus contadores y longitudes.
 
+**¿Por qué las opciones de IPv4 y TCP también se editan sobre los bytes?**
+Por la misma razón. Scapy sabe leerlas, pero al volver a codificarlas las
+normaliza: calcula la longitud él mismo (no se podría forzar una
+incoherente), cambia el relleno y descarta las que no conoce. ESCOMPack lee
+las opciones de la trama recibida y las vuelve a escribir tal cual, con
+solo los bytes que el usuario cambió.
+
 **¿Cómo se garantiza que editar no altere bytes que no se tocaron?**
 Con pruebas de **fidelidad**: se reescribe cada campo con su propio valor
 en paquetes reales capturados en GNS3 y el resultado debe ser idéntico,
@@ -1056,7 +1136,8 @@ grupo se pierden. La tarjeta de red deja pasar los 32 y la capa IP filtra
 el grupo correcto.
 
 **¿Qué limitaciones tiene hoy la manipulación?**
-Las opciones de IPv4 y TCP todavía no se editan; PIM (salvo Hello) y DVMRP
+Las opciones de IPv4 y TCP se editan, pero todavía no se agregan ni se
+quitan; PIM (salvo Hello) y DVMRP
 (salvo Ask Neighbors 2 y Neighbors 2) se muestran como bytes, porque no
 hay capturas reales de esos mensajes para validar su formato; MSDP no
 reensambla TCP; y no se pueden agregar ni quitar encabezados ni cambiar

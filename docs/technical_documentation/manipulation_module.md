@@ -7,15 +7,17 @@ parámetros).
 
 **Estado:** diseño aprobado el 17 de diciembre de 2026; backend y frontend
 terminados el 18 de diciembre. El motor de edición cubre Ethernet, ARP,
-IPv4, ICMP, TCP, UDP, IGMP, DVMRP, PIM, MSDP y datos. Faltan las opciones de
-IPv4 y TCP y el parseo a fondo de PIM y DVMRP. Ver [Avance](#avance).
+IPv4 (con sus opciones), ICMP, TCP (con sus opciones), UDP, IGMP, DVMRP,
+PIM, MSDP y datos. Las opciones se editan desde el 19 de diciembre; falta
+agregarlas y quitarlas, y el parseo a fondo de PIM y DVMRP. Ver
+[Avance](#avance).
 
 ## 1. Decisiones de diseño
 
 | # | Decisión |
 |---|---|
 | 1 | Cada "Guardar cambios" crea **un PCAP derivado nuevo**, con el ID de la captura original. La captura original nunca se modifica. |
-| 2 | Las **opciones** de IPv4 y TCP son editables. |
+| 2 | Las **opciones** de IPv4 y TCP son editables. Primero se editan las que trae el paquete; agregarlas y quitarlas es un paso posterior (decisión del 19 de diciembre). |
 | 3 | Los campos automáticos (checksums, longitudes…) se pueden **forzar a mano**; el paquete queda marcado como incoherente. |
 | 4 | Los mensajes de **DVMRP y MSDP se parsean** campo por campo. |
 | 5 | Orden de trabajo: backend primero (Ethernet, IPv4, ICMP), después los demás protocolos uno por uno. |
@@ -74,11 +76,12 @@ Cada problema trae `code`, `message`, `header` y `field`.
 | Encabezado | Advertencias |
 |---|---|
 | Ethernet | MAC origen multicast o broadcast |
-| IPv4 | TTL 0; IP origen multicast/broadcast; IP origen = destino; DF y MF a la vez; bit reservado activo |
+| IPv4 | TTL 0; IP origen multicast/broadcast; IP origen = destino; DF y MF a la vez; bit reservado activo; Router Alert con valor distinto de 0 |
 | ICMP | tipo no asignado; código inexistente para el tipo |
 | ARP | operación distinta de 1 y 2; tipos distintos de Ethernet/IPv4; MAC origen distinta de la de Ethernet o multicast; IP origen multicast/broadcast; solicitud que no va a broadcast; respuesta cuya MAC destino no es la de Ethernet |
 | UDP | puerto destino 0; (informativo) checksum 0 = «sin checksum» |
-| TCP | puerto 0; SYN+FIN; SYN+RST. *Pendiente:* sin flags; ACK activo con ack = 0 |
+| TCP | puerto 0; SYN+FIN; SYN+RST; MSS, escala de ventana o SACK permitido fuera de un SYN; escala de ventana mayor que 14. *Pendiente:* sin flags; ACK activo con ack = 0 |
+| Opciones de IPv4 y TCP | tipo no asignado; longitud que no corresponde al tipo; opción truncada o sin byte de longitud; relleno distinto de cero después del fin de lista |
 | IGMP | tipo no asignado; TTL distinto de 1; grupo no multicast; IP destino que no corresponde al tipo (consulta general → 224.0.0.1, informe → el grupo, Leave → 224.0.0.2, informe v3 → 224.0.0.22); longitud |
 | DVMRP | código no asignado; Probe/Report no van a 224.0.1.4; Ask/Neighbors 2 a una IP multicast; vecinos declarados que no caben; bytes sobrantes |
 | PIM | versión distinta de 2; tipo no asignado; Hello a una IP distinta de 224.0.0.13 o con TTL distinto de 1; opción con longitud inesperada, sin asignar o truncada |
@@ -115,17 +118,44 @@ Cada problema trae `code`, `message`, `header` y `field`.
 Fuera del alcance: cambiar de protocolo (p. ej. TCP a UDP) y agregar o quitar
 capas.
 
-### 4.1 Opciones de IPv4 y TCP
+### 4.1 Opciones de IPv4 y TCP (`options.py`)
 
-Se muestran como una lista de opciones, cada una con sus propios campos:
+Las dos listas tienen el mismo formato: `0` (fin de lista) y `1` (NOP)
+miden un byte; las demás llevan tipo, longitud (que incluye esos dos
+bytes) y valor. Después del fin de lista, el resto es relleno en ceros.
 
-- **TCP:** fin de lista, NOP, MSS, escala de ventana, SACK permitido,
-  marca de tiempo.
-- **IPv4:** fin de lista, NOP, Router Alert (la usa IGMP), y el resto como
-  hexadecimal.
+Cada opción es una sección con su propia clave en la API (`ipv4_opt0`,
+`tcp_opt3`…) y se muestra como un encabezado más de la capa, justo después
+de IPv4 o de TCP. El relleno después del fin de lista es la sección
+`ipv4_opt_pad` o `tcp_opt_pad`. Campos de cada opción: tipo y longitud
+(editables, como en las opciones de PIM) y su valor:
 
-IHL y data offset se recalculan al agregar o quitar opciones. Las opciones
-desconocidas se conservan como hexadecimal.
+- **TCP:** MSS; desplazamiento de la escala de ventana; SACK permitido (sin
+  valor); bloques de SACK (bordes izquierdo y derecho); marcas de tiempo
+  (TSval y TSecr). También se nombran User Timeout, TCP-AO, Multipath TCP
+  y Fast Open, con su valor en hexadecimal.
+- **IPv4:** Router Alert (valor de 16 bits; 0 = examinar el paquete). Record
+  Route, Timestamp, Security, rutas de origen y Stream ID se nombran y su
+  valor va en hexadecimal.
+
+Una opción con una longitud que no es la de su formato, o desconocida,
+muestra su valor en hexadecimal. Una longitud menor que 2 o que se sale de
+la lista hace que el resto se tome como valor de esa opción (el parser
+nunca se cicla).
+
+Como en los mensajes de la §5, las opciones se editan **sobre sus bytes**:
+se leen de la trama recibida y se vuelven a escribir tal cual, editadas o
+no. Scapy no las vuelve a codificar porque las normaliza: no deja escribir
+una longitud incoherente, cambia el relleno y descarta las que no conoce.
+En IPv4 se entregan como un `Raw` dentro de la lista de opciones, y Scapy
+calcula IHL y el checksum con ellas. Scapy no acepta bytes en las opciones
+de TCP; se deja vacía esa lista, los bytes se ponen al inicio de la carga y
+el *data offset* se escribe a partir de su tamaño (salvo que el usuario lo
+haya fijado a mano). El segmento queda idéntico y Scapy calcula su
+checksum.
+
+Todavía no se agregan ni se quitan opciones: IHL y *data offset* no
+cambian al editar una opción.
 
 ## 5. Mensajes parseados
 
@@ -289,6 +319,7 @@ Código en `backend/app/services/packet_editor/`:
 | `values.py` | Lectura y validación del valor de cada tipo de campo |
 | `headers.py` | Catálogo de encabezados de Scapy (Ethernet, IPv4, ICMP, TCP, datos) y de mensajes por bytes |
 | `messages.py` | Marco de los mensajes por bytes: `Slot`, `Section`, `MessageSpec`, checksum RFC 1071 |
+| `options.py` | Opciones de IPv4 y TCP (`OptionsSpec`): parser, reglas y cómo se escriben en la capa de Scapy |
 | `igmp.py`, `dvmrp.py`, `pim.py`, `msdp.py` | Parser y reglas de cada protocolo |
 | `editor.py` | `PacketEditor`: `dissect`, `validate` y `apply` |
 
@@ -312,6 +343,10 @@ La carga de TCP y UDP también se deja siempre como `Raw`, para que Scapy no
 la reinterprete (p. ej. el puerto 53 como DNS) y la reconstruya alterada.
 Si Scapy no puede construir un paquete con los valores pedidos, `apply`
 devuelve el error `build_failed` en lugar de fallar.
+
+Las opciones de IPv4 y TCP se leen de la trama antes de cambiar nada (su
+zona depende del IHL o del *data offset* originales) y se escriben en la
+capa después del paso 3, editadas o no (§4.1).
 
 Los mensajes por bytes se editan aparte: sus cambios se escriben en un
 `bytearray` de la carga, se recalcula su checksum (si el usuario no lo fijó)
@@ -337,6 +372,14 @@ motor no cambia.
   mensajes truncados no rompen el parser; las reglas de §3.1 de cada
   protocolo. Las pruebas pasan con Scapy 2.7.0 (fijada en el proyecto) y
   con 2.8.
+- Opciones (`tests/test_packet_editor_options.py`): SYN reales de VPCS y de
+  un c7200, un FIN con marcas de tiempo y una trama con Router Alert. Cada
+  opción es una sección con su posición; reescribir cada campo con su
+  valor conserva la trama; editar otro campo de TCP conserva las opciones;
+  editar la MSS cambia solo sus 2 bytes y el checksum; el *data offset*
+  manual se respeta; las opciones sobreviven a la edición de MSDP; cada
+  regla con un paquete que la provoca; opciones mal formadas no ciclan el
+  parser. Pasan con Scapy 2.7.0 y 2.8.
 - Ancho en bits: todo campo `uint` trae `bits` y su valor cabe en él; los
   demás tipos no lo traen; el máximo se acepta y uno más es `invalid_value`.
 - Frontend: no tiene pruebas automáticas en el repositorio. Se probó en el
@@ -392,11 +435,12 @@ otra captura con cambios sin guardar. Los enlaces del header y el botón
 | Parte | Estado |
 |---|---|
 | Motor: Ethernet, IPv4, ICMP, datos | Hecho (41 pruebas) |
-| TCP, UDP y ARP (encabezados, sin opciones) | Hecho (18 pruebas de ARP y UDP) |
+| TCP, UDP y ARP (encabezados) | Hecho (18 pruebas de ARP y UDP) |
 | IGMP v1/v2/v3, DVMRP (códigos 5 y 6), PIM Hello, MSDP (Keepalive, SA, Notification) | Hecho (82 pruebas) |
 | Endpoints de la §6.1 y guardado del PCAP derivado | Hecho (40 pruebas) |
 | Ancho en bits de los enteros (`bits`) | Hecho (14 pruebas) |
 | PIM (Join/Prune, Assert, Register…) y DVMRP (Probe, Report, Prune, Graft) a fondo | Pendiente (hoy, como bytes; faltan capturas) |
-| Opciones de IPv4 y TCP | Pendiente |
+| Opciones de IPv4 y TCP: ver y editar las que trae el paquete | Hecho (29 pruebas) |
+| Opciones de IPv4 y TCP: agregar y quitar | Pendiente |
 | Frontend: lista, vista por capas, edición con vista previa, guardado y vista hexadecimal (§9) | Hecho |
 | Exportación y reenvío | Módulos siguientes |
