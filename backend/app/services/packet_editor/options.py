@@ -12,7 +12,13 @@ la zona completa mide un múltiplo de 4 bytes (lo que indican IHL o el
 
 Como en los mensajes de :mod:`.messages`, cada opción es una
 :class:`~.messages.Section` con sus campos ubicados por posición y editar
-un campo es sobrescribir sus bits. No se agregan ni se quitan opciones.
+un campo es sobrescribir sus bits.
+
+Las opciones también se pueden quitar, y agregar al final de la lista
+desde un catálogo con valores por omisión (:attr:`OptionsSpec.addable`).
+Al cambiar la estructura, el fin de lista y el relleno se rehacen: la
+lista termina en un EOL seguido de ceros hasta un múltiplo de 4 bytes, o
+sin EOL si ya mide un múltiplo de 4 (:meth:`OptionsSpec.rebuild`).
 El motivo de no usar las opciones de Scapy es la fidelidad: al volver a
 codificarlas Scapy normaliza lo que lee (no deja escribir una longitud
 incoherente, cambia el relleno o descarta opciones que no reconoce), y
@@ -20,7 +26,7 @@ editar un campo alteraría bytes que el usuario no tocó.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 from scapy.layers.inet import IP, TCP
 from scapy.packet import NoPayload, Packet, Raw
@@ -31,6 +37,7 @@ from .model import Issue, LayerName, Severity
 END_OF_LIST, NO_OPERATION = 0, 1
 OPTION_HEADER = 2  # tipo y longitud
 FIXED_HEADER = 20  # bytes de IPv4 y de TCP sin opciones
+MAX_OPTIONS = 40  # IHL y data offset llegan a 15 palabras: 60 − 20 bytes
 
 OptionRule = Callable[[Packet, bytes, list[Section]], list[Issue]]
 
@@ -52,6 +59,8 @@ class OptionsSpec:
         construir el paquete; recibe ``True`` si el usuario fijó a mano el
         largo del encabezado.
     :ivar rules: Reglas propias del protocolo, además de las comunes.
+    :ivar addable: Opciones que se pueden agregar: tipo → bytes completos
+        de la opción con sus valores por omisión.
     """
 
     header: str
@@ -64,6 +73,7 @@ class OptionsSpec:
     values: Callable[[int, int, int], list | None]
     store: Callable[[Packet, bytes, bool], None]
     rules: tuple[OptionRule, ...] = ()
+    addable: dict[int, bytes] = field(default_factory=dict)
 
     @property
     def base(self) -> int:
@@ -73,6 +83,77 @@ class OptionsSpec:
     @property
     def prefix(self) -> str:
         return f"{self.header}_opt"
+
+    @property
+    def new_prefix(self) -> str:
+        """Prefijo de las claves de las opciones agregadas (``tcp_new0``…)."""
+        return f"{self.header}_new"
+
+    @property
+    def end_key(self) -> str:
+        """Clave del fin de lista que se agrega al rehacer la lista."""
+        return f"{self.prefix}_end"
+
+    def items(self, data: bytes, sections: list[Section]) -> list[tuple[str, bytes]] | None:
+        """Opciones de la lista como ``(clave, bytes)``, sin EOL ni relleno.
+
+        :returns: ``None`` si la lista está mal formada (una longitud que
+            no corresponde a lo que trae): moverla cambiaría cómo se lee.
+        """
+        result = []
+        for section in sections:
+            if section.key.endswith("_pad"):
+                continue
+            kind = data[section.offset]
+            if kind == END_OF_LIST:
+                continue
+            if kind != NO_OPERATION:
+                length = section.slot("length")
+                if length is None or length.read_int(data) != section.length:
+                    return None
+            result.append(
+                (section.key, data[section.offset : section.offset + section.length])
+            )
+        return result
+
+    def kinds(self, data: bytes, sections: list[Section]) -> list[int]:
+        """Tipo de cada opción de la lista, sin EOL ni relleno."""
+        return [
+            data[section.offset]
+            for section in sections
+            if not section.key.endswith("_pad") and data[section.offset] != END_OF_LIST
+        ]
+
+    def available(self, data: bytes, sections: list[Section]) -> list[int]:
+        """Tipos del catálogo que se pueden agregar a esta lista.
+
+        Cada opción va una sola vez por paquete (RFC 9293 §3.7.1, RFC 7323,
+        RFC 2018 y RFC 2113), salvo NOP, que es relleno para alinear.
+        """
+        present = set(self.kinds(data, sections))
+        return [kind for kind in self.addable
+                if kind == NO_OPERATION or kind not in present]
+
+    @staticmethod
+    def rebuild(options: list[bytes]) -> bytes:
+        """Une las opciones y completa con EOL y ceros a un múltiplo de 4."""
+        body = b"".join(options)
+        return body + bytes(-len(body) % 4)
+
+    def relabel(self, sections: list[Section], keys: list[str]) -> list[Section]:
+        """Da a las secciones de una lista rehecha sus claves estables.
+
+        :param keys: Clave de cada opción, en orden (sin EOL ni relleno).
+        """
+        result = []
+        for index, section in enumerate(sections):
+            if index < len(keys):
+                result.append(replace(section, key=keys[index]))
+            elif section.key.endswith("_pad"):
+                result.append(section)
+            else:
+                result.append(replace(section, key=self.end_key))
+        return result
 
     def region(self, layer: Packet) -> bytes:
         """Bytes de las opciones tal como llegaron.
@@ -177,6 +258,19 @@ class OptionsSpec:
                     f"{self.header}_option_length",
                     f"La opción {self.names[kind]} mide {valid} bytes, no {declared}.",
                     section.key, "length"))
+        seen: set[int] = set()
+        for section in sections:
+            if section.key.endswith("_pad"):
+                continue
+            kind = data[section.offset]
+            if kind in (END_OF_LIST, NO_OPERATION):
+                continue
+            if kind in seen:
+                issues.append(_warn(
+                    f"{self.header}_option_repeated",
+                    f"La opción {self.names.get(kind, kind)} ya está en la lista; "
+                    "cada opción va una sola vez.", section.key, "kind"))
+            seen.add(kind)
         for rule in self.rules:
             issues.extend(rule(packet, data, sections))
         return issues
@@ -226,6 +320,12 @@ def _store_ipv4(layer: Packet, data: bytes, _keep_length: bool) -> None:
     layer.options = [Raw(data)] if data else []
 
 
+# Valores por omisión de las opciones que se pueden agregar.
+IPV4_ADDABLE = {
+    NO_OPERATION: b"\x01",
+    IPV4_ROUTER_ALERT: b"\x94\x04\x00\x00",  # examinar el paquete
+}
+
 IPV4_OPTIONS = OptionsSpec(
     header="ipv4",
     label="IPv4",
@@ -237,6 +337,7 @@ IPV4_OPTIONS = OptionsSpec(
     values=_ipv4_values,
     rules=(_ipv4_rules,),
     store=_store_ipv4,
+    addable=IPV4_ADDABLE,
 )
 
 
@@ -333,6 +434,15 @@ def _store_tcp(layer: Packet, data: bytes, keep_length: bool) -> None:
     layer.add_payload(Raw(data + body))
 
 
+TCP_ADDABLE = {
+    NO_OPERATION: b"\x01",
+    TCP_MSS: b"\x02\x04\x05\xb4",  # 1460 = 1500 − 20 (IP) − 20 (TCP)
+    TCP_WSCALE: b"\x03\x03\x07",  # ventana × 128
+    TCP_SACK_OK: b"\x04\x02",
+    TCP_SACK: b"\x05\x0a" + bytes(8),  # un bloque
+    TCP_TIMESTAMP: b"\x08\x0a" + bytes(8),
+}
+
 TCP_OPTIONS = OptionsSpec(
     header="tcp",
     label="TCP",
@@ -344,4 +454,5 @@ TCP_OPTIONS = OptionsSpec(
     values=_tcp_values,
     rules=(_tcp_rules,),
     store=_store_tcp,
+    addable=TCP_ADDABLE,
 )

@@ -25,8 +25,18 @@
 }
 
 .header-card__bytes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
+}
+
+/* «Quitar» una opción de IPv4 o TCP */
+.header-card__remove {
+    color: var(--color-danger-border);
 }
 
 /* título de una tarjeta plegable: todo el ancho del título es clicable */

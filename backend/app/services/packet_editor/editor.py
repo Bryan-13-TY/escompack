@@ -27,8 +27,9 @@ from scapy.packet import NoPayload, Packet, Padding, Raw
 
 from .headers import HEADERS, HEADERS_BY_KEY, MESSAGES, FieldSpec, HeaderSpec
 from .messages import MessageSpec, Section
-from .options import OptionsSpec
+from .options import MAX_OPTIONS, NO_OPERATION, OptionsSpec
 from .model import (
+    ChangeAction,
     FieldChange,
     FieldKind,
     FieldMode,
@@ -37,6 +38,7 @@ from .model import (
     Issue,
     LayerName,
     LayerView,
+    OptionChoice,
     PacketView,
     PreviewResult,
     Severity,
@@ -150,6 +152,63 @@ class _OptionsEdit:
     sections: list[Section]
     manual: set[tuple[str, str]] = field(default_factory=set)
     touched: bool = False
+    removed: list[str] = field(default_factory=list)
+    added: list[tuple[str, int]] = field(default_factory=list)
+
+    def restructure(self) -> Issue | None:
+        """Quita y agrega las opciones pedidas y rehace la lista.
+
+        Las opciones que quedan conservan su clave (``tcp_opt3`` sigue
+        siendo la misma opción aunque se quite ``tcp_opt1``) y las nuevas
+        usan la suya (``tcp_new0``), para que los cambios de campo que
+        vienen después las encuentren.
+
+        :returns: Un error si la lista está mal formada o ya no cabe.
+        """
+        spec = self.spec
+        items = spec.items(bytes(self.data), self.sections)
+        if items is None:
+            return Issue(
+                severity=Severity.ERROR, code="options_malformed",
+                message=f"La lista de opciones de {spec.label} está mal formada: "
+                        "corrige sus longitudes antes de agregar o quitar opciones.",
+                header=spec.header,
+            )
+        kept = [(key, data) for key, data in items if key not in self.removed]
+        present = {data[0] for _key, data in kept}
+        for key, kind in self.added:
+            if kind != NO_OPERATION and kind in present:
+                return Issue(
+                    severity=Severity.ERROR, code="option_repeated",
+                    message=f"La opción {spec.names[kind]} ya está en la lista de "
+                            f"{spec.label}; cada opción va una sola vez.",
+                    header=key,
+                )
+            present.add(kind)
+        kept += [(key, spec.addable[kind]) for key, kind in self.added]
+        rebuilt = spec.rebuild([data for _key, data in kept])
+        if len(rebuilt) > MAX_OPTIONS:
+            return Issue(
+                severity=Severity.ERROR, code="options_too_long",
+                message=f"Las opciones de {spec.label} ocuparían {len(rebuilt)} bytes; "
+                        f"el máximo es {MAX_OPTIONS}.",
+                header=spec.header,
+            )
+        self.data = bytearray(rebuilt)
+        self.sections = spec.relabel(spec.parse(rebuilt), [key for key, _data in kept])
+        self.touched = True
+        return None
+
+    def renames(self) -> dict[str, str]:
+        """Clave posicional de cada sección rehecha → su clave estable."""
+        if not self.touched:
+            return {}
+        positional = self.spec.parse(bytes(self.data))
+        return {
+            old.key: new.key
+            for old, new in zip(positional, self.sections)
+            if old.key != new.key
+        }
 
     def store(self, manual: set[tuple[int, str]]) -> None:
         """Escribe las opciones en la capa antes de construir el paquete."""
@@ -278,9 +337,12 @@ class PacketEditor:
             for spec, layer in _located(packet)
         ]
         options = _option_edits(packet)
-        errors: list[Issue] = []
+        # primero la estructura (agregar y quitar opciones), luego los campos
+        errors = _restructure(options, changes)
 
         for change in changes:
+            if change.action is not ChangeAction.SET:
+                continue
             error = self._apply_change(packet, change, manual, messages, options)
             if error is not None:
                 errors.append(error)
@@ -316,7 +378,8 @@ class PacketEditor:
         # El relleno solo se conserva si el contenido no cambió de tamaño.
         if len(data) == unpadded_length:
             data += padding
-        return self._outcome(raw, data, self._recalculated(raw, data, changes))
+        renames = {old: new for edit in options for old, new in edit.renames().items()}
+        return self._outcome(raw, data, self._recalculated(raw, data, changes), renames)
 
     # --- Cambios ------------------------------------------------------
 
@@ -396,7 +459,9 @@ class PacketEditor:
                 break
         else:
             prefixes = [f"{m.key}_" for m in MESSAGES] + [
-                spec.options.prefix for spec in HEADERS if spec.options is not None
+                prefix
+                for spec in HEADERS if spec.options is not None
+                for prefix in (spec.options.prefix, spec.options.new_prefix)
             ]
             known = any(change.header == m.key for m in MESSAGES) or any(
                 change.header.startswith(prefix) for prefix in prefixes
@@ -437,10 +502,27 @@ class PacketEditor:
     # --- Resultado ----------------------------------------------------
 
     def _outcome(
-        self, original: bytes, data: bytes, extra: list[Issue]
+        self,
+        original: bytes,
+        data: bytes,
+        extra: list[Issue],
+        renames: dict[str, str] | None = None,
     ) -> EditOutcome:
+        """Vista y problemas del paquete resultante.
+
+        :param renames: Claves posicionales de las opciones → sus claves
+            estables, si se agregaron o quitaron opciones.
+        """
         issues = self._warnings(data) + extra
-        result = PreviewResult(valid=True, issues=issues, packet=self._view(data))
+        view = self._view(data)
+        if renames:
+            for layer in view.layers:
+                for header in layer.headers:
+                    header.key = renames.get(header.key, header.key)
+            for issue in issues:
+                if issue.header is not None:
+                    issue.header = renames.get(issue.header, issue.header)
+        result = PreviewResult(valid=True, issues=issues, packet=view)
         return EditOutcome(result, data)
 
     def _warnings(self, data: bytes) -> list[Issue]:
@@ -555,11 +637,21 @@ class PacketEditor:
             by_layer[spec.layer].append(view)
             edit = option_edits.get(id(layer))
             if edit is not None:
-                base = view.offset + edit.spec.base
-                by_layer[spec.layer].extend(
-                    _section_views(bytes(edit.data), edit.sections, base,
-                                   lambda _key: True)
-                )
+                options = edit.spec
+                payload = bytes(edit.data)
+                view.addable = [
+                    OptionChoice(kind=kind, label=options.names[kind])
+                    for kind in options.available(payload, edit.sections)
+                ]
+                sections = _section_views(payload, edit.sections,
+                                          view.offset + options.base, lambda _key: True)
+                for section_view, section in zip(sections, edit.sections):
+                    # el fin de lista y el relleno se rehacen solos
+                    section_view.removable = (
+                        not section.key.endswith("_pad")
+                        and payload[section.offset] != 0
+                    )
+                by_layer[spec.layer].extend(sections)
         for message, layer in _located(packet):
             payload = bytes(layer.load)
             by_layer[message.layer].extend(
@@ -629,6 +721,81 @@ class PacketEditor:
         return HeaderView(
             key=spec.key, label=spec.label, offset=offset, length=length, fields=fields
         )
+
+
+def _restructure(
+    options: list[_OptionsEdit], changes: Sequence[FieldChange]
+) -> list[Issue]:
+    """Reparte las altas y bajas de opciones entre sus listas y las rehace.
+
+    :returns: Los errores: una clave que no existe, una opción que no está
+        en el catálogo, una lista mal formada o que ya no cabe.
+    """
+    errors: list[Issue] = []
+    for change in changes:
+        if change.action is ChangeAction.REMOVE:
+            error = _plan_remove(options, change)
+        elif change.action is ChangeAction.ADD:
+            error = _plan_add(options, change)
+        else:
+            continue
+        if error is not None:
+            errors.append(error)
+    if errors:
+        return errors
+    for edit in options:
+        if edit.removed or edit.added:
+            error = edit.restructure()
+            if error is not None:
+                errors.append(error)
+    return errors
+
+
+def _plan_remove(options: list[_OptionsEdit], change: FieldChange) -> Issue | None:
+    for edit in options:
+        section = next((s for s in edit.sections if s.key == change.header), None)
+        if section is None:
+            continue
+        if section.key.endswith("_pad") or edit.data[section.offset] == 0:
+            return _error("option_not_removable",
+                          "El fin de lista y el relleno se rehacen solos.", change)
+        if change.header not in edit.removed:
+            edit.removed.append(change.header)
+        return None
+    return _missing_option(options, change)
+
+
+def _plan_add(options: list[_OptionsEdit], change: FieldChange) -> Issue | None:
+    for edit in options:
+        spec = edit.spec
+        suffix = change.header.removeprefix(spec.new_prefix)
+        if suffix == change.header or not suffix.isdigit():
+            continue
+        try:
+            kind = int(change.value)
+        except (TypeError, ValueError):
+            kind = None
+        if kind not in spec.addable:
+            names = ", ".join(spec.names[k] for k in spec.addable)
+            return _error("option_not_addable",
+                          f"A {spec.label} solo se le puede agregar: {names}.", change)
+        if any(key == change.header for key, _kind in edit.added):
+            return _error("duplicate_option",
+                          f"Ya se agregó la opción «{change.header}».", change)
+        edit.added.append((change.header, kind))
+        return None
+    return _missing_option(options, change)
+
+
+def _missing_option(options: list[_OptionsEdit], change: FieldChange) -> Issue:
+    """Error de una opción que no se encuentra: falta su encabezado o no existe."""
+    for spec in HEADERS:
+        if spec.options is not None and change.header.startswith(
+            (spec.options.prefix, spec.options.new_prefix)
+        ):
+            return _error("header_missing",
+                          f"El paquete no tiene la opción «{change.header}».", change)
+    return _error("unknown_header", f"El encabezado «{change.header}» no existe.", change)
 
 
 def _section_views(

@@ -46,6 +46,14 @@ class Severity(StrEnum):
     INFO = "info"
 
 
+class ChangeAction(StrEnum):
+    """Qué hace un cambio: escribir un campo, o agregar o quitar una opción."""
+
+    SET = "set"
+    ADD = "add"
+    REMOVE = "remove"
+
+
 class Issue(BaseModel):
     """Problema encontrado al validar un paquete."""
 
@@ -79,14 +87,28 @@ class FieldView(BaseModel):
     bits: int | None = None
 
 
+class OptionChoice(BaseModel):
+    """Una opción que se puede agregar a un encabezado (IPv4 o TCP)."""
+
+    kind: int
+    label: str
+
+
 class HeaderView(BaseModel):
-    """Un encabezado (Ethernet, IPv4, ICMP…) con sus campos."""
+    """Un encabezado (Ethernet, IPv4, ICMP…) con sus campos.
+
+    :ivar addable: Solo en IPv4 y TCP: las opciones que se le pueden
+        agregar (al final de su lista).
+    :ivar removable: Solo en una opción de IPv4 o TCP: se puede quitar.
+    """
 
     key: str
     label: str
     offset: int
     length: int
     fields: list[FieldView]
+    addable: list[OptionChoice] = Field(default_factory=list)
+    removable: bool = False
 
 
 class LayerView(BaseModel):
@@ -104,16 +126,23 @@ class PacketView(BaseModel):
 
 
 class FieldChange(BaseModel):
-    """Cambio pedido por el usuario sobre un campo.
+    """Cambio pedido por el usuario sobre un campo o una lista de opciones.
+
+    Con ``action`` ``set`` (por omisión) escribe ``value`` en el campo
+    ``field`` del encabezado ``header``. Con ``add`` agrega al final de la
+    lista de opciones de IPv4 o TCP la opción de tipo ``value``: ``header``
+    es la clave nueva que la identifica (``ipv4_new<n>`` o ``tcp_new<n>``)
+    y ``field`` no se usa. Con ``remove`` quita la opción ``header``.
 
     :ivar manual: Obligatorio para editar un campo automático: indica que
         el usuario quiere fijar ese valor, aunque sea incoherente.
     """
 
     header: str
-    field: str
-    value: Any
+    field: str = ""
+    value: Any = None
     manual: bool = False
+    action: ChangeAction = ChangeAction.SET
 
 
 class PreviewResult(BaseModel):

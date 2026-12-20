@@ -2,6 +2,7 @@
 
 from .editor import EditOutcome, PacketEditor
 from .model import (
+    ChangeAction,
     FieldChange,
     FieldKind,
     FieldMode,
@@ -12,6 +13,7 @@ from .model import (
 )
 
 __all__ = [
+    "ChangeAction",
     "EditOutcome",
     "FieldChange",
     "FieldKind",

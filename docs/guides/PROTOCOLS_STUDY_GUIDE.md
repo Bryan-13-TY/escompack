@@ -399,8 +399,11 @@ En ESCOMPack cada opción es un encabezado más de la capa de Internet
 | Valor (0 = examinar el paquete) | 16 bits | Solo en Router Alert. 0 es el único valor definido | Editable |
 | Valor (hex) | Variable | El valor de las demás opciones, en bytes | Editable (mismo tamaño) |
 
-Las opciones se editan sobre sus bytes: se pueden cambiar sus campos, pero
-todavía no agregar ni quitar opciones, así que IHL no cambia.
+Las opciones se editan sobre sus bytes. También se pueden quitar, y
+agregar al final un NOP o un Router Alert. Al cambiar la lista, la
+aplicación la completa con un EOL y ceros hasta un múltiplo de 4 bytes y
+recalcula IHL, la longitud total y el checksum. Por ejemplo, agregar un
+Router Alert a un paquete sin opciones deja IHL en 6 (24 bytes).
 
 **Validaciones**
 
@@ -417,6 +420,7 @@ todavía no agregar ni quitar opciones, así que IHL no cambia.
 | `ipv4_option_length` | Una opción de tamaño fijo con otra longitud (Router Alert ≠ 4) | El receptor leería mal el valor y las opciones siguientes |
 | `ipv4_option_truncated` | La longitud se sale de la cabecera, es menor que 2 o falta el byte de longitud | La lista está mal formada; la opción no termina donde dice |
 | `ipv4_option_padding` | Bytes distintos de cero después del fin de lista | El relleno debe ir en ceros |
+| `ipv4_option_repeated` | Una opción que ya está en la lista (salvo NOP) | Cada opción va una sola vez; si se repite, cada sistema la interpreta a su manera |
 
 **Ejemplo real** (eco ICMP de PC1 a PC2):
 
@@ -834,8 +838,16 @@ En ESCOMPack cada opción es un encabezado más de la capa de Transporte
 son el tipo, la longitud y el valor con su propio nombre: «MSS (bytes)»,
 «Desplazamiento (ventana × 2^n)», los bordes de cada bloque de SACK, o TSval
 y TSecr. Las demás opciones muestran su valor en hexadecimal. Se pueden
-editar sus campos, incluso forzar una longitud incoherente, pero todavía no
-agregar ni quitar opciones; el *data offset* no cambia.
+editar sus campos, incluso forzar una longitud incoherente.
+
+También se pueden quitar opciones y agregar al final NOP, MSS (1460), escala
+de ventana (7), SACK permitido, SACK o marcas de tiempo, que después se
+editan como las demás. El catálogo solo ofrece las que el segmento todavía
+no trae (NOP siempre), porque cada opción va una sola vez. La lista se completa con un EOL y ceros hasta un
+múltiplo de 4 bytes, sin pasar de 40, y se recalculan el *data offset*, la
+longitud total de IP y los checksums. Por ejemplo, quitar las marcas de
+tiempo del SYN de abajo deja 10 bytes de opciones: se agregan un EOL y un
+cero, y el *data offset* baja de 10 a 8 palabras.
 
 **Validaciones**
 
@@ -850,6 +862,7 @@ agregar ni quitar opciones; el *data offset* no cambia.
 | `tcp_option_length` | Opción de formato fijo con otra longitud (por ejemplo, MSS ≠ 4) | El receptor leería mal el valor y las opciones siguientes |
 | `tcp_option_truncated` | La longitud se sale del encabezado, es menor que 2 o falta el byte de longitud | La lista está mal formada |
 | `tcp_option_padding` | Bytes distintos de cero después del fin de lista | El relleno debe ir en ceros |
+| `tcp_option_repeated` | Una opción que ya está en la lista (salvo NOP) | MSS, escala, SACK y marcas de tiempo van una sola vez por segmento; NOP sí se repite porque solo alinea |
 
 **Ejemplo real** (PC1 abre una conexión al puerto 80 de PC2):
 
@@ -1093,7 +1106,9 @@ Scapy no tiene capas para DVMRP ni MSDP. Para IGMP sí, pero la versión 2.8
 le agrega al reconstruirlo una opción *Router Alert* que la trama original
 no traía. Editar sobre los bytes garantiza que **solo cambia lo que el
 usuario tocó**. La desventaja es que no se pueden agregar ni quitar
-opciones o TLV, aunque sí forzar sus contadores y longitudes.
+opciones de PIM ni TLV, aunque sí forzar sus contadores y longitudes. (Las
+opciones de IPv4 y TCP sí se agregan y se quitan: su formato es simple y la
+aplicación rehace la lista.)
 
 **¿Por qué las opciones de IPv4 y TCP también se editan sobre los bytes?**
 Por la misma razón. Scapy sabe leerlas, pero al volver a codificarlas las
@@ -1136,8 +1151,8 @@ grupo se pierden. La tarjeta de red deja pasar los 32 y la capa IP filtra
 el grupo correcto.
 
 **¿Qué limitaciones tiene hoy la manipulación?**
-Las opciones de IPv4 y TCP se editan, pero todavía no se agregan ni se
-quitan; PIM (salvo Hello) y DVMRP
+Las opciones de IPv4 y TCP solo se agregan al final y desde un catálogo;
+PIM (salvo Hello) y DVMRP
 (salvo Ask Neighbors 2 y Neighbors 2) se muestran como bytes, porque no
 hay capturas reales de esos mensajes para validar su formato; MSDP no
 reensambla TCP; y no se pueden agregar ni quitar encabezados ni cambiar

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -16,8 +16,10 @@ import LayerTabs from '@pages/PackageManipulation/components/PacketEditor/compon
 import HeaderCard from '@pages/PackageManipulation/components/PacketEditor/components/HeaderCard';
 import IssueList from '@pages/PackageManipulation/components/PacketEditor/components/IssueList';
 import HexView from '@pages/PackageManipulation/components/PacketEditor/components/HexView';
+import OptionControls from '@pages/PackageManipulation/components/PacketEditor/components/OptionControls';
 import { LAYERS } from '@pages/PackageManipulation/layers';
 import { formatPacketTime } from '@/utils/captures';
+import { optionChangeKey } from '@pages/PackageManipulation/fieldValues';
 
 import './PacketEditor.css';
 
@@ -89,6 +91,9 @@ function severityByLayer(layers, issues) {
  * @param {Object} props.preview - Estado de la vista previa (ver `usePacketPreview`).
  * @param {function} props.onFieldChange - Recibe `{header, field, kind, value, manual, original}`.
  * @param {function} props.onFieldRemove - Recibe `(header, field)`.
+ * @param {function} props.onOptionAdd - Recibe `(dueño, tipo)`: agrega una opción de IPv4 o TCP.
+ * @param {function} props.onOptionRemove - Recibe la clave de la opción que se quita.
+ * @param {function} props.onOptionRestore - Recibe la clave de una opción quitada.
  * @param {function} props.onReset - Descarta los cambios del paquete.
  * @returns {React.JSX.Element}
  */
@@ -102,6 +107,9 @@ function PacketEditor({
     preview,
     onFieldChange,
     onFieldRemove,
+    onOptionAdd,
+    onOptionRemove,
+    onOptionRestore,
     onReset,
 }) {
     const panelId = useId();
@@ -169,6 +177,9 @@ function PacketEditor({
                         onFieldChange={onFieldChange}
                         onFieldRemove={onFieldRemove}
                         onHighlight={setHighlightedHeader}
+                        onOptionAdd={onOptionAdd}
+                        onOptionRemove={onOptionRemove}
+                        onOptionRestore={onOptionRestore}
                     />
                 </div>
                 <section className='packet-editor__hex'>
@@ -207,6 +218,20 @@ function PacketEditor({
 }
 
 /**
+ * Si `header` es `owner` o una de sus opciones (`tcp_opt3`, `tcp_new0`,
+ * `tcp_opt_pad`…).
+ *
+ * @param {Object} header - Encabezado de la capa.
+ * @param {Object} owner - Encabezado con lista de opciones (IPv4 o TCP).
+ * @returns {boolean}
+ */
+function belongsTo(header, owner) {
+    return header.key === owner.key
+        || header.key.startsWith(`${owner.key}_opt`)
+        || header.key.startsWith(`${owner.key}_new`);
+}
+
+/**
  * Tarjetas de los encabezados de una capa.
  *
  * Con dos encabezados o más (p. ej. TCP y sus opciones) las tarjetas son
@@ -225,6 +250,9 @@ function PacketEditor({
  * @param {function} props.onFieldChange - Recibe el cambio de un campo.
  * @param {function} props.onFieldRemove - Quita el cambio de un campo.
  * @param {function} props.onHighlight - Recibe la clave del encabezado señalado.
+ * @param {function} props.onOptionAdd - Recibe `(dueño, tipo)` para agregar una opción.
+ * @param {function} props.onOptionRemove - Recibe la clave de la opción que se quita.
+ * @param {function} props.onOptionRestore - Recibe la clave de una opción quitada.
  * @returns {React.JSX.Element}
  */
 function HeaderList({
@@ -236,6 +264,9 @@ function HeaderList({
     onFieldChange,
     onFieldRemove,
     onHighlight,
+    onOptionAdd,
+    onOptionRemove,
+    onOptionRestore,
 }) {
     // tarjetas que el usuario abrió (`true`) o cerró (`false`)
     const [chosen, setChosen] = useState({});
@@ -249,6 +280,19 @@ function HeaderList({
     }));
     const keys = headers.map((header) => header.key);
     const openCount = headers.filter(isOpen).length;
+
+    // los controles de opciones van tras la última tarjeta de su dueño
+    const owners = headers.filter((header) => header.addable?.length > 0);
+    const controlsAfter = new Map(owners.map((owner) => [
+        headers.findLastIndex((header) => belongsTo(header, owner)),
+        owner,
+    ]));
+    const removedOf = (owner) => Object.values(changes)
+        .filter((change) => change.action === 'remove' && change.header.startsWith(`${owner.key}_opt`))
+        .map((change) => ({
+            key: change.header,
+            label: originalHeaders.get(change.header)?.label ?? change.header,
+        }));
 
     if (headers.length === 0) {
         return (
@@ -284,19 +328,30 @@ function HeaderList({
                 </div>
             )}
             {headers.map((header, index) => (
-                <HeaderCard
-                    key={header.key}
-                    header={header}
-                    originalHeader={originalHeaders.get(header.key)}
-                    issues={issues.filter((issue) => issue.header === header.key)}
-                    changes={changes}
-                    onFieldChange={onFieldChange}
-                    onFieldRemove={onFieldRemove}
-                    onHighlight={onHighlight}
-                    collapsible={collapsible}
-                    isOpen={isOpen(header, index)}
-                    onToggle={() => setOpen([header.key], !isOpen(header, index))}
-                />
+                <Fragment key={header.key}>
+                    <HeaderCard
+                        header={header}
+                        originalHeader={originalHeaders.get(header.key)}
+                        issues={issues.filter((issue) => issue.header === header.key)}
+                        changes={changes}
+                        onFieldChange={onFieldChange}
+                        onFieldRemove={onFieldRemove}
+                        onHighlight={onHighlight}
+                        collapsible={collapsible}
+                        isOpen={isOpen(header, index)}
+                        onToggle={() => setOpen([header.key], !isOpen(header, index))}
+                        onRemove={() => onOptionRemove(header.key)}
+                        isNew={changes[optionChangeKey(header.key)]?.action === 'add'}
+                    />
+                    {controlsAfter.has(index) && (
+                        <OptionControls
+                            owner={controlsAfter.get(index)}
+                            removed={removedOf(controlsAfter.get(index))}
+                            onAdd={onOptionAdd}
+                            onRestore={onOptionRestore}
+                        />
+                    )}
+                </Fragment>
             ))}
         </>
     );
@@ -311,6 +366,9 @@ HeaderList.propTypes = {
     onFieldChange: PropTypes.func.isRequired,
     onFieldRemove: PropTypes.func.isRequired,
     onHighlight: PropTypes.func.isRequired,
+    onOptionAdd: PropTypes.func.isRequired,
+    onOptionRemove: PropTypes.func.isRequired,
+    onOptionRestore: PropTypes.func.isRequired,
 };
 
 /**
@@ -399,6 +457,15 @@ PacketEditor.propTypes = {
 
     /** Quita el cambio de un campo */
     onFieldRemove: PropTypes.func.isRequired,
+
+    /** Agrega una opción de IPv4 o TCP */
+    onOptionAdd: PropTypes.func.isRequired,
+
+    /** Quita una opción */
+    onOptionRemove: PropTypes.func.isRequired,
+
+    /** Devuelve una opción quitada */
+    onOptionRestore: PropTypes.func.isRequired,
 
     /** Descarta los cambios del paquete */
     onReset: PropTypes.func.isRequired,

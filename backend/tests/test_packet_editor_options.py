@@ -282,3 +282,191 @@ def test_malformed_options_do_not_hang_and_are_warned(options: bytes) -> None:
     view = editor.dissect(frame)
     assert any(key.startswith("tcp_opt") for key in _headers(view))
     assert "tcp_option_truncated" in _codes(editor.validate(frame))
+
+
+# --- Agregar y quitar -------------------------------------------------------
+
+def _add(key: str, kind: int) -> FieldChange:
+    return FieldChange(header=key, value=kind, action="add")
+
+
+def _remove(key: str) -> FieldChange:
+    return FieldChange(header=key, action="remove")
+
+
+def _option_keys(view: PacketView, layer: str = "transport") -> list[str]:
+    headers = next(item for item in view.layers if item.name.value == layer).headers
+    return [h.key for h in headers if "_opt" in h.key or "_new" in h.key]
+
+
+def test_owner_headers_offer_their_catalog_and_options_are_removable() -> None:
+    view = editor.dissect(VPCS_SYN)
+    headers = _headers(view)
+
+    # el SYN ya trae MSS, marcas de tiempo y escala de ventana: no se ofrecen
+    assert [c.kind for c in headers["tcp"].addable] == [1, 4, 5]
+    assert headers["tcp"].addable[1].label == "SACK permitido"
+    assert [c.kind for c in headers["ipv4"].addable] == [1, 148]
+    bare = _headers(editor.dissect(_tcp_frame(b"")))["tcp"]
+    assert [c.kind for c in bare.addable] == [1, 2, 3, 4, 5, 8]
+    assert bare.addable[1].label == "Tamaño máximo de segmento (MSS)"
+    assert all(headers[f"tcp_opt{i}"].removable for i in range(6))
+    assert not headers["ethernet"].addable and not headers["tcp"].removable
+
+
+def test_removing_an_option_keeps_the_keys_of_the_others() -> None:
+    # quitar las marcas de tiempo (10 bytes): quedan 10 bytes → EOL y relleno a 12
+    outcome = editor.apply(VPCS_SYN, [_remove("tcp_opt3")])
+    tcp = Ether(outcome.data)[TCP]
+    headers = _headers(outcome.result.packet)
+
+    assert outcome.result.valid
+    assert tcp.dataofs == 8
+    assert bytes(tcp)[20:32] == bytes.fromhex("020405b40101010303010000")
+    assert _option_keys(outcome.result.packet) == [
+        "tcp_opt0", "tcp_opt1", "tcp_opt2", "tcp_opt4", "tcp_opt5", "tcp_opt_end", "tcp_opt_pad",
+    ]
+    assert headers["tcp_opt5"].label == "Opción 5: Escala de ventana"
+    assert not headers["tcp_opt_end"].removable and not headers["tcp_opt_pad"].removable
+    assert Ether(outcome.data)[IP].len == len(outcome.data) - 14
+    assert {"auto_recalculated"} <= _codes(outcome.result.issues, Severity.INFO)
+
+
+def test_adding_an_option_appends_it_with_its_default_value() -> None:
+    frame = _tcp_frame(b"")
+    outcome = editor.apply(frame, [_add("tcp_new0", 2), _add("tcp_new1", 4)])
+    tcp = Ether(outcome.data)[TCP]
+
+    assert outcome.result.valid
+    assert bytes(tcp)[20:28] == bytes.fromhex("020405b404020000")
+    assert tcp.dataofs == 7
+    assert _option_keys(outcome.result.packet) == ["tcp_new0", "tcp_new1", "tcp_opt_end", "tcp_opt_pad"]
+    assert _field(outcome.result.packet, "tcp_new0", "mss").value == 1460
+    assert _codes(outcome.result.issues, Severity.WARNING) == set()
+
+
+def test_fields_of_an_added_option_are_edited_by_its_key() -> None:
+    outcome = editor.apply(VPCS_SYN, [
+        _remove("tcp_opt3"), _add("tcp_new0", 8),
+        _change("tcp_new0", "tsval", 7), _change("tcp_opt5", "shift", 2),
+    ])
+
+    assert outcome.result.valid
+    assert _field(outcome.result.packet, "tcp_new0", "tsval").value == 7
+    assert _field(outcome.result.packet, "tcp_opt5", "shift").value == 2
+    assert Ether(outcome.data)[TCP].options[-1] == ("Timestamp", (7, 0))
+
+
+def test_adding_router_alert_to_ipv4() -> None:
+    frame = _tcp_frame(b"")
+    outcome = editor.apply(frame, [_add("ipv4_new0", 148)])
+    ip = Ether(outcome.data)[IP]
+
+    assert outcome.result.valid
+    assert ip.ihl == 6
+    assert outcome.data[34:38] == b"\x94\x04\x00\x00"
+    assert internet_checksum(outcome.data[14:38]) == 0
+    assert _option_keys(outcome.result.packet, "internet") == ["ipv4_new0"]
+
+
+def test_removing_every_option_leaves_a_bare_header() -> None:
+    frame = _router_alert_frame()
+    outcome = editor.apply(frame, [_remove("ipv4_opt0")])
+
+    assert outcome.result.valid
+    assert Ether(outcome.data)[IP].ihl == 5
+    assert len(outcome.data) == len(frame) - 4
+    assert _option_keys(outcome.result.packet, "internet") == []
+
+
+def test_tcp_options_cannot_pass_40_bytes() -> None:
+    adds = [_add(f"tcp_new{i}", 1) for i in range(21)]  # 20 + 21 bytes
+    outcome = editor.apply(VPCS_SYN, adds)
+
+    assert not outcome.result.valid
+    assert _codes(outcome.result.issues) == {"options_too_long"}
+
+
+@pytest.mark.parametrize(("change", "code"), [
+    (_add("tcp_new0", 99), "option_not_addable"),
+    (_add("tcp_new0", "MSS"), "option_not_addable"),
+    (_add("ipv4_new0", 2), "option_not_addable"),
+    (_remove("tcp_opt9"), "header_missing"),
+    (_remove("tcp_new0"), "header_missing"),
+    (_remove("udp_opt0"), "unknown_header"),
+    (_change("tcp_new0", "mss", 1), "header_missing"),
+])
+def test_invalid_structure_changes(change: FieldChange, code: str) -> None:
+    outcome = editor.apply(VPCS_SYN, [change])
+
+    assert not outcome.result.valid
+    assert _codes(outcome.result.issues) == {code}
+
+
+def test_duplicate_added_keys_are_an_error() -> None:
+    outcome = editor.apply(VPCS_SYN, [_add("tcp_new0", 1), _add("tcp_new0", 1)])
+
+    assert _codes(outcome.result.issues) == {"duplicate_option"}
+
+
+def test_end_of_list_cannot_be_removed() -> None:
+    frame = _tcp_frame(b"\x01\x00\x00\x00")
+
+    outcome = editor.apply(frame, [_remove("tcp_opt1")])
+
+    assert _codes(outcome.result.issues) == {"option_not_removable"}
+
+
+def test_malformed_list_cannot_be_restructured() -> None:
+    frame = _tcp_frame(b"\x08\x00\x00\x00", flags="A")
+
+    outcome = editor.apply(frame, [_add("tcp_new0", 1)])
+
+    assert _codes(outcome.result.issues) == {"options_malformed"}
+
+
+def test_removing_a_syn_only_option_after_the_syn_clears_its_warning() -> None:
+    outcome = editor.apply(VPCS_SYN, [
+        _change("tcp", "flags", ["ACK"]), _remove("tcp_opt0"), _remove("tcp_opt5"),
+    ])
+
+    assert "tcp_option_needs_syn" not in _codes(outcome.result.issues)
+    assert {i.header for i in outcome.result.issues} <= set(_headers(outcome.result.packet))
+
+
+def test_the_catalog_follows_the_preview() -> None:
+    removed = editor.apply(VPCS_SYN, [_remove("tcp_opt3")])
+    added = editor.apply(_tcp_frame(b""), [_add("tcp_new0", 2), _add("tcp_new1", 1)])
+
+    assert 8 in [c.kind for c in _headers(removed.result.packet)["tcp"].addable]
+    assert [c.kind for c in _headers(added.result.packet)["tcp"].addable] == [1, 3, 4, 5, 8]
+
+
+def test_an_option_already_in_the_list_cannot_be_added_again() -> None:
+    repeated = editor.apply(VPCS_SYN, [_add("tcp_new0", 2)])
+    twice = editor.apply(_tcp_frame(b""), [_add("tcp_new0", 8), _add("tcp_new1", 8)])
+    replaced = editor.apply(VPCS_SYN, [_remove("tcp_opt0"), _add("tcp_new0", 2)])
+    nops = editor.apply(VPCS_SYN, [_add("tcp_new0", 1), _add("tcp_new1", 1)])
+
+    assert _codes(repeated.result.issues) == {"option_repeated"}
+    assert repeated.result.issues[0].header == "tcp_new0"
+    assert _codes(twice.result.issues) == {"option_repeated"}
+    assert replaced.result.valid  # quitar y volver a agregar sí se puede
+    assert nops.result.valid  # NOP es relleno: puede repetirse
+
+
+def test_a_repeated_option_is_a_warning() -> None:
+    # p. ej. si el usuario cambia el tipo de una opción a uno que ya está
+    issues = editor.validate(_tcp_frame(bytes.fromhex("020405b4020405b4")))
+
+    warnings = [i for i in issues if i.code == "tcp_option_repeated"]
+    assert [i.header for i in warnings] == ["tcp_opt1"]
+
+
+def test_changing_a_kind_into_a_repeated_one_is_warned() -> None:
+    # el SYN ya trae una MSS: cambiar a 2 (MSS) el tipo de la escala de
+    # ventana deja dos
+    outcome = editor.apply(VPCS_SYN, [_change("tcp_opt5", "kind", 2)])
+
+    assert outcome.result.valid
+    assert "tcp_option_repeated" in _codes(outcome.result.issues)
