@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Header } from '@components/Header';
-import Footer from '@components/Footer';
 import DotGrid from '@components/DotGrid';
 import ManipulationHeader from '@pages/PackageManipulation/components/ManipulationHeader';
 import { ManipulationModal } from '@pages/PackageManipulation/components/ManipulationModal';
@@ -87,7 +86,22 @@ function PackageManipulation() {
                 <DotGrid
                     baseColor='#1e2c44'
                     activeColor='#dedede'
+                    shape='circle'
+                    dotSize={5}
+                    gap={18}
+                    proximity={140}
+                    strength={1}
+                    bounce={0.6}
+                    tension={0.4}
+                    returnDuration={0.8}
+                    shockRadius={320}
+                    shockStrength={5}
+                    swell={0.8}
+                    stretch={0.5}
+                    glow={0.5}
                     fade={0.6}
+                    intro={true}
+                    clickShock={false}
                 />
             </div>
             <Header />
@@ -129,7 +143,6 @@ function PackageManipulation() {
                 stepIndex={tour.stepIndex}
                 onEvent={tour.handleTourEvent}
             />
-            <Footer />
         </div>
     );
 }

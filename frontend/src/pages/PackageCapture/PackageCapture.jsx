@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 import Header from '@components/Header/Header';
-import Footer from '@components/Footer';
 import DotGrid from '@components/DotGrid';
 import { usePacketCapture } from '@pages/PackageCapture/hooks/usePackageCapture';
 import { useTopology } from '@pages/PackageCapture/hooks/useTopology';
@@ -66,6 +65,7 @@ function PackageCapture() {
                     glow={0.5}
                     fade={0.6}
                     intro={true}
+                    clickShock={false}
                 />
             </div>
             <Header />
@@ -99,7 +99,6 @@ function PackageCapture() {
                     {(isCapturing || packets.length > 0) && <PacketsTable packets={packets} />}
                 </section>
             </main>
-            <Footer />
             <CaptureTour key={tourKey} run={run && !isCapturing} onEvent={handleTourEvent} />
         </div>
     );

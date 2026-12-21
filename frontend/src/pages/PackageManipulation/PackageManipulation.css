@@ -9,8 +9,6 @@
 }
 
 .package-manipulation__workspace {
-    min-height: 850px; /* deja espacio al footer aunque el contenido sea corto */
-
     font-family: var(--font-family-base);
 }
 
