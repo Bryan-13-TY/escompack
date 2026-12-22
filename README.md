@@ -48,6 +48,8 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
+**Sonidos:** la aplicación suena al empezar y al completar una captura, al guardar una captura nueva y cuando algo de eso falla. El botón de la bocina, en el encabezado, los silencia, y el navegador recuerda la elección. Los sonidos son de [React Bits Sound Lab](https://reactbits.dev/tools/sound-lab), con [licencia MIT + Commons Clause](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md): se pueden usar dentro de la aplicación, pero no redistribuir por separado.
+
 ## ⚙️ ¿Cómo funciona la captura?
 
 ```mermaid

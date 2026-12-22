@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 
 import axios from 'axios';
 
+import { playAppSound } from '@/utils/sounds';
+
 const API_BASE = '/api/capture';
 
 /**
@@ -23,6 +25,9 @@ function getErrorMessage(error) {
  * Inicia la captura con `POST /api/capture/start` y recibe los
  * paquetes por Server-Sent Events (`EventSource`) desde
  * `/api/capture/{id}/stream`.
+ *
+ * Suena al empezar, al reunir todos los paquetes y al fallar; no suena
+ * si el usuario detiene la captura.
  *
  * @example
  * const { packets, isCapturing, error, startCapture } = usePacketCapture();
@@ -71,13 +76,16 @@ export function usePacketCapture() {
             closeStream();
             // Si no se reunieron todos los paquetes, se detuvo antes.
             const { packet_count: packetCount } = JSON.parse(event.data);
-            setStatus(packetCount >= packetsRequested ? 'finished' : 'stopped');
+            const isComplete = packetCount >= packetsRequested;
+            setStatus(isComplete ? 'finished' : 'stopped');
+            if (isComplete) playAppSound('captureFinished');
         });
 
         source.addEventListener('capture_error', (event) => {
             closeStream();
             setError(JSON.parse(event.data).message);
             setStatus('stopped');
+            playAppSound('error');
         });
 
         // Sin esto, EventSource reintentaría la conexión solo.
@@ -85,6 +93,7 @@ export function usePacketCapture() {
             closeStream();
             setError('Se perdió la conexión con el servidor.');
             setStatus('stopped');
+            playAppSound('error');
         };
     };
 
@@ -127,9 +136,12 @@ export function usePacketCapture() {
             }
             sessionIdRef.current = data.session_id;
             openStream(data.session_id, packetsRequested);
+            playAppSound('captureStarted');
         } catch (err) {
             setError(getErrorMessage(err));
             setStatus('idle');
+            // fuera de la vista no se ve el mensaje: tampoco suena
+            if (isMountedRef.current) playAppSound('error');
         }
     };
 
@@ -147,6 +159,7 @@ export function usePacketCapture() {
             closeStream();
             setError('No se pudo confirmar que la captura se detuvo.');
             setStatus('stopped');
+            playAppSound('error');
         }
     };
 

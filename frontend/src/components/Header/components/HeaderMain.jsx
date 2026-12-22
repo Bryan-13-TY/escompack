@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 
 import escomPackIcon from '@assets/others/icon-v2.png';
 import HamburguerMenu from '@components/Header/components/HamburguerMenu';
+import SoundToggle from '@components/Header/components/SoundToggle';
 
 import './HeaderMain.css';
 
@@ -37,6 +38,7 @@ function HeaderMain() {
                     </ul>
                 </nav>
             </div>
+            <SoundToggle />
         </header>
     );
 }
