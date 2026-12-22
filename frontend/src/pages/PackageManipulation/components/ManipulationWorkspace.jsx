@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBoxesStacked, faFileLines } from '@fortawesome/free-solid-svg-icons';
 
+import Button from '@components/Button';
+
 import { PROTOCOLS } from '@constants';
 import PacketList from '@pages/PackageManipulation/components/PacketList';
 import { PacketEditor } from '@pages/PackageManipulation/components/PacketEditor';
@@ -10,6 +12,7 @@ import ManipulationNotice from '@pages/PackageManipulation/components/Manipulati
 import SaveBar from '@pages/PackageManipulation/components/SaveBar';
 import SaveResult from '@pages/PackageManipulation/components/SaveResult';
 import { useApiGet } from '@pages/PackageManipulation/hooks/useApiGet';
+import { useDownloadCapture } from '@pages/PackageManipulation/hooks/useDownloadCapture';
 import { usePacketEdits } from '@pages/PackageManipulation/hooks/usePacketEdits';
 import { usePacketPreview } from '@pages/PackageManipulation/hooks/usePacketPreview';
 import { useSaveCapture } from '@pages/PackageManipulation/hooks/useSaveCapture';
@@ -29,7 +32,9 @@ import './ManipulationWorkspace.css';
  *
  * «Guardar cambios» crea un PCAP derivado con los cambios de todos los
  * paquetes; al lograrlo, los cambios se quitan de esta vista (ya están
- * en el derivado) y se ofrece abrir el derivado. Mientras haya cambios
+ * en el derivado) y se ofrece abrir el derivado. «Descargar PCAP» baja
+ * el archivo guardado de la captura abierta; si hay cambios sin guardar,
+ * avisa que no van incluidos. Mientras haya cambios
  * sin guardar, el navegador pide confirmación antes de cerrar o recargar
  * la página.
  *
@@ -67,6 +72,11 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
 
     const saving = useSaveCapture(baseUrl);
     const isDirty = edits.editedNumbers.size > 0;
+
+    const downloading = useDownloadCapture(baseUrl);
+    // el aviso de «cambios no incluidos» solo vale mientras haya cambios
+    const [downloadedDirty, setDownloadedDirty] = useState(false);
+    const showsDownloadNote = downloadedDirty && isDirty;
 
     // la vista avisa a la página para confirmar antes de cambiar de captura
     useEffect(() => {
@@ -136,6 +146,11 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
         saving.dismiss();
     };
 
+    const downloadCapture = async () => {
+        const ok = await downloading.download(page.filename);
+        setDownloadedDirty(ok && isDirty);
+    };
+
     const sortedNumbers = (numbers) => [...numbers].sort((a, b) => a - b);
 
     // el error del último guardado deja de valer en cuanto el usuario edita
@@ -152,13 +167,35 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
                 </span>
                 <span className='manipulation-workspace__filename' title={page.filename}>
                     <FontAwesomeIcon icon={faFileLines} />
-                    {page.filename}
+                    {/* en su propio span: los «…» no funcionan en un contenedor flex */}
+                    <span className='manipulation-workspace__filename-text'>{page.filename}</span>
                 </span>
                 <span className='manipulation-workspace__count'>
                     <FontAwesomeIcon icon={faBoxesStacked} />
                     {page.total} {page.total === 1 ? 'paquete' : 'paquetes'}
                 </span>
+                <div className='manipulation-workspace__download'>
+                    <Button
+                        buttonText={downloading.isDownloading ? 'Descargando…' : 'Descargar PCAP'}
+                        rol='download_capture'
+                        position='before'
+                        background_color='elevated'
+                        onClick={downloadCapture}
+                        disable={downloading.isDownloading}
+                    />
+                </div>
             </div>
+            {downloading.error && (
+                <p className='manipulation-workspace__notice manipulation-workspace__notice--error' role='alert'>
+                    No se pudo descargar la captura: {downloading.error}
+                </p>
+            )}
+            {showsDownloadNote && (
+                <p className='manipulation-workspace__notice' role='status'>
+                    Se descargó la captura guardada: tus cambios sin guardar no van incluidos.
+                    Para incluirlos, presiona «Guardar cambios» y descarga la captura nueva.
+                </p>
+            )}
             {saving.derived && (
                 <SaveResult
                     derived={saving.derived}

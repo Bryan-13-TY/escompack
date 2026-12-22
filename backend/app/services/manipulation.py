@@ -15,6 +15,7 @@ import asyncio
 import re
 import uuid
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -82,6 +83,18 @@ class CaptureCollection(Protocol):
     async def find_one(self, query: dict[str, Any]) -> dict[str, Any] | None: ...
 
     async def insert_one(self, document: dict[str, Any]) -> Any: ...
+
+
+@dataclass(frozen=True, slots=True)
+class CaptureFile:
+    """El archivo PCAP de una captura, listo para descargarse.
+
+    :ivar path: Ruta del archivo, dentro de la carpeta de capturas.
+    :ivar filename: Nombre con el que se descarga (el del índice).
+    """
+
+    path: Path
+    filename: str
 
 
 class _Capture:
@@ -160,6 +173,21 @@ class ManipulationService:
         capture = await self._load(capture_id)
         return self._editor.apply(capture.packet(number).data, changes).result
 
+    async def file(self, capture_id: str) -> CaptureFile:
+        """El archivo de la captura tal como está guardado, para descargarlo.
+
+        No se lee ni se reconstruye: la descarga lleva los mismos bytes
+        que el disco (encabezado global, marcas de tiempo y paquetes).
+
+        :raises CaptureNotFoundError: Si la captura o su archivo no existen.
+        """
+        document, path = await self._locate(capture_id)
+        if not await asyncio.to_thread(path.is_file):
+            raise CaptureNotFoundError(
+                "El archivo de la captura ya no existe en el servidor."
+            )
+        return CaptureFile(path=path, filename=Path(document["filename"]).name)
+
     # --- Guardado -----------------------------------------------------
 
     async def save(
@@ -233,7 +261,12 @@ class ManipulationService:
 
     # --- Lectura de la captura ----------------------------------------
 
-    async def _load(self, capture_id: str) -> _Capture:
+    async def _locate(self, capture_id: str) -> tuple[dict[str, Any], Path]:
+        """Documento de la captura y la ruta de su archivo.
+
+        :raises CaptureNotFoundError: Si el ID no es válido, no está en el
+            índice o el índice apunta fuera de la carpeta de capturas.
+        """
         try:
             object_id = ObjectId(capture_id)
         except (InvalidId, TypeError):
@@ -246,6 +279,11 @@ class ManipulationService:
         if not path.resolve().is_relative_to(self._directory.resolve()):
             # El índice solo debe apuntar a la carpeta de capturas.
             raise CaptureNotFoundError("La captura no existe.")
+        return document, path
+
+    async def _load(self, capture_id: str) -> _Capture:
+        """Lee y separa en paquetes el archivo de la captura."""
+        document, path = await self._locate(capture_id)
         try:
             data = await asyncio.to_thread(path.read_bytes)
         except FileNotFoundError:

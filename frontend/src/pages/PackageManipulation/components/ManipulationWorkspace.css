@@ -41,9 +41,16 @@
 }
 
 .manipulation-workspace__filename {
+    /* el nombre se encoge (con «…») antes de que el botón baje de línea;
+       solo pasa a otra línea si le quedan menos de 10rem */
+    flex: 1 1 10rem;
+}
+
+.manipulation-workspace__filename-text {
+    min-width: 0;
     overflow: hidden;
 
-    text-overflow: ellipsis; /* nombres largos en pantallas pequeñas */
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -59,4 +66,26 @@
     .manipulation-workspace__grid {
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
+}
+
+/* «Descargar PCAP» va al final del resumen */
+.manipulation-workspace__download {
+    margin-left: auto;
+}
+
+.manipulation-workspace__notice {
+    border: 1px solid var(--color-border-strong);
+    border-left: 4px solid var(--color-warning);
+    border-radius: var(--radius-md);
+    margin: 0;
+    padding: var(--space-md) var(--space-xl);
+
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+
+    background-color: var(--color-bg-base);
+}
+
+.manipulation-workspace__notice--error {
+    border-left-color: var(--color-danger);
 }

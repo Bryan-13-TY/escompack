@@ -289,6 +289,7 @@ sintéticos.
 | `GET /api/manipulation/captures/{id}/packets/{n}` | Un paquete por capas, con sus advertencias |
 | `POST /api/manipulation/captures/{id}/packets/{n}/preview` | Aplica `changes` sin guardar |
 | `POST /api/manipulation/captures/{id}/save` | Escribe el PCAP derivado (201) |
+| `GET /api/manipulation/captures/{id}/download` | El archivo PCAP de la captura, byte por byte (`application/vnd.tcpdump.pcap`, `Content-Disposition: attachment`) |
 
 Los paquetes se numeran **desde 1**, como en la tabla; `offset` cuenta desde
 0 y la página es de 20 por omisión (máximo 100). Cuerpos:
@@ -307,7 +308,7 @@ Errores (todos con `detail` en español):
 
 | Código | Cuándo |
 |---|---|
-| 404 | La captura no existe (id mal formado o ausente, o su archivo ya no está) o el paquete no existe |
+| 404 | La captura no existe (id mal formado o ausente, su archivo ya no está o el índice apunta fuera de la carpeta de capturas) o el paquete no existe |
 | 422 | `save` con algún cambio inválido (trae además `packets`: los errores por número de paquete; no se guarda nada), o sin ningún cambio efectivo, o PCAP que no es Ethernet |
 | 500 | El archivo de la captura está corrupto o cortado |
 
@@ -328,6 +329,10 @@ Respuesta de la vista previa:
 ```
 
 Con `valid: false` el cuerpo trae solo los errores y `packet: null`.
+
+La descarga no lee ni reconstruye el archivo (`ManipulationService.file`):
+entrega los bytes del disco, así que también sirve una captura que el
+editor no puede abrir. El nombre es el del índice sin directorios.
 
 ### 6.2 PCAP derivado
 
@@ -457,6 +462,7 @@ PackageManipulation        captura de la URL, filtro, confirmación al cambiar d
 | `usePacketEdits` | Cambios por número de paquete. Volver al valor original quita el cambio, salvo que fije a mano un campo automático. También agrega, quita y restaura opciones de IPv4 y TCP (`#option` en la clave del cambio) |
 | `usePacketPreview` | Pide la vista previa 300 ms después de la última edición (*debounce*) con todos los cambios del paquete; recuerda la última vista válida y qué paquetes tienen errores |
 | `useSaveCapture` | `POST .../save`; si responde 422, devuelve los paquetes rechazados (`packets`) |
+| `useDownloadCapture` | `GET .../download` con axios (`responseType: 'blob'`) y un enlace temporal con `download`; así un error del servidor se muestra en la vista en lugar de descargarse como JSON |
 | `useLeaveConfirmation` | Con cambios sin guardar, detiene con `useBlocker` toda navegación a otra vista o a otra captura y pregunta con `window.confirm` |
 | `useManipulationTour` | Recorrido guiado: se inicia solo la primera vez (`escompack.manipulationTourSeen` en `localStorage`) y después con «Recorrido guiado»; lleva el paso (`stepIndex`) y decide cuándo se ve el filtro |
 
@@ -487,7 +493,9 @@ Cómo se muestra un paquete:
   marca los bytes distintos de la captura original.
 
 Al guardar, los cambios se quitan de la vista (ya están en el derivado) y se
-ofrece abrirlo. Con cambios sin guardar se pide confirmación:
+ofrece abrirlo. «Descargar PCAP», en el resumen de la captura, baja el
+archivo guardado; con cambios sin guardar descarga igual y avisa que no van
+incluidos (el aviso se quita al guardar o descartar). Con cambios sin guardar se pide confirmación:
 
 - al cerrar o recargar la pestaña (`beforeunload`, en el workspace);
 - al elegir otra captura en el filtro;
@@ -544,4 +552,5 @@ parámetro de la URL sin cambiar de captura no pregunta.
 | Opciones de IPv4 y TCP: agregar y quitar | Hecho (22 pruebas) |
 | Frontend: lista, vista por capas, edición con vista previa, guardado y vista hexadecimal (§9) | Hecho |
 | Recorrido guiado del filtro a la vista por capas (§9.1) | Hecho |
-| Exportación y reenvío | Módulos siguientes |
+| Descarga del PCAP de una captura (§6.1) | Hecho (9 pruebas) |
+| Reenvío a GNS3 | Módulo siguiente |
