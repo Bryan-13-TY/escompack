@@ -176,6 +176,7 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 3. Elige un paquete en la lista de la izquierda y una capa en las pestañas: **Enlace**, **Internet**, **Transporte** o **Aplicación**.
 4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
 5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
+6. Presiona **Abrir captura nueva** y después **Descargar PCAP** para llevarte el archivo con tus cambios y abrirlo en Wireshark.
 
 La primera vez que abras la página de manipulación se inicia un recorrido guiado: abre el filtro, te deja elegir una captura (o abre la primera con **Siguiente**) y recorre la vista por capas hasta el guardado. Puedes repetirlo con el botón **Recorrido guiado**.
 
@@ -234,9 +235,11 @@ escompack/
 │   └── tests/           # Pruebas
 ├── frontend/            # Interfaz en React + Vite
 │   └── src/
-│       ├── components/  # Componentes reutilizables
-│       ├── pages/       # Vistas de la aplicación
-│       └── styles/      # Estilos globales y tokens CSS
+│       ├── components/  # Componentes reutilizables (y sounds/: sonidos de React Bits)
+│       ├── hooks/       # Hooks compartidos
+│       ├── pages/       # Vistas de la aplicación, cada una con sus components/ y hooks/
+│       ├── styles/      # Estilos globales y tokens CSS
+│       └── utils/       # Sonidos, recorridos guiados y utilidades
 ├── docs/                # Guías y documentación técnica
 └── docker-compose.yml   # Servicios: frontend, backend y MongoDB
 ```
@@ -246,7 +249,8 @@ escompack/
 Con la aplicación en ejecución:
 
 ```bash
-docker compose exec backend python -m pytest
+docker compose exec backend python -m pytest    # backend
+cd frontend && npx eslint src && npm run build  # frontend: estilo y compilación
 ```
 
 ## 📚 Documentación
@@ -257,6 +261,7 @@ docker compose exec backend python -m pytest
 - [Módulo de captura](docs/technical_documentation/capture_module.md)
 - [Módulo de base de datos](docs/technical_documentation/database_module.md)
 - [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
+- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-21.md](docs/cambios_2026-12-21.md))
 
 > [!NOTE]
 > Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.
