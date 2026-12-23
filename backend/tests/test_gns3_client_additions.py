@@ -58,3 +58,28 @@ async def test_list_nodes_requests_project_nodes() -> None:
 
     async with _client(handler) as client:
         assert await client.list_nodes("p1") == [{"node_id": "n1"}]
+
+
+async def test_node_and_link_methods_hit_their_endpoints() -> None:
+    seen: list[tuple[str, str, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.url.path, request.content))
+        if request.method == "DELETE":
+            return httpx.Response(204)
+        return httpx.Response(201, json={"node_id": "n1", "link_id": "l1"})
+
+    async with _client(handler) as client:
+        node = await client.create_node("p1", {"name": "Cloud", "node_type": "cloud"})
+        link = await client.create_link("p1", [{"node_id": "n1"}, {"node_id": "n2"}])
+        await client.start_node("p1", "n1")
+        await client.delete_node("p1", "n1")
+
+    assert (node["node_id"], link["link_id"]) == ("n1", "l1")
+    assert [(method, path) for method, path, _body in seen] == [
+        ("POST", "/v2/projects/p1/nodes"),
+        ("POST", "/v2/projects/p1/links"),
+        ("POST", "/v2/projects/p1/nodes/n1/start"),
+        ("DELETE", "/v2/projects/p1/nodes/n1"),
+    ]
+    assert b'"nodes"' in seen[1][2]

@@ -8,13 +8,16 @@ from fastapi.responses import HTMLResponse
 
 from app.api.v1.error_handlers import register_error_handlers
 from app.api.v1.routers import router_capture, router_captures, router_database
+from app.api.v1.routers.forwarding import router_forwarding
 from app.api.v1.routers.manipulation import router_manipulation
 from app.api.v1.routers.topology import router_topology
 from app.core.config import get_app_settings
 from app.core.database import capture_collection, client
 from app.services.capture_manager import CaptureManager
 from app.services.capture_storage import CaptureStorage
+from app.services.forwarding import ForwardingService, ForwardingSettings
 from app.services.gns3_client import Gns3Client, get_gns3_settings
+from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
 
@@ -22,17 +25,33 @@ from app.services.topology import TopologyService
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Crea los servicios compartidos al arrancar y los cierra al apagar."""
+    settings = get_app_settings()
     async with Gns3Client(get_gns3_settings()) as gns3:
-        storage = CaptureStorage(get_app_settings().captures_dir, capture_collection)
+        storage = CaptureStorage(settings.captures_dir, capture_collection)
         manager = CaptureManager(source=gns3, sink=storage)
+        manipulation = ManipulationService(settings.captures_dir, capture_collection)
+        injector = InjectorClient(settings.injector_host, settings.injector_port)
+        forwarding = ForwardingService(
+            gns3,
+            manipulation,
+            injector,
+            ForwardingSettings(
+                compute_id=settings.forwarding_compute_id,
+                tunnel_host=settings.forwarding_tunnel_host,
+                cloud_port=settings.forwarding_cloud_port,
+                source_port=settings.forwarding_source_port,
+                settle_seconds=settings.forwarding_settle_seconds,
+            ),
+        )
         app.state.capture_manager = manager
         app.state.topology_service = TopologyService(gns3)
-        app.state.manipulation_service = ManipulationService(
-            get_app_settings().captures_dir, capture_collection
-        )
+        app.state.manipulation_service = manipulation
+        app.state.injector = injector
+        app.state.forwarding_service = forwarding
         try:
             yield
         finally:
+            await forwarding.aclose()
             await manager.shutdown()
     await client.close()
 
@@ -52,4 +71,5 @@ escom_pack.include_router(router=router_database)
 escom_pack.include_router(router=router_captures)
 escom_pack.include_router(router=router_topology)
 escom_pack.include_router(router=router_manipulation)
+escom_pack.include_router(router=router_forwarding)
 register_error_handlers(escom_pack)

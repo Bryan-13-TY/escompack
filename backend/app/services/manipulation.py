@@ -97,6 +97,20 @@ class CaptureFile:
     filename: str
 
 
+@dataclass(frozen=True, slots=True)
+class CapturePackets:
+    """Los paquetes de una captura, sin representar.
+
+    :ivar filename: Nombre del archivo (el del índice).
+    :ivar link_type: Tipo de enlace del PCAP (1 = Ethernet).
+    :ivar packets: Paquetes en orden, con su marca de tiempo.
+    """
+
+    filename: str
+    link_type: int
+    packets: list[RawPacket]
+
+
 class _Capture:
     """Una captura leída: su documento, su encabezado PCAP y sus paquetes."""
 
@@ -187,6 +201,19 @@ class ManipulationService:
                 "El archivo de la captura ya no existe en el servidor."
             )
         return CaptureFile(path=path, filename=Path(document["filename"]).name)
+
+    async def packets(self, capture_id: str) -> CapturePackets:
+        """Los paquetes de la captura tal como están guardados, para reenviarlos.
+
+        :raises CaptureNotFoundError: Si la captura o su archivo no existen.
+        :raises CaptureFileError: Si el archivo no se puede leer.
+        """
+        capture = await self._load(capture_id)
+        return CapturePackets(
+            filename=Path(capture.document["filename"]).name,
+            link_type=capture.header.link_type,
+            packets=capture.packets,
+        )
 
     # --- Guardado -----------------------------------------------------
 

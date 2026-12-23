@@ -20,6 +20,7 @@ from app.services.manipulation import (
     CaptureFileError,
     CaptureNotFoundError,
     EditRejectedError,
+    NS_PER_SECOND,
     ManipulationService,
     NothingToSaveError,
     PacketNotFoundError,
@@ -177,6 +178,18 @@ async def test_file_points_to_the_stored_pcap(setup: Setup) -> None:
 
     assert capture.path == setup.directory / setup.filename
     assert capture.filename == setup.filename
+
+
+async def test_packets_returns_the_stored_frames_for_forwarding(setup: Setup) -> None:
+    capture = await setup.service.packets(setup.capture_id)
+
+    assert (capture.filename, capture.link_type) == (setup.filename, 1)
+    assert len(capture.packets) == 5
+    assert capture.packets[2].data == bytes(
+        Ether(src="00:11:22:33:44:55", dst="ff:ff:ff:ff:ff:ff")
+        / ARP(psrc="10.0.0.1", pdst="10.0.0.9")
+    )
+    assert capture.packets[1].timestamp_ns - capture.packets[0].timestamp_ns == NS_PER_SECOND
 
 
 async def test_file_of_a_capture_whose_file_is_gone(setup: Setup) -> None:

@@ -127,6 +127,30 @@ class Gns3Client:
         response = await self._request("GET", f"/projects/{project_id}/links")
         return response.json()
 
+    async def create_node(self, project_id: str, node: dict[str, Any]) -> dict[str, Any]:
+        """Crea un nodo (``name``, ``node_type``, ``compute_id``, ``properties``…)."""
+        response = await self._request("POST", f"/projects/{project_id}/nodes", json=node)
+        return response.json()
+
+    async def start_node(self, project_id: str, node_id: str) -> None:
+        """Arranca un nodo."""
+        await self._request(
+            "POST", f"/projects/{project_id}/nodes/{node_id}/start", json={}
+        )
+
+    async def delete_node(self, project_id: str, node_id: str) -> None:
+        """Borra un nodo; GNS3 borra también sus enlaces."""
+        await self._request("DELETE", f"/projects/{project_id}/nodes/{node_id}")
+
+    async def create_link(
+        self, project_id: str, endpoints: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        """Crea un enlace entre dos puertos (``node_id``, ``adapter_number``, ``port_number``)."""
+        response = await self._request(
+            "POST", f"/projects/{project_id}/links", json={"nodes": endpoints}
+        )
+        return response.json()
+
     async def start_capture(
         self,
         project_id: str,
