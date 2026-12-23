@@ -25,6 +25,7 @@ function HomeHeader() {
                     rotation={30}
                     speed={1}
                     glow={0.6}
+                    opacity={0.3}
                 />
             </div>
             <div className='home-header__content'>

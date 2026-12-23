@@ -1,4 +1,4 @@
-.capture-tour {
+.tour-tooltip {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
@@ -14,48 +14,48 @@
     background-color: var(--color-bg-elevated);
 }
 
-.capture-tour__header {
+.tour-tooltip__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-md);
 }
 
-.capture-tour__progress {
+.tour-tooltip__progress {
     font-size: var(--font-size-sm);
     color: var(--color-accent);
 }
 
-.capture-tour__title,
-.capture-tour__content {
+.tour-tooltip__title,
+.tour-tooltip__content {
     margin: 0;
 }
 
-.capture-tour__title {
+.tour-tooltip__title {
     font-size: var(--font-size-lg);
 }
 
-.capture-tour__content {
+.tour-tooltip__content {
     font-size: var(--font-size-md);
     line-height: 1.5;
     color: var(--color-text-secondary);
 }
 
-.capture-tour__actions {
+.tour-tooltip__actions {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-sm);
 }
 
-.capture-tour__skip,
-.capture-tour__button {
+.tour-tooltip__skip,
+.tour-tooltip__button {
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: var(--font-size-sm);
     cursor: pointer;
 }
 
-.capture-tour__skip {
+.tour-tooltip__skip {
     padding: var(--space-xs) var(--space-sm);
     border: none;
 
@@ -63,11 +63,11 @@
     background: none;
 }
 
-.capture-tour__skip:hover {
+.tour-tooltip__skip:hover {
     color: var(--color-text-primary);
 }
 
-.capture-tour__button {
+.tour-tooltip__button {
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--color-border-strong);
 
@@ -75,21 +75,21 @@
     background-color: var(--color-bg-surface);
 }
 
-.capture-tour__button:hover {
+.tour-tooltip__button:hover {
     background-color: var(--color-bg-highlight);
 }
 
-.capture-tour__button--primary {
+.tour-tooltip__button--primary {
     border-color: var(--color-accent);
     background-color: var(--color-accent);
 }
 
-.capture-tour__button--primary:hover {
+.tour-tooltip__button--primary:hover {
     background-color: var(--color-accent-hover);
 }
 
-.capture-tour__skip:focus-visible,
-.capture-tour__button:focus-visible {
+.tour-tooltip__skip:focus-visible,
+.tour-tooltip__button:focus-visible {
     outline: 2px solid var(--color-text-primary);
     outline-offset: 2px;
 }

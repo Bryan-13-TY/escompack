@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import axios from 'axios';
 
 import { describeApiError } from '@pages/PackageManipulation/hooks/useApiGet';
+import { playAppSound } from '@/utils/sounds';
 
 /**
  * Hook que guarda los cambios de una captura como un PCAP derivado
@@ -11,7 +12,7 @@ import { describeApiError } from '@pages/PackageManipulation/hooks/useApiGet';
  *
  * Si el backend rechaza los cambios (422), devuelve en `invalidNumbers`
  * los paquetes con errores que trae la respuesta (`packets`), para
- * marcarlos en la lista.
+ * marcarlos en la lista. Suena al guardar y al fallar.
  *
  * @param {string} baseUrl - `/api/manipulation/captures/{id}`.
  * @returns {{
@@ -37,9 +38,11 @@ export function useSaveCapture(baseUrl) {
         try {
             const { data } = await axios.post(`${baseUrl}/save`, { edits });
             setDerived(data);
+            playAppSound('captureSaved');
             return { ok: true, invalidNumbers: [] };
         } catch (requestError) {
             setError(describeApiError(requestError));
+            playAppSound('error');
             const packets = requestError.response?.data?.packets ?? {};
             return { ok: false, invalidNumbers: Object.keys(packets).map(Number) };
         } finally {

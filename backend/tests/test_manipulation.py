@@ -170,6 +170,47 @@ async def test_truncated_pcap_file(setup: Setup) -> None:
         await setup.service.page(setup.capture_id, 0, 20)
 
 
+# --- Descarga ----------------------------------------------------------------
+
+async def test_file_points_to_the_stored_pcap(setup: Setup) -> None:
+    capture = await setup.service.file(setup.capture_id)
+
+    assert capture.path == setup.directory / setup.filename
+    assert capture.filename == setup.filename
+
+
+async def test_file_of_a_capture_whose_file_is_gone(setup: Setup) -> None:
+    (setup.directory / setup.filename).unlink()
+
+    with pytest.raises(CaptureNotFoundError, match="ya no existe"):
+        await setup.service.file(setup.capture_id)
+
+
+@pytest.mark.parametrize("capture_id", ["no-es-un-id", "0" * 24])
+async def test_file_of_an_unknown_capture(setup: Setup, capture_id: str) -> None:
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.file(capture_id)
+
+
+async def test_file_outside_the_captures_directory_is_not_served(
+    setup: Setup, tmp_path
+) -> None:
+    outside = tmp_path / "secreto.pcap"
+    outside.write_bytes(setup.original)
+    setup.collection.documents[0]["filepath"] = str(outside)
+
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.file(setup.capture_id)
+
+
+async def test_file_name_never_carries_directories(setup: Setup) -> None:
+    setup.collection.documents[0]["filename"] = "../../etc/passwd.pcap"
+
+    capture = await setup.service.file(setup.capture_id)
+
+    assert capture.filename == "passwd.pcap"
+
+
 # --- Vista previa ----------------------------------------------------------
 
 async def test_preview_applies_changes_without_saving(setup: Setup) -> None:
@@ -451,3 +492,41 @@ async def test_endpoint_corrupt_file_is_500_with_a_message(setup: Setup) -> None
 
     assert response.status_code == 500
     assert "inválido" in response.json()["detail"]
+
+
+async def test_endpoint_download_returns_the_exact_bytes(setup: Setup) -> None:
+    response = await _request(
+        setup, "GET", f"/api/manipulation/captures/{setup.capture_id}/download"
+    )
+
+    assert response.status_code == 200
+    assert response.content == setup.original
+    assert response.headers["content-type"] == "application/vnd.tcpdump.pcap"
+    disposition = response.headers["content-disposition"]
+    assert disposition.startswith("attachment")
+    assert setup.filename in disposition
+
+
+async def test_endpoint_download_of_a_derived_capture(setup: Setup) -> None:
+    derived = await setup.service.save(
+        setup.capture_id, [_edit(1, _change("ipv4", "ttl", 9))]
+    )
+
+    response = await _request(
+        setup, "GET", f"/api/manipulation/captures/{derived.id}/download"
+    )
+
+    assert response.status_code == 200
+    assert response.content == (setup.directory / derived.filename).read_bytes()
+    assert parse_pcap(response.content)[1][0].data != parse_pcap(setup.original)[1][0].data
+
+
+async def test_endpoint_download_of_a_missing_file_is_404(setup: Setup) -> None:
+    (setup.directory / setup.filename).unlink()
+
+    response = await _request(
+        setup, "GET", f"/api/manipulation/captures/{setup.capture_id}/download"
+    )
+
+    assert response.status_code == 404
+    assert "ya no existe" in response.json()["detail"]

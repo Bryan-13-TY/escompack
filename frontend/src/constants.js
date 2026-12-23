@@ -16,6 +16,7 @@ import {
     faLaptopCode,
     faCircleQuestion,
     faFloppyDisk,
+    faDownload,
     faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -351,6 +352,10 @@ export const ROLE_CONFIGS = {
     save_changes: {
         className: 'custom-btn__icon--start-capture',
         icon: faFloppyDisk,
+    },
+    download_capture: {
+        className: '',
+        icon: faDownload,
     },
     discard_changes: {
         className: 'custom-btn__icon--stop-capture',

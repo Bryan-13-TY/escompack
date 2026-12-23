@@ -7,9 +7,11 @@ Endpoints:
     - ``GET  /captures/{id}/packets/{n}``: un paquete por capas.
     - ``POST /captures/{id}/packets/{n}/preview``: prueba de cambios.
     - ``POST /captures/{id}/save``: crea el PCAP derivado.
+    - ``GET  /captures/{id}/download``: descarga el archivo PCAP.
 """
 
 from fastapi import APIRouter, Query, status
+from fastapi.responses import FileResponse
 
 from app.api.v1.dependencies import ManipulationDep
 from app.schemas.manipulation import (
@@ -24,6 +26,8 @@ from app.services.packet_editor import PreviewResult
 router_manipulation = APIRouter(prefix="/api/manipulation", tags=["Manipulación"])
 
 PAGE_SIZE = 20
+# Tipo MIME registrado para los archivos de libpcap
+PCAP_MEDIA_TYPE = "application/vnd.tcpdump.pcap"
 
 
 @router_manipulation.get("/captures/{capture_id}/packets")
@@ -65,3 +69,20 @@ async def save_capture(
 ) -> DerivedCaptureResponse:
     """Crea un PCAP derivado con los cambios; la captura original no cambia."""
     return await service.save(capture_id, data.edits)
+
+
+@router_manipulation.get(
+    "/captures/{capture_id}/download",
+    response_class=FileResponse,
+    responses={200: {"content": {PCAP_MEDIA_TYPE: {}}}},
+)
+async def download_capture(capture_id: str, service: ManipulationDep) -> FileResponse:
+    """Descarga el archivo PCAP de la captura, byte por byte como está guardado.
+
+    ``Content-Disposition: attachment`` hace que el navegador lo guarde con
+    el nombre de la captura en lugar de mostrarlo.
+    """
+    capture = await service.file(capture_id)
+    return FileResponse(
+        capture.path, media_type=PCAP_MEDIA_TYPE, filename=capture.filename
+    )

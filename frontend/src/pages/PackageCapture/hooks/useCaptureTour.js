@@ -2,24 +2,10 @@ import { useCallback, useState } from 'react';
 
 import { ACTIONS, ORIGIN, STATUS } from 'react-joyride';
 
+import { hasSeenTour, markTourAsSeen } from '@/utils/tourStorage';
+
 // marca en el navegador que el usuario ya vio el recorrido
 const TOUR_SEEN_KEY = 'escompack.captureTourSeen';
-
-function hasSeenTour() {
-    try {
-        return localStorage.getItem(TOUR_SEEN_KEY) === 'true';
-    } catch {
-        return true; // sin almacenamiento disponible no se inicia solo
-    }
-}
-
-function markTourAsSeen() {
-    try {
-        localStorage.setItem(TOUR_SEEN_KEY, 'true');
-    } catch {
-        // si no se puede guardar, el recorrido volverá a iniciarse solo
-    }
-}
 
 /**
  * Hook para controlar el recorrido guiado de la vista de captura.
@@ -31,7 +17,7 @@ function markTourAsSeen() {
  * const { run, tourKey, startTour, handleTourEvent } = useCaptureTour();
  */
 export function useCaptureTour() {
-    const [run, setRun] = useState(() => !hasSeenTour());
+    const [run, setRun] = useState(() => !hasSeenTour(TOUR_SEEN_KEY));
 
     // cambia en cada inicio para que el recorrido empiece desde el primer paso
     const [tourKey, setTourKey] = useState(0);
@@ -50,7 +36,7 @@ export function useCaptureTour() {
 
         if (data.status === STATUS.FINISHED || data.status === STATUS.SKIPPED) {
             setRun(false);
-            markTourAsSeen();
+            markTourAsSeen(TOUR_SEEN_KEY);
         }
     }, []);
 

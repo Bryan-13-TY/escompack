@@ -42,11 +42,14 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
 | Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
-| Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva | ✅ Disponible |
-| Exportación y reenvío | Exporta los paquetes modificados y los reenvía a una red de GNS3 | 🚧 En desarrollo |
+| Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
+| Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
+| Reenvío | Reenvía los paquetes modificados a una red de GNS3 | 🚧 En desarrollo |
 | Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
+
+**Sonidos:** la aplicación suena al empezar y al completar una captura, al guardar una captura nueva y cuando algo de eso falla. El botón de la bocina, en el encabezado, los silencia, y el navegador recuerda la elección. Los sonidos son de [React Bits Sound Lab](https://reactbits.dev/tools/sound-lab), con [licencia MIT + Commons Clause](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md): se pueden usar dentro de la aplicación, pero no redistribuir por separado.
 
 ## ⚙️ ¿Cómo funciona la captura?
 
@@ -173,6 +176,9 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 3. Elige un paquete en la lista de la izquierda y una capa en las pestañas: **Enlace**, **Internet**, **Transporte** o **Aplicación**.
 4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
 5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
+6. Presiona **Abrir captura nueva** y después **Descargar PCAP** para llevarte el archivo con tus cambios y abrirlo en Wireshark.
+
+La primera vez que abras la página de manipulación se inicia un recorrido guiado: abre el filtro, te deja elegir una captura (o abre la primera con **Siguiente**) y recorre la vista por capas hasta el guardado. Puedes repetirlo con el botón **Recorrido guiado**.
 
 ### Qué muestra la página
 
@@ -189,8 +195,9 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 
 - **Vista hexadecimal:** los bytes del paquete en filas de 16, coloreados por capa. Al pasar el ratón por una tarjeta se resaltan sus bytes, y los bytes que cambiaron respecto a la captura aparecen marcados.
 - **Barra de guardado:** cuántos paquetes cambiaron, cuáles tienen errores (cada uno lleva a su paquete), **Descartar todo** y **Guardar cambios**. Al guardar se muestra la captura nueva con el botón **Abrir captura nueva**.
+- **Descargar PCAP:** en el resumen de la captura, baja su archivo `.pcap` tal como está guardado. Los cambios sin guardar no van incluidos (la página lo avisa): para exportarlos, guarda los cambios, abre la captura nueva y descárgala.
 
-Si cierras o recargas la pestaña, o eliges otra captura en el filtro, con cambios sin guardar, la aplicación pide confirmación.
+Si tienes cambios sin guardar y cierras o recargas la pestaña, eliges otra captura en el filtro o sales por los enlaces del encabezado o con **Atrás**, la aplicación pide confirmación.
 
 ### La captura nueva
 
@@ -209,6 +216,7 @@ Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, 
 | `GET` | `/api/manipulation/captures/{id}/packets/{n}` | Un paquete por capas, con sus problemas |
 | `POST` | `/api/manipulation/captures/{id}/packets/{n}/preview` | Aplica cambios sin guardar y devuelve el resultado |
 | `POST` | `/api/manipulation/captures/{id}/save` | Crea la captura nueva (201) |
+| `GET` | `/api/manipulation/captures/{id}/download` | Descarga el archivo `.pcap` de la captura |
 
 Los paquetes se numeran desde 1. Un cambio es `{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}`. Errores: 404 si la captura o el paquete no existen, 422 si algún cambio es inválido (con los errores de cada paquete; no se guarda nada) y 500 si el archivo de la captura está dañado.
 
@@ -227,9 +235,11 @@ escompack/
 │   └── tests/           # Pruebas
 ├── frontend/            # Interfaz en React + Vite
 │   └── src/
-│       ├── components/  # Componentes reutilizables
-│       ├── pages/       # Vistas de la aplicación
-│       └── styles/      # Estilos globales y tokens CSS
+│       ├── components/  # Componentes reutilizables (y sounds/: sonidos de React Bits)
+│       ├── hooks/       # Hooks compartidos
+│       ├── pages/       # Vistas de la aplicación, cada una con sus components/ y hooks/
+│       ├── styles/      # Estilos globales y tokens CSS
+│       └── utils/       # Sonidos, recorridos guiados y utilidades
 ├── docs/                # Guías y documentación técnica
 └── docker-compose.yml   # Servicios: frontend, backend y MongoDB
 ```
@@ -239,7 +249,8 @@ escompack/
 Con la aplicación en ejecución:
 
 ```bash
-docker compose exec backend python -m pytest
+docker compose exec backend python -m pytest    # backend
+cd frontend && npx eslint src && npm run build  # frontend: estilo y compilación
 ```
 
 ## 📚 Documentación
@@ -250,6 +261,7 @@ docker compose exec backend python -m pytest
 - [Módulo de captura](docs/technical_documentation/capture_module.md)
 - [Módulo de base de datos](docs/technical_documentation/database_module.md)
 - [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
+- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-21.md](docs/cambios_2026-12-21.md))
 
 > [!NOTE]
 > Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.

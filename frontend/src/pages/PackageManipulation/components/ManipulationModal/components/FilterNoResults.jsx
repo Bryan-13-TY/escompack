@@ -22,7 +22,7 @@ function FilterNoResults({ protocol = '', date = '' }) {
     const isFiltered = filters.length > 0;
 
     return (
-        <div className='manipulation-no-results' role='status'>
+        <div className='manipulation-no-results' role='status' data-tour='manipulation-results'>
             <div className='manipulation-no-results__content'>
                 <span className='manipulation-no-results__icon'>
                     <FontAwesomeIcon icon={faMagnifyingGlass} size='2x' />

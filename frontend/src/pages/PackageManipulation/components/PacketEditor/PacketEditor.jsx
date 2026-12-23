@@ -165,6 +165,7 @@ function PacketEditor({
                     role='tabpanel'
                     className='packet-editor__panel'
                     aria-busy={isLoading}
+                    data-tour='manipulation-headers'
                 >
                     {/* la key olvida lo abierto o cerrado al cambiar de paquete */}
                     <HeaderList
@@ -182,7 +183,7 @@ function PacketEditor({
                         onOptionRestore={onOptionRestore}
                     />
                 </div>
-                <section className='packet-editor__hex'>
+                <section className='packet-editor__hex' data-tour='manipulation-hex'>
                     <button
                         type='button'
                         className='packet-editor__hex-toggle'
