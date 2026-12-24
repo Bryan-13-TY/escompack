@@ -13,6 +13,8 @@ import SaveBar from '@pages/PackageManipulation/components/SaveBar';
 import SaveResult from '@pages/PackageManipulation/components/SaveResult';
 import { useApiGet } from '@pages/PackageManipulation/hooks/useApiGet';
 import { useDownloadCapture } from '@pages/PackageManipulation/hooks/useDownloadCapture';
+import { useForwardJob } from '@pages/PackageManipulation/hooks/useForwardJob';
+import { ForwardDialog } from '@pages/PackageManipulation/components/ForwardDialog';
 import { usePacketEdits } from '@pages/PackageManipulation/hooks/usePacketEdits';
 import { usePacketPreview } from '@pages/PackageManipulation/hooks/usePacketPreview';
 import { useSaveCapture } from '@pages/PackageManipulation/hooks/useSaveCapture';
@@ -34,7 +36,8 @@ import './ManipulationWorkspace.css';
  * paquetes; al lograrlo, los cambios se quitan de esta vista (ya están
  * en el derivado) y se ofrece abrir el derivado. «Descargar PCAP» baja
  * el archivo guardado de la captura abierta; si hay cambios sin guardar,
- * avisa que no van incluidos. Mientras haya cambios
+ * avisa que no van incluidos. «Reenviar a GNS3» abre la ventana del
+ * reenvío; mientras uno corre, el botón muestra su avance. Mientras haya cambios
  * sin guardar, el navegador pide confirmación antes de cerrar o recargar
  * la página.
  *
@@ -77,6 +80,12 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
     // el aviso de «cambios no incluidos» solo vale mientras haya cambios
     const [downloadedDirty, setDownloadedDirty] = useState(false);
     const showsDownloadNote = downloadedDirty && isDirty;
+
+    const forwarding = useForwardJob();
+    const [isForwardOpen, setIsForwardOpen] = useState(false);
+    const forwardLabel = forwarding.isActive
+        ? `Reenviando… ${forwarding.job.sent}/${forwarding.job.total}`
+        : 'Reenviar a GNS3';
 
     // la vista avisa a la página para confirmar antes de cambiar de captura
     useEffect(() => {
@@ -183,8 +192,24 @@ function ManipulationWorkspace({ captureId, onOpenFilter, onOpenCapture, onDirty
                         onClick={downloadCapture}
                         disable={downloading.isDownloading}
                     />
+                    <Button
+                        buttonText={forwardLabel}
+                        rol='forward_capture'
+                        position='before'
+                        background_color='elevated'
+                        onClick={() => setIsForwardOpen(true)}
+                    />
                 </div>
             </div>
+            {isForwardOpen && (
+                <ForwardDialog
+                    captureId={captureId}
+                    total={page.total}
+                    isDirty={isDirty}
+                    forwarding={forwarding}
+                    onClose={() => setIsForwardOpen(false)}
+                />
+            )}
             {downloading.error && (
                 <p className='manipulation-workspace__notice manipulation-workspace__notice--error' role='alert'>
                     No se pudo descargar la captura: {downloading.error}

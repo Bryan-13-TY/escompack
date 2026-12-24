@@ -1,0 +1,335 @@
+/* fondo que cubre toda la pantalla, por encima del header flotante */
+.forward-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl);
+    box-sizing: border-box;
+
+    font-family: var(--font-family-base);
+    background-color: var(--color-overlay-modal);
+    backdrop-filter: blur(6px);
+}
+
+.forward-dialog__dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(620px, 100%);
+    max-height: 100%;
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-base);
+    box-shadow: var(--shadow-card);
+}
+
+.forward-dialog__header,
+.forward-dialog__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-xl);
+
+    background-color: var(--color-bg-chrome);
+}
+
+.forward-dialog__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.forward-dialog__heading h2,
+.forward-dialog__heading p {
+    margin: 0;
+}
+
+.forward-dialog__heading h2 {
+    font-size: var(--font-size-lg);
+    color: var(--color-accent);
+}
+
+.forward-dialog__heading p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* el contenido hace scroll dentro de la ventana */
+.forward-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    overflow-y: auto;
+}
+
+.forward-dialog__body p {
+    margin: 0;
+}
+
+.forward-dialog__footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-md);
+}
+
+/* --- Formulario ---------------------------------------------------- */
+
+.forward-dialog__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin: 0;
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-bg-surface);
+}
+
+.forward-dialog__group legend {
+    padding: 0 var(--space-xs);
+
+    font-weight: 700;
+    color: var(--color-accent);
+}
+
+.forward-dialog__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.forward-dialog__field label {
+    font-size: var(--font-size-sm);
+}
+
+.forward-dialog__row {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.forward-dialog__field select,
+.forward-dialog__field input,
+.forward-dialog__refresh {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-elevated);
+}
+
+.forward-dialog__row select {
+    flex: 1; /* ocupa el espacio que deja el botón */
+    min-width: 0;
+}
+
+.forward-dialog__refresh {
+    cursor: pointer;
+}
+
+.forward-dialog__field select:hover:enabled,
+.forward-dialog__field input:hover:enabled,
+.forward-dialog__refresh:hover:enabled,
+.forward-dialog__field input:focus {
+    border-color: var(--color-accent);
+}
+
+.forward-dialog__field input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+}
+
+.forward-dialog__field select:disabled,
+.forward-dialog__refresh:disabled {
+    opacity: 0.45; /* igual que un botón desactivado */
+    cursor: not-allowed;
+}
+
+.forward-dialog__choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.forward-dialog__choice input {
+    accent-color: var(--color-accent);
+}
+
+.forward-dialog__help {
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+.forward-dialog__error-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-danger-border);
+}
+
+.forward-dialog__ok {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.forward-dialog__ok::before {
+    content: '● ';
+    color: var(--color-success);
+}
+
+/* --- Avisos -------------------------------------------------------- */
+
+.forward-dialog__notice,
+.forward-dialog__injector,
+.forward-dialog__alert {
+    border: 1px solid var(--color-border-strong);
+    border-left: 4px solid var(--color-warning);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    background-color: var(--color-bg-chrome);
+}
+
+.forward-dialog__notice--row {
+    display: flex;
+    flex-wrap: wrap; /* el botón baja cuando no cabe */
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.forward-dialog__injector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.forward-dialog__injector svg {
+    color: var(--color-warning);
+}
+
+.forward-dialog__alert {
+    display: flex;
+    gap: var(--space-md);
+    border-left-color: var(--color-danger);
+}
+
+.forward-dialog__alert svg {
+    margin-top: 2px;
+    color: var(--color-danger-border);
+}
+
+.forward-dialog__alert p {
+    min-width: 0;
+    overflow-wrap: anywhere; /* corta textos largos sin espacios */
+}
+
+/* --- Avance -------------------------------------------------------- */
+
+.forward-dialog__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-lg);
+    margin: 0;
+
+    font-size: var(--font-size-sm);
+}
+
+.forward-dialog__facts dt {
+    color: var(--color-text-muted);
+}
+
+.forward-dialog__facts dd {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.forward-dialog__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.forward-dialog__state {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    font-weight: 700;
+}
+
+.forward-dialog__state--finished svg {
+    color: var(--color-success);
+}
+
+.forward-dialog__state--failed svg {
+    color: var(--color-danger-border);
+}
+
+.forward-dialog__progress progress {
+    width: 100%;
+    height: 0.75rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+
+    appearance: none;
+    background-color: var(--color-bg-elevated);
+}
+
+.forward-dialog__progress progress::-webkit-progress-bar {
+    background-color: var(--color-bg-elevated);
+}
+
+.forward-dialog__progress progress::-webkit-progress-value {
+    background-color: var(--color-accent);
+    transition: width 0.3s ease;
+}
+
+.forward-dialog__progress progress::-moz-progress-bar {
+    background-color: var(--color-accent);
+}
+
+.forward-dialog__count {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* celular: la ventana ocupa toda la pantalla */
+@media (max-width: 600px) {
+    .forward-dialog {
+        padding: 0;
+    }
+
+    .forward-dialog__dialog {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+    }
+
+    .forward-dialog__header,
+    .forward-dialog__body,
+    .forward-dialog__footer {
+        padding-left: var(--space-lg);
+        padding-right: var(--space-lg);
+    }
+
+    .forward-dialog__footer {
+        justify-content: center;
+    }
+}
