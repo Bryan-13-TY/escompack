@@ -70,6 +70,9 @@
 
 /* «Descargar PCAP» va al final del resumen */
 .manipulation-workspace__download {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
     margin-left: auto;
 }
 

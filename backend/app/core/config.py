@@ -16,6 +16,22 @@ class AppSettings(BaseSettings):
     captures_dir: Path = Path("captures")
     mongo_url: str = "mongodb://mongodb:27017"
 
+    # Reenvío a GNS3 (ver ``app.services.forwarding``).
+    #: Dónde escucha el inyector (``scripts/injector.py``) visto desde el backend.
+    injector_host: str = "host.docker.internal"
+    injector_port: int = 8765
+    #: Servidor de GNS3 donde se crea el Cloud temporal: el de Windows, que
+    #: comparte ``127.0.0.1`` con WSL.
+    forwarding_compute_id: str = "local"
+    #: Dirección del túnel UDP entre el inyector y el Cloud (vista desde ambos).
+    forwarding_tunnel_host: str = "127.0.0.1"
+    #: Puerto UDP donde el Cloud recibe las tramas (``lport``).
+    forwarding_cloud_port: int = 20500
+    #: Puerto UDP desde el que manda el inyector (``rport`` del Cloud).
+    forwarding_source_port: int = 31500
+    #: Segundos de espera tras arrancar el Cloud, para que uBridge abra el túnel.
+    forwarding_settle_seconds: float = 1.0
+
 
 @cache
 def get_app_settings() -> AppSettings:

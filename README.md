@@ -19,7 +19,7 @@
 ![GNS3](https://img.shields.io/badge/GNS3-183F55?style=for-the-badge&logo=gns3&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-**Aplicación web para capturar, consultar y modificar paquetes de red de topologías simuladas en GNS3.**
+**Aplicación web para capturar, consultar, modificar y reenviar paquetes de red de topologías simuladas en GNS3.**
 
 </div>
 
@@ -31,7 +31,7 @@
 
 ESCOMPack es una herramienta de apoyo para la unidad de aprendizaje de **Redes de Computadoras** en ESCOM. Se conecta a un servidor de [GNS3](https://www.gns3.com/), captura el tráfico que circula por un enlace de la topología y lo muestra en el navegador en tiempo real, para que el alumno observe cómo se comportan los protocolos.
 
-Después, el alumno puede abrir cualquier captura guardada, ver cada paquete campo por campo en las cuatro capas del modelo TCP/IP y modificarlo: la aplicación recalcula los campos automáticos (longitudes y checksums), explica qué cambios dejan el paquete incoherente y guarda el resultado en una captura nueva, sin tocar la original.
+Después, el alumno puede abrir cualquier captura guardada, ver cada paquete campo por campo en las cuatro capas del modelo TCP/IP y modificarlo: la aplicación recalcula los campos automáticos (longitudes y checksums), explica qué cambios dejan el paquete incoherente y guarda el resultado en una captura nueva, sin tocar la original. Por último, puede reenviar la captura a un nodo de una topología de GNS3 y observar cómo reacciona la red.
 
 Se desarrolla como Trabajo Terminal No. 2027-A020.
 
@@ -44,7 +44,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
-| Reenvío | Reenvía los paquetes modificados a una red de GNS3 | 🚧 En desarrollo |
+| Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
 | Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
@@ -196,6 +196,7 @@ La primera vez que abras la página de manipulación se inicia un recorrido guia
 - **Vista hexadecimal:** los bytes del paquete en filas de 16, coloreados por capa. Al pasar el ratón por una tarjeta se resaltan sus bytes, y los bytes que cambiaron respecto a la captura aparecen marcados.
 - **Barra de guardado:** cuántos paquetes cambiaron, cuáles tienen errores (cada uno lleva a su paquete), **Descartar todo** y **Guardar cambios**. Al guardar se muestra la captura nueva con el botón **Abrir captura nueva**.
 - **Descargar PCAP:** en el resumen de la captura, baja su archivo `.pcap` tal como está guardado. Los cambios sin guardar no van incluidos (la página lo avisa): para exportarlos, guarda los cambios, abre la captura nueva y descárgala.
+- **Reenviar a GNS3:** junto a la descarga; ver [Módulo de reenvío](#-módulo-de-reenvío-a-gns3).
 
 Si tienes cambios sin guardar y cierras o recargas la pestaña, eliges otra captura en el filtro o sales por los enlaces del encabezado o con **Atrás**, la aplicación pide confirmación.
 
@@ -220,6 +221,70 @@ Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, 
 
 Los paquetes se numeran desde 1. Un cambio es `{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}`. Errores: 404 si la captura o el paquete no existen, 422 si algún cambio es inválido (con los errores de cada paquete; no se guarda nada) y 500 si el archivo de la captura está dañado.
 
+## 📤 Módulo de reenvío a GNS3
+
+Mete los paquetes de una captura guardada en un puerto libre de un nodo de GNS3. Las tramas entran por un nodo **Cloud temporal** que la aplicación crea, enlaza y borra al terminar.
+
+```mermaid
+flowchart LR
+    B["Backend<br>(Docker)"] -->|"TCP 8765"| I["Inyector<br>(WSL)"]
+    I -->|"UDP 31500 → 20500"| C["Cloud temporal<br>(GNS3 local)"]
+    C -->|"enlace"| N["Nodo elegido"]
+```
+
+El inyector existe porque el Cloud solo acepta datagramas que vengan de un puerto UDP fijo, y Docker Desktop cambia el puerto de origen de lo que sale del contenedor. La [documentación del módulo](docs/technical_documentation/forwarding_module.md) explica el diseño.
+
+### Requisitos
+
+- WSL con red en modo *mirrored* (`networkingMode=mirrored` en `.wslconfig`), para que `127.0.0.1` de WSL sea el de Windows, donde corre el servidor `local` de GNS3.
+- El inyector en ejecución en WSL, desde la raíz del repositorio:
+
+  ```bash
+  make inyector    # escucha en 127.0.0.1:8765; otro puerto: INJECTOR_PORT=9000 make inyector
+  ```
+
+- Si Windows bloquea el túnel, una regla del firewall que deje entrar UDP a `ubridge.exe` (PowerShell como administrador):
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "ESCOMPack - uBridge UDP (GNS3)" `
+    -Direction Inbound -Action Allow -Protocol UDP `
+    -Program "C:\Program Files\GNS3\ubridge\ubridge.exe" -Profile Any
+  ```
+
+### Primer reenvío
+
+1. En GNS3, deja un **puerto libre** en el nodo que recibirá las tramas (por ejemplo, un puerto sin usar de un switch) e inicia el nodo.
+2. En Manipulación, abre una captura y presiona **Reenviar a GNS3** en su resumen.
+3. Elige proyecto, nodo y puerto. Los nodos detenidos y los puertos ocupados aparecen deshabilitados.
+4. Elige los paquetes (todos, o «Solo algunos» como `1-3, 7`) y el ritmo (tiempos originales o un intervalo fijo en milisegundos).
+5. Presiona **Reenviar N paquetes** y observa el resultado en GNS3 o con Wireshark en otro enlace.
+
+La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página no detiene el reenvío: el botón del resumen sigue mostrando «Reenviando… X/N». Solo hay un reenvío a la vez.
+
+> [!NOTE]
+> Las tramas salen tal como están en la captura, con sus MAC e IP. Si reenvías a un switch el tráfico de dos equipos de su propia red, el switch aprende sus MAC en el puerto del Cloud y deja de entregarles tráfico. Para que un equipo responda, las IP de la captura deben ser las de la topología.
+
+### Problemas frecuentes
+
+| Mensaje | Qué hacer |
+|---|---|
+| El inyector no está en ejecución | Ejecuta `make inyector` en WSL y presiona **Comprobar de nuevo**. |
+| Inicia «…» en GNS3 | Enciende el nodo y presiona ↻ junto a la lista de nodos. |
+| … ya tiene un enlace | Elige un puerto libre. |
+| Ya hay un reenvío en curso | Espera a que termine o cancélalo. |
+| Solo se pueden reenviar capturas de enlaces Ethernet | La captura no es de un enlace Ethernet. |
+
+### Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/api/forwarding/projects/{project_id}/targets` | Nodos que pueden recibir y sus puertos Ethernet |
+| `GET` | `/api/forwarding/injector` | Comprueba el inyector (503 si no responde) |
+| `POST` | `/api/forwarding/jobs` | Lanza un reenvío (202) |
+| `GET` | `/api/forwarding/jobs/current` | El reenvío en curso, o `null` |
+| `GET` | `/api/forwarding/jobs/{job_id}` | Estado y avance de un reenvío |
+| `POST` | `/api/forwarding/jobs/{job_id}/cancel` | Cancela un reenvío |
+
 ## 🗂️ Estructura del proyecto
 
 ```
@@ -231,7 +296,7 @@ escompack/
 │   │   ├── schemas/     # Datos de entrada y salida
 │   │   └── services/    # Captura, análisis, almacenamiento, cliente de GNS3
 │   │                    # y editor de paquetes (packet_editor/)
-│   ├── scripts/         # Herramientas de diagnóstico
+│   ├── scripts/         # Inyector del reenvío y herramientas de diagnóstico
 │   └── tests/           # Pruebas
 ├── frontend/            # Interfaz en React + Vite
 │   └── src/
@@ -261,7 +326,8 @@ cd frontend && npx eslint src && npm run build  # frontend: estilo y compilació
 - [Módulo de captura](docs/technical_documentation/capture_module.md)
 - [Módulo de base de datos](docs/technical_documentation/database_module.md)
 - [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
-- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-21.md](docs/cambios_2026-12-21.md))
+- [Módulo de reenvío](docs/technical_documentation/forwarding_module.md)
+- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-23.md](docs/cambios_2026-12-23.md))
 
 > [!NOTE]
 > Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.

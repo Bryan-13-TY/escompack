@@ -495,7 +495,10 @@ Cómo se muestra un paquete:
 Al guardar, los cambios se quitan de la vista (ya están en el derivado) y se
 ofrece abrirlo. «Descargar PCAP», en el resumen de la captura, baja el
 archivo guardado; con cambios sin guardar descarga igual y avisa que no van
-incluidos (el aviso se quita al guardar o descartar). Con cambios sin guardar se pide confirmación:
+incluidos (el aviso se quita al guardar o descartar). «Reenviar a GNS3»,
+a su lado, abre la ventana del reenvío (ver
+[forwarding_module.md](forwarding_module.md)); mientras hay uno en curso
+el botón muestra «Reenviando… X/N». Con cambios sin guardar se pide confirmación:
 
 - al cerrar o recargar la pestaña (`beforeunload`, en el workspace);
 - al elegir otra captura en el filtro;
@@ -553,4 +556,4 @@ parámetro de la URL sin cambiar de captura no pregunta.
 | Frontend: lista, vista por capas, edición con vista previa, guardado y vista hexadecimal (§9) | Hecho |
 | Recorrido guiado del filtro a la vista por capas (§9.1) | Hecho |
 | Descarga del PCAP de una captura (§6.1) | Hecho (9 pruebas) |
-| Reenvío a GNS3 | Módulo siguiente |
+| Reenvío a GNS3 desde el resumen de la captura | Hecho; módulo aparte: [forwarding_module.md](forwarding_module.md) |

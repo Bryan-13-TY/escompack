@@ -5,7 +5,17 @@ import logging
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
+from app.services.forwarding import (
+    ForwardingBusyError,
+    ForwardingError,
+    InvalidSelectionError,
+    JobNotFoundError,
+    TargetNotFoundError,
+    TargetUnavailableError,
+    UnsupportedCaptureError,
+)
 from app.services.gns3_client import Gns3Error
+from app.services.injector_client import InjectorError, InjectorUnavailableError
 from app.services.manipulation import (
     CaptureFileError,
     CaptureNotFoundError,
@@ -45,12 +55,21 @@ _STATUS_BY_MANIPULATION_ERROR: dict[type[ManipulationError], int] = {
     CaptureFileError: status.HTTP_500_INTERNAL_SERVER_ERROR,
 }
 
+_STATUS_BY_FORWARDING_ERROR: dict[type[ForwardingError], int] = {
+    InvalidSelectionError: 422,
+    UnsupportedCaptureError: 422,
+    TargetNotFoundError: status.HTTP_404_NOT_FOUND,
+    JobNotFoundError: status.HTTP_404_NOT_FOUND,
+    TargetUnavailableError: status.HTTP_409_CONFLICT,
+    ForwardingBusyError: status.HTTP_409_CONFLICT,
+}
+
 
 def register_error_handlers(app: FastAPI) -> None:
     """Registra los manejadores de errores de dominio.
 
-    Cubre `TopologyError`, `Gns3Error`, `ManipulationError` y
-    `UnsupportedLinkTypeError`.
+    Cubre `TopologyError`, `Gns3Error`, `ManipulationError`,
+    `UnsupportedLinkTypeError`, `ForwardingError` e `InjectorError`.
 
     Ambos responden con `{"detail": "<mensaje>"}`, el mismo formato que
     `HTTPException`, para que el frontend los trate igual.
@@ -86,6 +105,25 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             {"detail": str(error)}, status_code=422
         )
+
+    @app.exception_handler(ForwardingError)
+    async def handle_forwarding_error(
+        _request: Request, error: ForwardingError
+    ) -> JSONResponse:
+        code = _STATUS_BY_FORWARDING_ERROR.get(type(error), status.HTTP_400_BAD_REQUEST)
+        return JSONResponse({"detail": str(error)}, status_code=code)
+
+    @app.exception_handler(InjectorError)
+    async def handle_injector_error(
+        _request: Request, error: InjectorError
+    ) -> JSONResponse:
+        # 503: el inyector es un servicio aparte que puede no estar en marcha.
+        code = (
+            status.HTTP_503_SERVICE_UNAVAILABLE
+            if isinstance(error, InjectorUnavailableError)
+            else status.HTTP_502_BAD_GATEWAY
+        )
+        return JSONResponse({"detail": str(error)}, status_code=code)
 
     @app.exception_handler(Gns3Error)
     async def handle_gns3_error(_request: Request, error: Gns3Error) -> JSONResponse:

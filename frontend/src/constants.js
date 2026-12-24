@@ -18,6 +18,7 @@ import {
     faFloppyDisk,
     faDownload,
     faTrashCan,
+    faPaperPlane,
 } from '@fortawesome/free-solid-svg-icons';
 
 /*========================================.
@@ -356,6 +357,10 @@ export const ROLE_CONFIGS = {
     download_capture: {
         className: '',
         icon: faDownload,
+    },
+    forward_capture: {
+        className: '',
+        icon: faPaperPlane,
     },
     discard_changes: {
         className: 'custom-btn__icon--stop-capture',
