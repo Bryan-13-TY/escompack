@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-    <img src="frontend/src/assets/others/main_page.png" alt="Vista principal de ESCOMPack">
+    <img src="frontend/src/assets/others/home.jpeg" alt="Vista principal de ESCOMPack">
 </p>
 
 ## 📖 ¿Qué es ESCOMPack?
@@ -124,6 +124,10 @@ Para detenerla, ejecuta `docker compose down`.
 
 ## 🖥️ Módulo de captura de paquetes
 
+<p align="center">
+    <img src="frontend/src/assets/others/package_capture.jpeg" alt="Vista de captura de paquetes de ESCOMPack">
+</p>
+
 ### Primera captura
 
 1. En GNS3, inicia los nodos de tu topología.
@@ -168,6 +172,10 @@ La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Det
 Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace no existen, 409 si la topología no permite capturar y 502 si GNS3 no responde. La documentación interactiva está en http://localhost:8000/docs.
 
 ## ✏️ Módulo de manipulación de paquetes
+
+<p align="center">
+    <img src="frontend/src/assets/others/package_manipulation.jpeg" alt="Vista de manipulación de paquetes de ESCOMPack">
+</p>
 
 ### Primera manipulación
 
