@@ -45,7 +45,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
-| Construcción de topologías | Diseña topologías de GNS3 desde la aplicación | 🚧 En desarrollo |
+| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada | 🚧 Sin probar: aún no está lista |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
@@ -293,6 +293,40 @@ La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página 
 | `GET` | `/api/forwarding/jobs/{job_id}` | Estado y avance de un reenvío |
 | `POST` | `/api/forwarding/jobs/{job_id}/cancel` | Cancela un reenvío |
 
+## 🧱 Módulo de construcción de topologías
+
+> [!WARNING]
+> Este módulo **todavía no está listo**: el autor aún no lo ha probado en el navegador. Se probó con pruebas automáticas y contra un GNS3 real, pero puede cambiar.
+
+Describe la topología con una instrucción por línea, en cualquier orden. Mientras escribes, la aplicación la valida, dibuja el diagrama, señala los problemas en su línea y muestra la configuración de cada equipo. Sin errores, **Crear en GNS3** la crea en un proyecto nuevo, con los cables y la configuración ya cargados; los proyectos que ya existen no se tocan.
+
+```
+topologia "Dos LAN"
+router R1
+pc PC1 PC2
+PC1 -- R1 f0/0
+PC2 -- R1 f1/0
+ip R1 f0/0 192.168.1.254/24
+ip R1 f1/0 192.168.2.254/24
+ip PC1 192.168.1.1/24 gw 192.168.1.254
+ip PC2 192.168.2.1/24 gw 192.168.2.254
+```
+
+**Equipos:** `router` (c7200, hasta 6 por topología), `switch`, `hub` y `pc` (VPCS). **Configuración:** IP, puerta de enlace, rutas estáticas (`ruta`), OSPF (`R1 ospf`), multicast con PIM (`R1 multicast`), unión a grupos (`R1 igmp-join 239.1.1.1`) y MSDP (`R1 msdp R2`). La vista trae cinco plantillas y la referencia completa del lenguaje; la [documentación del módulo](docs/technical_documentation/topology_module.md) explica el diseño.
+
+Al terminar, **Ir a Captura** abre la captura con el proyecto nuevo ya elegido. Cada router tarda alrededor de un minuto en cargar IOS: espera antes de capturar.
+
+### Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/api/topology-builder/catalog` | Equipos que se pueden declarar y sus puertos |
+| `POST` | `/api/topology-builder/parse` | Analiza un texto: equipos, enlaces, problemas, posiciones y configuraciones |
+| `POST` | `/api/topology-builder/deployments` | Crea la topología en GNS3 (202) |
+| `GET` | `/api/topology-builder/deployments/current` | El despliegue en curso, o `null` |
+| `GET` | `/api/topology-builder/deployments/{job_id}` | Estado y avance de un despliegue |
+| `POST` | `/api/topology-builder/deployments/{job_id}/cancel` | Cancela un despliegue y borra el proyecto incompleto |
+
 ## 🗂️ Estructura del proyecto
 
 ```
@@ -302,8 +336,9 @@ escompack/
 │   │   ├── api/         # Endpoints
 │   │   ├── core/        # Configuración y conexión a MongoDB
 │   │   ├── schemas/     # Datos de entrada y salida
-│   │   └── services/    # Captura, análisis, almacenamiento, cliente de GNS3
-│   │                    # y editor de paquetes (packet_editor/)
+│   │   └── services/    # Captura, análisis, almacenamiento, cliente de GNS3,
+│   │                    # editor de paquetes (packet_editor/), reenvío
+│   │                    # y constructor de topologías (topology_builder/)
 │   ├── scripts/         # Inyector del reenvío y herramientas de diagnóstico
 │   └── tests/           # Pruebas
 ├── frontend/            # Interfaz en React + Vite
@@ -335,7 +370,8 @@ cd frontend && npx eslint src && npm run build  # frontend: estilo y compilació
 - [Módulo de base de datos](docs/technical_documentation/database_module.md)
 - [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
 - [Módulo de reenvío](docs/technical_documentation/forwarding_module.md)
-- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-23.md](docs/cambios_2026-12-23.md))
+- [Módulo de construcción de topologías](docs/technical_documentation/topology_module.md)
+- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-26.md](docs/cambios_2026-12-26.md))
 
 > [!NOTE]
 > Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.
@@ -350,3 +386,4 @@ cd frontend && npx eslint src && npm run build  # frontend: estilo y compilació
 - [Python](docs/guides/PYTHON_GUIDE.md)
 - [React + Vite](docs/guides/REACT_GUIDE.md)
 - [Estilos y tokens CSS](docs/guides/STYLES_GUIDE.md)
+- [Componentes del frontend](docs/guides/COMPONENTS_GUIDE.md)

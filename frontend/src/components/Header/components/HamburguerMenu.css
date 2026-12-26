@@ -13,7 +13,7 @@
 
     background-color: var(--color-bg-surface);
 
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.5s ease; /* misma transición de fondo que las tarjetas de operación */
 }
 
 .hamburguer-menu
@@ -52,18 +52,41 @@
 }
 
 .hamburguer-menu__nav ul a {
+    position: relative; /* referencia del degradado */
+    isolation: isolate;
     border-radius: var(--radius-md);
     display: inline-block;
     padding: var(--space-sm);
 
     text-decoration: none;
     color: var(--color-text-primary);
+
+    transition: color 0.2s ease;
+}
+
+/* el degradado es una imagen de fondo y no se puede animar: va en una capa
+   que aparece con opacity, con el tiempo del fondo de las tarjetas de operación */
+.hamburguer-menu__nav ul a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1; /* detrás del texto, dentro del enlace (isolation) */
+    border-radius: inherit;
+
+    background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
+    opacity: 0;
+
+    transition: opacity 0.5s ease;
 }
 
 /* NavLink agrega aria-current='page' al enlace de la pantalla actual */
-.hamburguer-menu__nav ul a:hover,
-.hamburguer-menu__nav ul a[aria-current='page'] {
-    background: linear-gradient(to top, var(--color-bg-surface), var(--color-bg-elevated));
+.hamburguer-menu__nav ul a:hover::before,
+.hamburguer-menu__nav ul a[aria-current='page']::before {
+    opacity: 1;
+}
+
+.hamburguer-menu__nav ul a:hover {
+    color: var(--color-accent-hover);
 }
 
 @media (max-width: 1079px) {

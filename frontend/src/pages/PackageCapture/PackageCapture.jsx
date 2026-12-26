@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import Header from '@components/Header/Header';
 import DotGrid from '@components/DotGrid';
@@ -35,7 +36,9 @@ function PackageCapture() {
         startCapture,
         stopCapture,
     } = usePacketCapture();
-    const topology = useTopology();
+    const [searchParams] = useSearchParams();
+    // «Ir a Captura» del constructor de topologías llega con el proyecto creado
+    const topology = useTopology(searchParams.get('project'));
     const { refreshLinks } = topology;
     const { run, tourKey, startTour, handleTourEvent } = useCaptureTour();
 
@@ -48,8 +51,8 @@ function PackageCapture() {
         <div className='package-capture'>
             <div className='package-capture__background'>
                 <DotGrid
-                    baseColor='#1e2c44'
-                    activeColor='#dedede'
+                    baseColor='#172234'
+                    activeColor='#1e2c44'
                     shape='circle'
                     dotSize={5}
                     gap={18}

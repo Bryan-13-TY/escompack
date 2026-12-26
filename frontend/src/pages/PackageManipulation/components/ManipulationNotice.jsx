@@ -37,6 +37,7 @@ function ManipulationNotice({ title, message, isError = false, onOpenFilter }) {
                 rol='apply_filter'
                 position='before'
                 onClick={onOpenFilter}
+                background_color='elevated'
             />
         </div>
     );

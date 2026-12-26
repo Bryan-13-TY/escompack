@@ -1,0 +1,87 @@
+.topology-editor {
+    --topology-editor-line: 1.5rem; /* altura de una línea: el margen y el texto la comparten */
+
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: row;
+    height: 32rem;
+    overflow: hidden;
+
+    background-color: var(--color-bg-surface); /* un tono sobre el panel, como el contenido de Captura y Manipulación */
+
+    transition: border-color 0.2s ease;
+}
+
+/* mismo comportamiento que los campos de Manipulación (FieldInput); el borde
+   es del contenedor, así que el foco del área de texto se ve con :focus-within */
+.topology-editor:hover {
+    border-color: var(--color-border-strong);
+}
+
+.topology-editor:focus-within {
+    border-color: var(--color-accent-border);
+}
+
+.topology-editor__gutter {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-width: 3.5rem;
+    overflow: hidden; /* se desplaza con el texto, sin barra propia */
+    /* abajo sobra lo que ocupa la barra horizontal del texto, para que
+       los números no se queden atrás al llegar al final */
+    padding: var(--space-md) 0 calc(var(--space-md) + 20px);
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    line-height: var(--topology-editor-line);
+    color: var(--color-text-muted);
+    text-align: right;
+    user-select: none;
+
+    background-color: var(--color-bg-base); /* margen un tono más oscuro que el texto */
+}
+
+.topology-editor__number {
+    flex: 0 0 var(--topology-editor-line);
+    padding: 0 var(--space-md) 0 var(--space-sm);
+    border-left: 4px solid transparent;
+}
+
+.topology-editor__number--error {
+    border-left-color: var(--color-danger);
+    color: var(--color-text-strong);
+}
+
+.topology-editor__number--warning {
+    border-left-color: var(--color-warning);
+}
+
+.topology-editor__number--info {
+    border-left-color: var(--color-accent);
+}
+
+.topology-editor__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none;
+    margin: 0;
+    padding: var(--space-md);
+    resize: none;
+    overflow: auto;
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    line-height: var(--topology-editor-line);
+    color: var(--color-text-primary);
+    white-space: pre;
+    tab-size: 4;
+
+    background-color: transparent;
+    outline: none;
+}
+
+.topology-editor__text::selection {
+    background-color: var(--color-bg-highlight);
+}

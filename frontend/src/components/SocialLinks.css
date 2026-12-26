@@ -19,6 +19,9 @@
 
     color: var(--color-text-primary);
     text-decoration: none;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .social-links a:hover {

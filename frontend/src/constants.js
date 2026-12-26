@@ -19,6 +19,7 @@ import {
     faDownload,
     faTrashCan,
     faPaperPlane,
+    faDiagramProject,
 } from '@fortawesome/free-solid-svg-icons';
 
 /*========================================.
@@ -50,7 +51,7 @@ import darkUdpIcon from './assets/icons/icon-udp-dark.png';
 `===========*/
 
 /** Versión de la aplicación que se muestra en el footer. */
-export const APP_VERSION = 'v2.4.2-stable';
+export const APP_VERSION = 'v5.0-stable';
 
 /** Correo de contacto, también recibe los reportes de problemas. */
 export const CONTACT_EMAIL = 'bgarciae1900@alumno.ipn.mx';
@@ -211,7 +212,7 @@ export const DEVELOPERS = [
     {
         id: 'developer-1',
         photo: null,
-        name: 'Nombre del desarrollador 1',
+        name: 'Castillo Bonilla Angel Eduardo',
         role: 'Rol en el proyecto',
         description: 'Descripción breve: qué hizo en el proyecto, qué estudia y cuáles son sus intereses.',
         email: 'correo1@example.com',
@@ -221,12 +222,12 @@ export const DEVELOPERS = [
     {
         id: 'developer-2',
         photo: null,
-        name: 'Nombre del desarrollador 2',
+        name: 'García Escamilla Bryan Alexis',
         role: 'Rol en el proyecto',
-        description: 'Descripción breve: qué hizo en el proyecto, qué estudia y cuáles son sus intereses.',
-        email: 'correo2@example.com',
-        linkedin: 'https://www.linkedin.com/',
-        github: 'https://github.com/',
+        description: 'Estudiante de la Ingeniería en Sistemas Computaciones en la Escuela Superior de Cómputo (ESCOM) del Instituto Politécnico Nacional (IPN).',
+        email: 'esc98bry@gmail.com',
+        linkedin: 'https://www.linkedin.com/in/bryan-alexis-garc%C3%ADa-escamilla-798512411/',
+        github: 'https://github.com/Bryan-13-TY',
     },
 ];
 
@@ -365,6 +366,11 @@ export const ROLE_CONFIGS = {
     discard_changes: {
         className: 'custom-btn__icon--stop-capture',
         icon: faTrashCan,
+    },
+    // mismo color que iniciar una captura: crea algo en GNS3
+    deploy_topology: {
+        className: 'custom-btn__icon--start-capture',
+        icon: faDiagramProject,
     },
 };
 

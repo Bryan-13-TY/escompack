@@ -1,0 +1,45 @@
+.device-configs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.device-configs__item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    background-color: var(--color-bg-surface); /* un tono sobre el panel, como el contenido de Captura y Manipulación */
+}
+
+.device-configs__item[open] {
+    padding-bottom: var(--space-sm);
+}
+
+.device-configs__item > :not(summary) {
+    margin: 0 var(--space-sm);
+}
+
+.device-configs__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
+}
+
+/* solo plegado: abierto, el resaltado se confundiría con la barra de CommandBlock */
+.device-configs__item:not([open]) > .device-configs__summary:hover {
+    background-color: var(--color-bg-elevated);
+}
+
+.device-configs__summary strong {
+    color: var(--color-text-primary);
+}

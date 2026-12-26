@@ -8,6 +8,7 @@ from app.services.forwarding import ForwardingService
 from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
+from app.services.topology_deploy import TopologyDeployService
 
 
 def get_topology_service(request: Request) -> TopologyService:
@@ -40,3 +41,11 @@ def get_injector(request: Request) -> InjectorClient:
 
 
 InjectorDep = Annotated[InjectorClient, Depends(get_injector)]
+
+
+def get_topology_deploy_service(request: Request) -> TopologyDeployService:
+    """Dependencia: el servicio de despliegue de topologías creado al arrancar."""
+    return request.app.state.topology_deploy_service
+
+
+TopologyDeployDep = Annotated[TopologyDeployService, Depends(get_topology_deploy_service)]

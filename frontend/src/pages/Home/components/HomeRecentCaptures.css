@@ -136,6 +136,9 @@
     color: var(--color-text-primary);
     background-color: var(--color-accent);
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .home-recent-captures__retry:hover {

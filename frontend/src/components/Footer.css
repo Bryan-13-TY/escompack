@@ -59,12 +59,20 @@
 }
 
 .application-footer__resources a {
+    border-radius: var(--radius-sm);
+    padding: 2px var(--space-xs);
+    margin: -2px calc(-1 * var(--space-xs)); /* el resaltado no mueve el texto */
+
     color: var(--color-text-secondary);
     text-decoration: none;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: color 0.2s ease, background-color 0.5s ease;
 }
 
 .application-footer__resources a:hover {
     color: var(--color-accent-hover);
+    background-color: var(--color-bg-surface);
 }
 
 .application-footer__bottom {

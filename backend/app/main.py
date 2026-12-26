@@ -11,6 +11,7 @@ from app.api.v1.routers import router_capture, router_captures, router_database
 from app.api.v1.routers.forwarding import router_forwarding
 from app.api.v1.routers.manipulation import router_manipulation
 from app.api.v1.routers.topology import router_topology
+from app.api.v1.routers.topology_builder import router_topology_builder
 from app.core.config import get_app_settings
 from app.core.database import capture_collection, client
 from app.services.capture_manager import CaptureManager
@@ -20,6 +21,7 @@ from app.services.gns3_client import Gns3Client, get_gns3_settings
 from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
+from app.services.topology_deploy import DeploySettings, TopologyDeployService
 
 
 @asynccontextmanager
@@ -48,10 +50,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.manipulation_service = manipulation
         app.state.injector = injector
         app.state.forwarding_service = forwarding
+        deployer = TopologyDeployService(
+            gns3,
+            DeploySettings(
+                compute_id=settings.topology_compute_id,
+                max_routers=settings.topology_max_routers,
+            ),
+        )
+        app.state.topology_deploy_service = deployer
         try:
             yield
         finally:
             await forwarding.aclose()
+            await deployer.aclose()
             await manager.shutdown()
     await client.close()
 
@@ -72,4 +83,5 @@ escom_pack.include_router(router=router_captures)
 escom_pack.include_router(router=router_topology)
 escom_pack.include_router(router=router_manipulation)
 escom_pack.include_router(router=router_forwarding)
+escom_pack.include_router(router=router_topology_builder)
 register_error_handlers(escom_pack)

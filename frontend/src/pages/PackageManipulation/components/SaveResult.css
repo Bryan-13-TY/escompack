@@ -81,13 +81,20 @@
 
     color: var(--color-text-muted);
 
-    background: none;
+    background-color: transparent; /* «none» no se puede animar */
 
     cursor: pointer;
+
+    /* fondo como las tarjetas de operación; transform para el :active, como en Button */
+    transition: transform 0.2s ease, background-color 0.5s ease;
 }
 
 .save-result__close:hover {
     color: var(--color-text-primary);
 
     background-color: var(--color-bg-elevated);
+}
+
+.save-result__close:active {
+    transform: var(--transform-pressed);
 }

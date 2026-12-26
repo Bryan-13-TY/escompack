@@ -84,8 +84,8 @@ function PackageManipulation() {
             {/* mismo fondo que la vista de captura */}
             <div className='package-manipulation__background'>
                 <DotGrid
-                    baseColor='#1e2c44'
-                    activeColor='#dedede'
+                    baseColor='#172234'
+                    activeColor='#1e2c44'
                     shape='circle'
                     dotSize={5}
                     gap={18}

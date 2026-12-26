@@ -53,6 +53,9 @@
     font-family: inherit;
     font-size: var(--font-size-sm);
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .tour-tooltip__skip {
@@ -60,11 +63,12 @@
     border: none;
 
     color: var(--color-text-muted);
-    background: none;
+    background-color: transparent; /* «none» no se puede animar */
 }
 
 .tour-tooltip__skip:hover {
     color: var(--color-text-primary);
+    background-color: var(--color-bg-elevated);
 }
 
 .tour-tooltip__button {

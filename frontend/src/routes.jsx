@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Home } from '@pages/Home';
 import { PackageCapture } from '@pages/PackageCapture';
 import { PackageManipulation } from '@pages/PackageManipulation';
-import TopologyBuilder from '@pages/TopologyBuilder';
+import { TopologyBuilder } from '@pages/TopologyBuilder';
 import NotFound from '@pages/NotFound';
 
 /**

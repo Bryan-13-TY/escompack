@@ -134,6 +134,13 @@
 
 .forward-dialog__refresh {
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
+}
+
+.forward-dialog__refresh:hover:enabled {
+    background-color: var(--color-bg-highlight);
 }
 
 .forward-dialog__field select:hover:enabled,
@@ -157,9 +164,19 @@
     display: flex;
     align-items: center;
     gap: var(--space-sm);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    margin: calc(-1 * var(--space-xs)) calc(-1 * var(--space-sm)); /* el resaltado no mueve el contenido */
 
     font-size: var(--font-size-sm);
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
+}
+
+.forward-dialog__choice:hover {
+    background-color: var(--color-bg-elevated);
 }
 
 .forward-dialog__choice input {

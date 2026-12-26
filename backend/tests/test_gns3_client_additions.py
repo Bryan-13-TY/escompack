@@ -83,3 +83,41 @@ async def test_node_and_link_methods_hit_their_endpoints() -> None:
         ("DELETE", "/v2/projects/p1/nodes/n1"),
     ]
     assert b'"nodes"' in seen[1][2]
+
+
+async def test_project_and_template_methods_hit_their_endpoints() -> None:
+    seen: list[tuple[str, str, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.url.path, request.content))
+        if request.method == "DELETE":
+            return httpx.Response(204)
+        if request.url.path == "/v2/templates":
+            return httpx.Response(200, json=[{"template_id": "t1", "name": "VPCS"}])
+        return httpx.Response(201, json={"project_id": "p1", "node_id": "n1"})
+
+    async with _client(handler) as client:
+        templates = await client.list_templates()
+        project = await client.create_project("Red")
+        node = await client.create_node_from_template("p1", "t1", {"name": "PC1", "x": 1, "y": 2})
+        await client.write_node_file("p1", "n1", "startup.vpc", "set pcname PC1\n")
+        await client.start_nodes("p1")
+        await client.stop_nodes("p1")
+        await client.close_project("p1")
+        await client.delete_project("p1")
+
+    assert templates[0]["name"] == "VPCS"
+    assert (project["project_id"], node["node_id"]) == ("p1", "n1")
+    assert [(method, path) for method, path, _body in seen] == [
+        ("GET", "/v2/templates"),
+        ("POST", "/v2/projects"),
+        ("POST", "/v2/projects/p1/templates/t1"),
+        ("POST", "/v2/projects/p1/nodes/n1/files/startup.vpc"),
+        ("POST", "/v2/projects/p1/nodes/start"),
+        ("POST", "/v2/projects/p1/nodes/stop"),
+        ("POST", "/v2/projects/p1/close"),
+        ("DELETE", "/v2/projects/p1"),
+    ]
+    assert seen[1][2] == b'{"name":"Red"}'
+    assert b'"name":"PC1"' in seen[2][2]
+    assert seen[3][2] == b"set pcname PC1\n"

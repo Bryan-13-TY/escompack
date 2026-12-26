@@ -16,6 +16,13 @@ from app.services.forwarding import (
 )
 from app.services.gns3_client import Gns3Error
 from app.services.injector_client import InjectorError, InjectorUnavailableError
+from app.services.topology_deploy import (
+    DeployBusyError,
+    DeployNotFoundError,
+    InvalidTopologyError,
+    MissingTemplateError,
+    TopologyDeployError,
+)
 from app.services.manipulation import (
     CaptureFileError,
     CaptureNotFoundError,
@@ -64,12 +71,20 @@ _STATUS_BY_FORWARDING_ERROR: dict[type[ForwardingError], int] = {
     ForwardingBusyError: status.HTTP_409_CONFLICT,
 }
 
+_STATUS_BY_DEPLOY_ERROR: dict[type[TopologyDeployError], int] = {
+    InvalidTopologyError: 422,
+    MissingTemplateError: status.HTTP_409_CONFLICT,
+    DeployBusyError: status.HTTP_409_CONFLICT,
+    DeployNotFoundError: status.HTTP_404_NOT_FOUND,
+}
+
 
 def register_error_handlers(app: FastAPI) -> None:
     """Registra los manejadores de errores de dominio.
 
     Cubre `TopologyError`, `Gns3Error`, `ManipulationError`,
-    `UnsupportedLinkTypeError`, `ForwardingError` e `InjectorError`.
+    `UnsupportedLinkTypeError`, `ForwardingError`, `InjectorError` y
+    `TopologyDeployError`.
 
     Ambos responden con `{"detail": "<mensaje>"}`, el mismo formato que
     `HTTPException`, para que el frontend los trate igual.
@@ -123,6 +138,13 @@ def register_error_handlers(app: FastAPI) -> None:
             if isinstance(error, InjectorUnavailableError)
             else status.HTTP_502_BAD_GATEWAY
         )
+        return JSONResponse({"detail": str(error)}, status_code=code)
+
+    @app.exception_handler(TopologyDeployError)
+    async def handle_deploy_error(
+        _request: Request, error: TopologyDeployError
+    ) -> JSONResponse:
+        code = _STATUS_BY_DEPLOY_ERROR.get(type(error), status.HTTP_400_BAD_REQUEST)
         return JSONResponse({"detail": str(error)}, status_code=code)
 
     @app.exception_handler(Gns3Error)

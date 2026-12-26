@@ -5,7 +5,9 @@ import './CapturePanel.css';
 
 /**
  * Componente que renderiza un panel con header (icono y título) para
- * las secciones de la vista de captura de paquetes.
+ * las secciones de las vistas de trabajo: Captura, Manipulación y
+ * Construcción de topologías. Conserva el nombre y las clases
+ * `capture-panel` de cuando solo lo usaba Captura.
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {string} props.title - Título del panel.

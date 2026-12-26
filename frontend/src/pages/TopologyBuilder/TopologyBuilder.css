@@ -1,0 +1,78 @@
+.topology-builder {
+    isolation: isolate; /* crea un contexto de apilamiento propio */
+}
+
+.topology-builder__background {
+    position: fixed; /* cubre la pantalla aunque se haga scroll */
+    inset: 0;
+    z-index: -1; /* detrás del contenido, pero dentro de .topology-builder */
+}
+
+.topology-builder__workspace {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+}
+
+/* mismos márgenes que Manipulación */
+@media (max-width: 720px) {
+    .topology-builder__workspace {
+        padding: 4rem 1.5rem;
+    }
+}
+
+@media (min-width: 721px) and (max-width: 1320px) {
+    .topology-builder__workspace {
+        padding: 2rem 5%;
+    }
+}
+
+@media (min-width: 1320px) {
+    .topology-builder__workspace {
+        padding: 2rem 8%;
+    }
+}
+
+/* deja libre el espacio del header flotante, en todos los tamaños */
+.topology-builder__workspace {
+    padding-top: calc(var(--header-space) + var(--space-xl));
+}
+
+/* indicadores en el header de los paneles «Texto» y «Diagrama» */
+.topology-builder__counts,
+.topology-builder__name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.topology-builder__name {
+    overflow: hidden;
+    max-width: 100%;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* texto a la izquierda y diagrama a la derecha; se apilan en pantallas pequeñas */
+.topology-builder__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-xl);
+}
+
+@media (min-width: 1100px) {
+    .topology-builder__grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.topology-builder__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    min-width: 0;
+}

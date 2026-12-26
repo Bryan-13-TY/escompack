@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 
-import Beams from '@components/Beams';
+import Silk from '@/components/Silk';
 import Button from '@components/Button';
 import Gns3Status from '@components/Gns3Status';
 
@@ -19,13 +19,20 @@ function HomeHeader() {
     return (
         <header className='home-header'>
             <div className='home-header__background'>
-                <Beams
+                <Silk
                     color="#0080d0"
-                    beamWidth={140}
-                    rotation={30}
-                    speed={1}
-                    glow={0.6}
-                    opacity={0.3}
+                    sheenColor="#dedede"
+                    speed={4}
+                    scale={1}
+                    rotation={0}
+                    sheen={0}
+                    depth={0.65}
+                    glow={0}
+                    noiseIntensity={5}
+                    mouseInteraction={false}
+                    clickRipple={false}
+                    intro
+                    fade={1}
                 />
             </div>
             <div className='home-header__content'>
@@ -33,10 +40,10 @@ function HomeHeader() {
                     Bienvenido a <span className='home-header__title-accent'>ESCOM</span>Pack
                 </h1>
                 <p className='home-header__description'>
-                    Una aplicación web para la captura y manipulación de paquetes de red
+                    Una aplicación web para la captura y manipulación de paquetes de red.
                 </p>
                 <p className='home-header__summary'>
-                    Captura y manipula paquetes de red, y expórtalos para su posterior análisis en formato .pcap.
+                    Captura y manipula paquetes de red, expórtalos en formato .pcap para su posterior análisis.
                 </p>
                 <div className='home-header__actions'>
                     <Button
@@ -44,7 +51,7 @@ function HomeHeader() {
                         rol='start_capture'
                         animation='right'
                         onClick={() => navigate('/capture')}
-                        background_color='highlight'
+                        background_color='elevated'
                     />
                     <Button
                         buttonText='Ver capturas guardadas'

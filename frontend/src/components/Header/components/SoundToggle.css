@@ -9,6 +9,9 @@
     cursor: pointer;
 
     background-color: transparent;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .sound-toggle:hover {

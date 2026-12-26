@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { faTable } from '@fortawesome/free-solid-svg-icons';
 
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import CapturePanel from '@components/CapturePanel';
 
 import './PacketsTable.css';
 

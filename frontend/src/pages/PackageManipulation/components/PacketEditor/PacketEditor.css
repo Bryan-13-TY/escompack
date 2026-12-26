@@ -54,6 +54,9 @@
     background-color: var(--color-bg-elevated);
 
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .packet-editor__fold-button:hover:not(:disabled) {
@@ -138,7 +141,7 @@
     background-color: var(--color-bg-elevated);
 
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.5s ease; /* transform: el :active, como en Button */
 }
 
 .packet-editor__reset:hover {
@@ -162,19 +165,24 @@
     align-items: center;
     align-self: flex-start;
     gap: var(--space-sm);
-    padding: var(--space-xs) 0;
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    margin: 0 calc(-1 * var(--space-xs)); /* el resaltado no mueve el texto */
 
     color: var(--color-accent-border);
     font-family: inherit;
     font-size: var(--font-size-sm);
 
-    background: none;
+    background-color: transparent;
 
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .packet-editor__hex-toggle:hover {
-    text-decoration: underline;
+    background-color: var(--color-bg-elevated);
 }
 
 .packet-editor__hex-toggle:focus-visible {

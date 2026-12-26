@@ -59,6 +59,9 @@
     color: var(--color-accent);
     background: none;
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .gns3-status__retry:hover:enabled {

@@ -24,10 +24,13 @@ function getErrorMessage(error) {
  * enlaces; si está cerrado, expone `openSelectedProject` para que el
  * usuario lo abra con un botón (nunca se abre solo).
  *
+ * @param {string|null} [initialProjectId] - Proyecto que se elige solo al
+ *     cargar la lista, si existe (p. ej. el que acaba de crear el
+ *     constructor de topologías, que llega en `?project=`).
  * @example
  * const { projects, selectProject, canCapture } = useTopology();
  */
-export function useTopology() {
+export function useTopology(initialProjectId = null) {
     const [projects, setProjects] = useState([]);
     const [links, setLinks] = useState([]);
     const [projectId, setProjectId] = useState('');
@@ -42,29 +45,12 @@ export function useTopology() {
     // Proyecto elegido ahora mismo, para leerlo después de un `await` y
     // para que `refreshLinks` sea estable.
     const projectIdRef = useRef('');
+    // Proyecto por elegir al cargar la lista; se usa una sola vez.
+    const initialProjectRef = useRef(initialProjectId);
 
     const selectedProject = projects.find((project) => project.project_id === projectId);
     const selectedLink = links.find((link) => link.link_id === linkId);
     const projectIsClosed = selectedProject?.status === 'closed';
-
-    /** Pide los proyectos; quien la llama prepara `loadingProjects`. */
-    const fetchProjects = useCallback(() => (
-        axios.get(`${GNS3_API}/projects`)
-            .then(({ data }) => setProjects(data))
-            .catch((err) => setError(getErrorMessage(err)))
-            .finally(() => setLoadingProjects(false))
-    ), []);
-
-    useEffect(() => {
-        fetchProjects();
-    }, [fetchProjects]);
-
-    /** Vuelve a consultar los proyectos. */
-    const reloadProjects = useCallback(() => {
-        setLoadingProjects(true);
-        setError(null);
-        fetchProjects();
-    }, [fetchProjects]);
 
     /**
      * Carga los enlaces de un proyecto abierto.
@@ -88,6 +74,33 @@ export function useTopology() {
             if (request === linksRequestRef.current) setLoadingLinks(false);
         }
     }, []);
+
+    /** Pide los proyectos; quien la llama prepara `loadingProjects`. */
+    const fetchProjects = useCallback(() => (
+        axios.get(`${GNS3_API}/projects`)
+            .then(({ data }) => {
+                setProjects(data);
+                const wanted = data.find((project) => project.project_id === initialProjectRef.current);
+                initialProjectRef.current = null;
+                if (!wanted || projectIdRef.current) return;
+                projectIdRef.current = wanted.project_id;
+                setProjectId(wanted.project_id);
+                if (wanted.status === 'opened') loadLinks(wanted.project_id);
+            })
+            .catch((err) => setError(getErrorMessage(err)))
+            .finally(() => setLoadingProjects(false))
+    ), [loadLinks]);
+
+    useEffect(() => {
+        fetchProjects();
+    }, [fetchProjects]);
+
+    /** Vuelve a consultar los proyectos. */
+    const reloadProjects = useCallback(() => {
+        setLoadingProjects(true);
+        setError(null);
+        fetchProjects();
+    }, [fetchProjects]);
 
     /** Vuelve a consultar los enlaces del proyecto elegido. */
     const refreshLinks = useCallback(() => {
