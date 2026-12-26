@@ -28,6 +28,9 @@
     color: var(--color-text-secondary);
 
     background-color: var(--color-bg-elevated);
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .capture-table__wrapper table tbody tr

@@ -58,7 +58,7 @@
     background-color: var(--color-bg-elevated);
 
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.5s ease;
 }
 
 .packet-list__wrapper tbody tr:hover {
@@ -132,7 +132,7 @@
     background-color: var(--color-bg-surface);
 
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.5s ease; /* transform: el :active, como en Button */
 }
 
 .packet-list__page-btn:hover:not(:disabled) {

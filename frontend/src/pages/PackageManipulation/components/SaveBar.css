@@ -68,6 +68,9 @@
     background-color: transparent;
 
     cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
 }
 
 .save-bar__packet:hover {

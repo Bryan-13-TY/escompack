@@ -72,20 +72,23 @@
 }
 
 .protocol-card__topology-link {
-    padding: 0;
     border: none;
+    border-radius: var(--radius-sm);
+    padding: 2px var(--space-xs);
+    margin: -2px calc(-1 * var(--space-xs)); /* el resaltado no mueve el texto */
 
     font-family: inherit;
     font-size: inherit;
     color: var(--color-accent);
-    background: none;
+    background-color: transparent;
     cursor: pointer;
 
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, background-color 0.5s ease; /* misma transición de fondo que las tarjetas de operación */
 }
 
 .protocol-card__topology-link:hover {
     color: var(--color-accent-hover);
+    background-color: var(--color-bg-elevated);
 }
 
 .protocol-card__topology-link:focus-visible {

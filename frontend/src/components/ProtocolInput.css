@@ -30,7 +30,7 @@
 
     background-color: var(--color-bg-elevated);
 
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.5s ease, border-color 0.2s ease;
 }
 
 /* los iconos sin seleccionar se atenúan para que resalte el elegido */
@@ -43,8 +43,11 @@
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
+/* bordes como los campos de los formularios (FieldInput de Manipulación) */
 .protocol-input:hover
 .protocol-input__content {
+    border-color: var(--color-border-strong);
+
     background-color: var(--color-bg-highlight);
 }
 
@@ -57,8 +60,10 @@
 }
 
 .protocol-input--selected
+.protocol-input__content,
+.protocol-input--selected:hover
 .protocol-input__content {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-border);
 
     color: var(--color-text-strong);
     font-weight: bold;

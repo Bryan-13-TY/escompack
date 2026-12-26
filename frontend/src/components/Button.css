@@ -12,6 +12,10 @@
     cursor: pointer;
 
     background-color: var(--color-bg-chrome);
+
+    /* en la regla base (y no en :hover) para que también anime al salir;
+       el fondo, con la misma transición que las tarjetas de operación */
+    transition: transform 0.2s ease, background-color 0.5s ease;
 }
 
 .custom-btn__icon {
@@ -29,10 +33,6 @@
     flex: 1; /* centra el texto si el botón se estira */
     align-self: center;
     padding: var(--space-md);
-}
-
-.custom-btn:hover:enabled {
-    transition: transform 0.2s ease;
 }
 
 .custom-btn:active:enabled {

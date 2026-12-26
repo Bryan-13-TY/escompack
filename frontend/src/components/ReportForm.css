@@ -22,6 +22,8 @@
     font-size: var(--font-size-sm);
 
     background-color: var(--color-bg-surface);
+
+    transition: border-color 0.2s ease;
 }
 
 .report-form__field textarea {
@@ -32,9 +34,17 @@
     color: var(--color-text-muted);
 }
 
+/* mismo comportamiento que los campos de Manipulación (FieldInput) */
 .report-form__field select:hover,
 .report-form__field textarea:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-border-strong);
+}
+
+/* :focus en el select: Chrome no le aplica :focus-visible al abrirlo con clic */
+.report-form__field select:focus,
+.report-form__field textarea:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
 .report-form__actions {
