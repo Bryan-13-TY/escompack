@@ -1,0 +1,110 @@
+.topology-preview {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-md);
+
+    font-family: var(--font-family-base);
+
+    background-color: var(--color-bg-surface); /* un tono sobre el panel, como el contenido de Captura y Manipulación */
+    transition: opacity 0.2s ease;
+}
+
+/* el texto cambió y el análisis nuevo aún no llega */
+.topology-preview--stale {
+    opacity: 0.6;
+}
+
+.topology-preview--empty {
+    justify-content: center;
+    align-items: center;
+    min-height: 20rem;
+
+    color: var(--color-text-muted);
+}
+
+.topology-preview__canvas {
+    width: 100%;
+    height: auto;
+    max-height: 32rem;
+}
+
+.topology-preview__link line {
+    stroke: var(--color-border-strong);
+    stroke-width: 3;
+}
+
+.topology-preview__port,
+.topology-preview__network,
+.topology-preview__name,
+.topology-preview__address {
+    text-anchor: middle;
+    /* contorno del color del fondo: el texto se lee aunque cruce un enlace */
+    paint-order: stroke;
+    stroke: var(--color-bg-surface); /* = fondo del diagrama */
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.topology-preview__port {
+    font-size: 12px;
+    fill: var(--color-text-muted);
+}
+
+.topology-preview__network {
+    font-size: 13px;
+    fill: var(--color-accent-border);
+}
+
+.topology-preview__name {
+    font-size: 15px;
+    font-weight: bold;
+    fill: var(--color-text-primary);
+}
+
+.topology-preview__address {
+    font-size: 12px;
+    fill: var(--color-text-secondary);
+}
+
+.topology-preview__node {
+    cursor: pointer;
+    outline: none;
+}
+
+.topology-preview__node circle {
+    stroke-width: 3;
+    fill: var(--color-bg-elevated);
+    transition: fill 0.5s ease; /* como el fondo de las tarjetas de operación */
+}
+
+.topology-preview__node svg {
+    color: var(--color-text-primary);
+}
+
+.topology-preview__node:hover circle,
+.topology-preview__node:focus-visible circle {
+    fill: var(--color-bg-highlight);
+}
+
+.topology-preview__node--router circle {
+    stroke: var(--color-accent);
+}
+
+.topology-preview__node--switch circle,
+.topology-preview__node--hub circle {
+    stroke: var(--color-warning);
+}
+
+.topology-preview__node--pc circle {
+    stroke: var(--color-success);
+}
+
+.topology-preview__caption {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+}

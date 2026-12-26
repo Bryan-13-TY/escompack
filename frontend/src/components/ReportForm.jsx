@@ -64,7 +64,7 @@ function ReportForm() {
                 />
             </div>
             <div className='report-form__actions'>
-                <Button buttonText='Preparar correo' type='submit' animation='right' />
+                <Button buttonText='Preparar correo' type='submit' animation='right' background_color='elevated' />
                 <p className='report-form__note' role='status'>
                     {wasOpened
                         ? <>Envía el reporte desde tu correo. Si no se abrió, escribe a <span>{CONTACT_EMAIL}</span></>

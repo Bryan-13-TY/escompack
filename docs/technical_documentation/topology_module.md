@@ -6,8 +6,8 @@ la valida, la dibuja y la crea en GNS3 cableada y configurada.
 
 **Estado:** diseño aprobado el 24 de diciembre de 2026. Están terminadas
 la fase 1 (lenguaje, validación, configuraciones, disposición y
-`POST /parse`) y la fase 2 (despliegue en GNS3, probado contra GNS3 real).
-Faltan el frontend y la IA. Ver [Avance](#avance).
+`POST /parse`), la fase 2 (despliegue en GNS3, probado contra GNS3 real) y
+la fase 3 (la vista `/topology`). Falta la IA. Ver [Avance](#avance).
 
 ## 1. Decisiones de diseño
 
@@ -236,7 +236,40 @@ y 2 PC):
 - PC1 alcanzó a PC2 a través de los dos routers (TTL 62);
 - cancelar a mitad de la creación borró el proyecto.
 
-## 9. Pruebas
+## 9. Frontend (`frontend/src/pages/TopologyBuilder/`)
+
+```
+TopologyBuilder            las dos columnas de paneles (CapturePanel: header con icono y título)
+ ├─ TopologyHeader         «Módulo de Construcción de topologías» y plantillas
+ ├─ TopologyEditor         texto con números de línea y marcas por gravedad
+ ├─ BuilderIssues          problemas; cada uno lleva a su línea
+ ├─ LanguageHelp           referencia del lenguaje, plegada
+ ├─ TopologyPreview        diagrama SVG con las posiciones del backend
+ ├─ DeployPanel            «Crear en GNS3», avance, cancelar, «Ir a Captura»
+ └─ DeviceConfigs          configuración de cada equipo (solo sin errores)
+```
+
+| Hook o módulo | Qué hace |
+|---|---|
+| `useTopologyDraft` | El texto, guardado en `localStorage` (`escompack.topologyDraft`): sobrevive a recargar o salir, así que no se pide confirmación al irse. La primera vez empieza con la plantilla «Dos VPCS» |
+| `useTopologyAnalysis` | `POST /parse` 300 ms después de la última tecla (*debounce*), cancelando la petición anterior. Guarda la respuesta con su texto y deriva `isCurrent`; mientras llega la nueva, conserva la anterior (el diagrama se atenúa) |
+| `useDeployJob` | Igual que `useForwardJob`: retoma el despliegue en curso (`/deployments/current`), sondea cada 500 ms con una petición a la vez, lanza y cancela; suena al terminar o fallar |
+| `templates.js` | Cinco plantillas: las dos topologías de la guía de captura ya configuradas, dos LAN con OSPF, tres PC en un hub y rutas estáticas. Reemplazar un texto propio pide confirmación |
+| `issues.js` | Cuenta los problemas por gravedad para el resumen |
+
+- **Editor:** área de texto sin dependencias. Las líneas no se ajustan
+  (`wrap='off'`) para que cada número quede a la altura de su línea, y el
+  margen se desplaza con el texto. Expone `focusLine(n)` por `ref`: lo usan
+  la lista de problemas y el diagrama (clic en un equipo → su declaración).
+- **Diagrama:** iconos por tipo, nombre e IP bajo cada equipo, el puerto en
+  cada extremo de un enlace y la red de cada segmento una sola vez. Se
+  escala para caber; las posiciones son las que tendrán los nodos en GNS3.
+- **«Crear en GNS3»:** solo se habilita si el análisis es del texto actual
+  y no tiene errores. Al terminar, «Ir a Captura» navega a
+  `/capture?project=<id>`: Captura (`useTopology(initialProjectId)`) deja
+  elegido ese proyecto y carga sus enlaces.
+
+## 10. Pruebas
 
 `backend/tests/test_topology_builder.py` cubre:
 - el catálogo y las formas de escribir un puerto;
@@ -258,11 +291,19 @@ registra cada llamada y puede fallar o esperar en cualquiera:
 - la cancelación, incluida la que llega durante el borrado;
 - la API.
 
+La vista se probó en jsdom contra el backend real (37 comprobaciones):
+- análisis de la plantilla inicial, errores al escribir y marcas en el
+  margen;
+- ir a la línea desde un problema y desde el diagrama;
+- plantillas, con y sin confirmación;
+- un despliegue real hasta «Ir a Captura», con el proyecto ya elegido y su
+  enlace listado.
+
 ## Avance
 
 | Fase | Estado |
 |---|---|
 | 1. Lenguaje, validación, configuraciones, disposición y `POST /parse` | Hecho (120 pruebas) |
 | 2. Despliegue en GNS3 (proyecto, nodos, configs, enlaces, inicio; borrado si falla) | Hecho (28 pruebas, más 1 del cliente de GNS3) |
-| 3. Frontend en `/topology`: editor, vista previa, plantillas y despliegue | Pendiente |
+| 3. Frontend en `/topology`: editor, vista previa, plantillas y despliegue | Hecho (37 comprobaciones en jsdom, con un despliegue real) |
 | 4. IA que escribe el lenguaje | Pendiente (falta decidir proveedor y clave) |

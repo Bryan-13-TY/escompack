@@ -41,8 +41,8 @@ function HomeOperationCards() {
                 <OperationCard
                     icon={faNetworkWired}
                     title='Construir Topología'
-                    description='Construye y diseña tu propia topología GNS3 remotamente.'
-                    comingSoon
+                    description='Describe tu topología con un lenguaje sencillo y créala en GNS3 ya cableada y configurada.'
+                    pageLink='/topology'
                 />
             </div>
         </section>

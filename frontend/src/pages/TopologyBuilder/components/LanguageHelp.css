@@ -1,0 +1,99 @@
+/* mismo aspecto que CapturePanel; el header es el <summary> */
+.language-help {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden; /* recorta el header en las esquinas */
+
+    font-family: var(--font-family-base);
+
+    background-color: var(--color-bg-base);
+}
+
+.language-help__summary {
+    display: flex;
+    justify-content: space-between; /* título y flecha a los extremos */
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-xl);
+    list-style: none; /* sin el triángulo del navegador */
+    cursor: pointer;
+
+    color: var(--color-accent);
+
+    background-color: var(--color-bg-chrome);
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: background-color 0.5s ease;
+}
+
+.language-help__summary:hover {
+    background-color: var(--color-bg-base);
+}
+
+.language-help__summary::-webkit-details-marker {
+    display: none;
+}
+
+.language-help__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.language-help__title {
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+}
+
+.language-help__chevron {
+    transition: transform 0.2s ease;
+}
+
+.language-help[open] .language-help__chevron {
+    transform: rotate(180deg);
+}
+
+/* recuadro como el formulario de Captura; el margen hace de cuerpo del panel */
+.language-help__body {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin: var(--space-xl);
+    padding: var(--space-2xl);
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+
+    background-color: var(--color-bg-surface);
+}
+
+.language-help__body p {
+    margin: 0;
+}
+
+.language-help__body code {
+    color: var(--color-accent-border);
+}
+
+.language-help__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.language-help__table th,
+.language-help__table td {
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-xs) var(--space-sm);
+
+    text-align: left;
+    vertical-align: top;
+}
+
+.language-help__table th {
+    color: var(--color-text-muted);
+    font-weight: normal;
+}

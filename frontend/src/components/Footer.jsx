@@ -43,7 +43,7 @@ function Footer() {
 
             <div className='application-footer__bottom'>
                 <div className='application-footer__version'>
-                    <p>© 2026 ESCOMPack</p>
+                    <p>© 2027 ESCOMPack</p>
                     <span>{APP_VERSION}</span>
                 </div>
                 <SocialLinks

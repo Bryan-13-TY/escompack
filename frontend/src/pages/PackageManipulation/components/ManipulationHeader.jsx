@@ -39,6 +39,7 @@ function ManipulationHeader({ onOpenFilter, onStartTour, disableTour = false }) 
                         rol='apply_filter'
                         position='before'
                         onClick={onOpenFilter}
+                        background_color='elevated'
                     />
                 </div>
             </div>
