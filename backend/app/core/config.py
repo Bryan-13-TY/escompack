@@ -32,6 +32,10 @@ class AppSettings(BaseSettings):
     #: Segundos de espera tras arrancar el Cloud, para que uBridge abra el túnel.
     forwarding_settle_seconds: float = 1.0
 
+    # Constructor de topologías (ver ``app.services.topology_builder``).
+    #: Routers por topología: cada c7200 ocupa 512 MB de RAM en la GNS3 VM.
+    topology_max_routers: int = 6
+
 
 @cache
 def get_app_settings() -> AppSettings:

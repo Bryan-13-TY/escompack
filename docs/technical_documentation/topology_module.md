@@ -1,0 +1,199 @@
+# Módulo de construcción de topologías
+
+Especificación del módulo que crea topologías de GNS3 a partir de un
+**lenguaje descriptivo**: el alumno escribe la red como texto, la aplicación
+la valida, la dibuja y la crea en GNS3 cableada y configurada.
+
+**Estado:** diseño aprobado el 24 de diciembre de 2026. La fase 1 (lenguaje,
+validación, configuraciones, disposición y `POST /parse`) está terminada;
+falta el despliegue en GNS3, el frontend y la IA. Ver [Avance](#avance).
+
+## 1. Decisiones de diseño
+
+El profesor propuso tres formas: un editor visual, un lenguaje descriptivo
+o delegar la creación a una IA, siempre limitadas a los equipos instalados
+en GNS3.
+
+| # | Decisión |
+|---|---|
+| 1 | Núcleo: **lenguaje descriptivo** con vista previa del diagrama. Un editor visual repetiría lo que ya hace GNS3. |
+| 2 | La **IA** llega después y **escribe el mismo lenguaje**: el alumno revisa el texto y lo despliega. Nunca crea nada por su cuenta, y la validación garantiza que solo use los equipos instalados. |
+| 3 | La topología se crea **cableada y configurada**: IP, OSPF, rutas estáticas y multicast (PIM, IGMP, MSDP). |
+| 4 | Cada despliegue crea un **proyecto nuevo** en GNS3. |
+| 5 | Hasta **6 routers** por topología (`ESCOMPACK_TOPOLOGY_MAX_ROUTERS`): cada c7200 ocupa 512 MB en la GNS3 VM. Hasta 40 equipos en total. |
+| 6 | El analizador vive solo en el backend; el frontend lo consulta mientras el alumno escribe, como la vista previa de Manipulación. |
+
+## 2. Equipos (`catalog.py`)
+
+| Palabra | Plantilla de GNS3 | Puertos |
+|---|---|---|
+| `router` | `c7200` (IOS 12.4, en la VM) | `f0/0`, `f1/0`, `f1/1`, `f2/0`, `f2/1` (C7200-IO-FE en la ranura 0, PA-2FE-TX en las ranuras 1 y 2) |
+| `switch` | Ethernet switch | `e0` … `e7` |
+| `hub` | Ethernet hub | `e0` … `e7` |
+| `pc` | VPCS | `e0` |
+
+Un puerto se puede escribir corto o largo: `f0/0`, `fa0/0` o
+`FastEthernet0/0`; `e3`, `eth3` o `Ethernet3`. Cada puerto guarda el
+adaptador y el número con que GNS3 lo identifica en un enlace.
+
+## 3. El lenguaje (`parser.py`)
+
+Una instrucción por línea, en cualquier orden; `#` empieza un comentario.
+Las palabras clave no distinguen mayúsculas ni acentos. Los nombres de los
+equipos empiezan con letra, usan letras, números, `-` o `_` (hasta 20) y no
+pueden ser palabras del lenguaje. Se comparan sin distinguir mayúsculas.
+
+| Instrucción | Ejemplo | Qué hace |
+|---|---|---|
+| `topologia "Nombre"` | `topologia "Multicast"` | Nombre del proyecto (opcional, una vez) |
+| `router\|switch\|hub\|pc NOMBRE…` | `pc PC1 PC2` | Declara equipos |
+| `EQUIPO [PUERTO] -- EQUIPO [PUERTO]` | `R1 f0/0 -- SW1` | Un cable; sin puerto se usa el primero libre |
+| `ip EQUIPO [PUERTO] DIR/PREFIJO [gw PUERTA]` | `ip PC1 192.168.1.1/24 gw 192.168.1.254` | IP de una interfaz; el puerto es obligatorio en un router, y `gw` solo vale en una PC |
+| `ruta ROUTER RED/PREFIJO via SALTO` | `ruta R1 0.0.0.0/0 via 10.0.12.2` | Ruta estática |
+| `ROUTER ospf` | `R1 ospf` | OSPF (proceso 1, área 0) en todas sus interfaces con IP |
+| `ROUTER multicast` | `R1 multicast` | `ip multicast-routing` y PIM *sparse-dense* en sus interfaces con IP |
+| `ROUTER igmp-join GRUPO [PUERTO]` | `R2 igmp-join 239.1.1.1` | Une el router a un grupo (por omisión, desde su primera interfaz con IP) |
+| `ROUTER msdp ROUTER` | `R1 msdp R2` | Pares MSDP; configura **los dos** routers |
+
+Ejemplo completo:
+
+```
+topologia "Multicast con dos LAN"
+
+router R1
+router R2
+switch SW1
+pc PC1
+pc PC2
+
+R1 f0/0 -- R2 f0/0
+R1 f1/0 -- SW1 e0
+PC1 e0  -- SW1 e1
+R2 f1/0 -- PC2 e0
+
+ip R1 f0/0 10.0.12.1/24
+ip R2 f0/0 10.0.12.2/24
+ip R1 f1/0 192.168.1.254/24
+ip R2 f1/0 192.168.2.254/24
+ip PC1 192.168.1.1/24 gw 192.168.1.254
+ip PC2 192.168.2.1/24 gw 192.168.2.254
+
+R1 ospf
+R2 ospf
+R1 multicast
+R2 multicast
+R2 igmp-join 239.1.1.1
+R1 msdp R2
+```
+
+Una línea mal formada se reporta y se salta; las demás se siguen leyendo,
+para mostrar todos los problemas a la vez. Si una palabra parece una errata
+se sugiere la correcta («¿Quisiste decir «router»?», con `difflib`).
+
+## 4. Validación (`validator.py`)
+
+Mismos tres niveles que Manipulación: **error** (no se puede crear),
+**advertencia** (se crea, pero algo no funcionará como se espera) e
+**información**. Cada problema lleva su línea.
+
+Pasos, en orden:
+
+1. **Equipos:** nombres únicos y límites de routers y de equipos.
+2. **Enlaces:** equipos declarados, nada de un equipo consigo mismo, puertos
+   que existen y que no están ocupados. Primero se reservan los puertos
+   escritos y después se asignan los omitidos, para que un enlace sin
+   puerto no le quite el suyo a otro que sí lo escribió más abajo.
+3. **Segmentos** (dominios de difusión), con **union-find (conjuntos
+   disjuntos)**: un switch o hub une todo lo que tiene conectado; un router
+   o una PC termina el segmento en cada interfaz. Si un enlace entre
+   switches o hubs une dos partes que ya estaban unidas, **cierra un ciclo**
+   y es error, porque los switches de GNS3 no corren STP.
+4. **Direcciones:**
+   - prefijo de /1 a /30;
+   - ni la dirección de red ni la de difusión;
+   - nada multicast ni reservado (0/8, 127/8, 240/4);
+   - sin IP repetidas;
+   - en cada segmento, una sola red;
+   - las interfaces de un router no se enciman (IOS las rechaza);
+   - la misma red en dos segmentos es advertencia;
+   - la puerta de enlace de una PC: dentro de su red y distinta de su IP.
+     Si ningún router del segmento la tiene, es advertencia.
+5. **Funciones:**
+   - solo en routers;
+   - la red de una ruta sin bits de equipo, y el siguiente salto en una red
+     conectada;
+   - grupos IGMP entre 224.0.0.0 y 239.255.255.255, sin 224.0.0.x;
+   - MSDP exige `multicast` en ambos routers y una red compartida.
+6. **Alcance:** si hay más de una red, cada router debe conocerlas todas,
+   ya sea porque está conectado a ellas, por una ruta estática o por OSPF.
+   Con OSPF, un router llega a las redes de los routers OSPF que alcanza
+   por vecinos que comparten un segmento (búsqueda en anchura). Si falta
+   alguna red, es advertencia; una PC sin `gw` es información.
+
+## 5. Configuraciones (`configs.py`)
+
+Solo se generan si no hay errores.
+
+- **Router:** *startup-config* de IOS con `hostname`, `no ip domain-lookup`,
+  las interfaces conectadas o con IP (`no shutdown`), OSPF (`network … area 0`
+  con *wildcard*), `ip route`, `ip msdp peer … connect-source …` y
+  `logging synchronous` en la consola. Con `multicast`, cada interfaz con IP
+  lleva los comandos de la guía de captura: `ip pim sparse-dense-mode`,
+  `ip pim query-interval 1`, `ip igmp query-interval 10` e
+  `ip igmp query-max-response-time 5`.
+- **VPCS:** `set pcname PC1` e `ip 192.168.1.1/24 192.168.1.254`.
+- Switches y hubs no llevan configuración.
+
+## 6. Disposición (`layout.py`)
+
+Algoritmo **dirigido por fuerzas de Fruchterman-Reingold**:
+- los equipos se repelen (k²/d) y los enlaces los atraen (d²/k);
+- una temperatura que baja limita cuánto se mueve cada equipo;
+- una gravedad débil mantiene juntas las partes sueltas.
+
+Es **determinista**: los equipos parten de un círculo en el orden en que se
+declararon y no hay números aleatorios. La distancia ideal entre dos equipos
+enlazados es de 170 px. Las coordenadas (píxeles de GNS3, con el origen en
+el centro) sirven igual para la vista previa y para GNS3. Con 40 equipos,
+el análisis completo tarda alrededor de 0.3 s.
+
+## 7. API (`/api/topology-builder`)
+
+| Método y ruta | Qué hace |
+|---|---|
+| `POST /parse` | Analiza `{"text": "..."}` (hasta 20 000 caracteres). No toca GNS3 |
+| `GET /catalog` | Equipos que se pueden declarar, sus puertos y `max_routers` |
+
+La respuesta de `parse` (`AnalysisOut`) incluye:
+- `name` y `ok`;
+- `issues`: `severity`, `message` y `line`;
+- `devices`: `name`, `kind`, `template`, `line`, `x`, `y`, `interfaces`
+  (`port`, `long_name`, `linked`, `address`, `igmp_groups`), `gateway`,
+  `ospf`, `multicast` y `config`;
+- `links`: `a`, `b` y `line`;
+- `segments`: `network` y `members`.
+
+Un texto con errores responde 200 con `ok: false`; solo un texto demasiado
+largo responde 422. Las funciones son síncronas (cálculo puro), así que
+FastAPI las corre en su grupo de hilos sin bloquear el resto de la API.
+
+## 8. Pruebas
+
+`backend/tests/test_topology_builder.py` cubre:
+- el catálogo y las formas de escribir un puerto;
+- la sintaxis de cada instrucción, con sus errores y sugerencias;
+- union-find;
+- cada regla de validación;
+- las configuraciones generadas (la de R2 del ejemplo, línea por línea,
+  contra la guía de captura);
+- que la disposición sea determinista;
+- los dos endpoints.
+
+## Avance
+
+| Fase | Estado |
+|---|---|
+| 1. Lenguaje, validación, configuraciones, disposición y `POST /parse` | Hecho (120 pruebas) |
+| 2. Despliegue en GNS3 (proyecto, nodos, configs, enlaces, inicio; borrado si falla) | Pendiente |
+| 3. Frontend en `/topology`: editor, vista previa, plantillas y despliegue | Pendiente |
+| 4. IA que escribe el lenguaje | Pendiente (falta decidir proveedor y clave) |

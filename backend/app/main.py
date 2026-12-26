@@ -11,6 +11,7 @@ from app.api.v1.routers import router_capture, router_captures, router_database
 from app.api.v1.routers.forwarding import router_forwarding
 from app.api.v1.routers.manipulation import router_manipulation
 from app.api.v1.routers.topology import router_topology
+from app.api.v1.routers.topology_builder import router_topology_builder
 from app.core.config import get_app_settings
 from app.core.database import capture_collection, client
 from app.services.capture_manager import CaptureManager
@@ -72,4 +73,5 @@ escom_pack.include_router(router=router_captures)
 escom_pack.include_router(router=router_topology)
 escom_pack.include_router(router=router_manipulation)
 escom_pack.include_router(router=router_forwarding)
+escom_pack.include_router(router=router_topology_builder)
 register_error_handlers(escom_pack)
