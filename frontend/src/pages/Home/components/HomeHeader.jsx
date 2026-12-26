@@ -43,7 +43,7 @@ function HomeHeader() {
                     Una aplicación web para la captura y manipulación de paquetes de red.
                 </p>
                 <p className='home-header__summary'>
-                    Captura y manipula paquetes de red , expórtalos en formato .pcap para su posterior análisis.
+                    Captura y manipula paquetes de red, expórtalos en formato .pcap para su posterior análisis.
                 </p>
                 <div className='home-header__actions'>
                     <Button

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import './Silk.css';
 
@@ -245,28 +245,35 @@ const Silk = ({
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
   const settingsRef = useRef(null);
-  settingsRef.current = {
-    speed,
-    scale,
-    color: String(color),
-    sheenColor: String(sheenColor),
-    noiseIntensity: Math.max(0, noiseIntensity),
-    rotation,
-    sheen: Math.max(0, sheen),
-    depth: clamp(depth, 0, 1),
-    glow: Math.max(0, glow),
-    ripple: Math.max(0, ripple),
-    wave: Math.max(0, wave),
-    variation,
-    mouseInteraction,
-    interactionStrength: Math.max(0, interactionStrength),
-    clickRipple,
-    intro,
-    fade: clamp(fade, 0, 1),
-    lightMode,
-    paused,
-    dpr
-  };
+
+  // Los ajustes se copian a la ref después de cada render y no durante él
+  // (regla react-hooks/refs). useLayoutEffect corre antes que los useEffect,
+  // así que el efecto principal y el que despierta la animación los leen ya
+  // al día, también al montarse.
+  useLayoutEffect(() => {
+    settingsRef.current = {
+      speed,
+      scale,
+      color: String(color),
+      sheenColor: String(sheenColor),
+      noiseIntensity: Math.max(0, noiseIntensity),
+      rotation,
+      sheen: Math.max(0, sheen),
+      depth: clamp(depth, 0, 1),
+      glow: Math.max(0, glow),
+      ripple: Math.max(0, ripple),
+      wave: Math.max(0, wave),
+      variation,
+      mouseInteraction,
+      interactionStrength: Math.max(0, interactionStrength),
+      clickRipple,
+      intro,
+      fade: clamp(fade, 0, 1),
+      lightMode,
+      paused,
+      dpr
+    };
+  });
 
   useEffect(() => {
     const container = containerRef.current;
