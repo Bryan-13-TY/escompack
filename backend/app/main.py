@@ -21,6 +21,7 @@ from app.services.gns3_client import Gns3Client, get_gns3_settings
 from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
+from app.services.topology_deploy import DeploySettings, TopologyDeployService
 
 
 @asynccontextmanager
@@ -49,10 +50,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.manipulation_service = manipulation
         app.state.injector = injector
         app.state.forwarding_service = forwarding
+        deployer = TopologyDeployService(
+            gns3,
+            DeploySettings(
+                compute_id=settings.topology_compute_id,
+                max_routers=settings.topology_max_routers,
+            ),
+        )
+        app.state.topology_deploy_service = deployer
         try:
             yield
         finally:
             await forwarding.aclose()
+            await deployer.aclose()
             await manager.shutdown()
     await client.close()
 

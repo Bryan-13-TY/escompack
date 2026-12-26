@@ -4,9 +4,10 @@ Especificación del módulo que crea topologías de GNS3 a partir de un
 **lenguaje descriptivo**: el alumno escribe la red como texto, la aplicación
 la valida, la dibuja y la crea en GNS3 cableada y configurada.
 
-**Estado:** diseño aprobado el 24 de diciembre de 2026. La fase 1 (lenguaje,
-validación, configuraciones, disposición y `POST /parse`) está terminada;
-falta el despliegue en GNS3, el frontend y la IA. Ver [Avance](#avance).
+**Estado:** diseño aprobado el 24 de diciembre de 2026. Están terminadas
+la fase 1 (lenguaje, validación, configuraciones, disposición y
+`POST /parse`) y la fase 2 (despliegue en GNS3, probado contra GNS3 real).
+Faltan el frontend y la IA. Ver [Avance](#avance).
 
 ## 1. Decisiones de diseño
 
@@ -177,7 +178,65 @@ Un texto con errores responde 200 con `ok: false`; solo un texto demasiado
 largo responde 422. Las funciones son síncronas (cálculo puro), así que
 FastAPI las corre en su grupo de hilos sin bloquear el resto de la API.
 
-## 8. Pruebas
+## 8. Despliegue en GNS3 (`services/topology_deploy.py`)
+
+`TopologyDeployService` sigue el mismo patrón que el reenvío: valida todo
+antes de responder, trabaja en segundo plano y deja el estado final hasta
+después de limpiar.
+
+**Antes de responder (202):**
+1. Vuelve a analizar el texto en el servidor; si tiene errores responde 422
+   con el primero («La topología tiene 2 errores (el primero, en la línea
+   9: …)»).
+2. Busca en GNS3 la plantilla de cada tipo de equipo **que se usa** (409 si
+   falta).
+3. Elige el nombre del proyecto: el de `topologia` o «Topología ESCOMPack».
+   Cambia por «-» los caracteres que GNS3 no admite en una carpeta y agrega
+   « (2)», « (3)»… si ya existe.
+
+**En segundo plano**, con avance por pasos (`done` de `total`: nodos,
+configuraciones, enlaces y arranque):
+
+| Estado | Qué hace |
+|---|---|
+| `creating` | Crea el proyecto (GNS3 lo deja abierto); cada nodo desde su plantilla (`POST /projects/{id}/templates/{template}` con `name`, `x`, `y` y `compute_id`); escribe su configuración y crea los enlaces con el adaptador y el puerto del catálogo |
+| `starting` | `POST /projects/{id}/nodes/start` (si `start_nodes`, que es lo predeterminado) |
+| `finished` / `failed` / `cancelled` | Si falla o se cancela, borra el proyecto (detener nodos → cerrar → borrar) y **después** fija el estado. Si no se puede borrar, queda `warning` para borrarlo a mano |
+
+- **Dónde va la configuración:** la *startup-config* del router en
+  `configs/i<dynamips_id>_startup-config.cfg` (el `dynamips_id` viene en
+  las propiedades del nodo creado), y el script de la VPCS en
+  `startup.vpc`. Las dos se escriben con
+  `POST /projects/{id}/nodes/{node}/files/<ruta>`.
+- **`compute_id`:** el de la plantilla si lo fija (el c7200 está en `vm`);
+  si no, `ESCOMPACK_TOPOLOGY_COMPUTE_ID` (`vm`), porque switch, hub y VPCS
+  son integrados y no fijan uno.
+- **Un despliegue a la vez** (409 si hay otro). Cancelar no interrumpe el
+  borrado del proyecto. Al apagar el backend se cancela el que esté en
+  curso.
+
+API:
+
+| Método y ruta | Qué hace |
+|---|---|
+| `POST /deployments` | `{"text": "...", "start_nodes": true}` → 202 con el despliegue |
+| `GET /deployments/current` | El despliegue en curso, o `null` |
+| `GET /deployments/{id}` | Estado: `project_name`, `project_id`, `state`, `step`, `done`, `total`, `error`, `warning`, `created_at`, `finished_at` |
+| `POST /deployments/{id}/cancel` | Cancela y responde cuando ya se borró el proyecto incompleto |
+
+Errores: 422 si el texto tiene errores; 409 si falta una plantilla o ya
+hay un despliegue; 404 si el despliegue no existe; 502 si GNS3 no responde.
+
+**Probado contra GNS3 real** con el ejemplo de la §3 (2 routers, un switch
+y 2 PC):
+- se creó y arrancó en 3.9 s;
+- tras el arranque de IOS, R2 mostró OSPF en FULL con R1, la ruta
+  192.168.1.0/24 aprendida por OSPF, el vecino PIM, la sesión MSDP **Up** y
+  el grupo 239.1.1.1;
+- PC1 alcanzó a PC2 a través de los dos routers (TTL 62);
+- cancelar a mitad de la creación borró el proyecto.
+
+## 9. Pruebas
 
 `backend/tests/test_topology_builder.py` cubre:
 - el catálogo y las formas de escribir un puerto;
@@ -189,11 +248,21 @@ FastAPI las corre en su grupo de hilos sin bloquear el resto de la API.
 - que la disposición sea determinista;
 - los dos endpoints.
 
+`backend/tests/test_topology_deploy.py` cubre, con un GNS3 falso que
+registra cada llamada y puede fallar o esperar en cualquiera:
+- el nombre del proyecto;
+- el orden completo de las llamadas;
+- las plantillas y el `compute_id`;
+- los errores antes de crear;
+- el borrado del proyecto tras un fallo en cada paso;
+- la cancelación, incluida la que llega durante el borrado;
+- la API.
+
 ## Avance
 
 | Fase | Estado |
 |---|---|
 | 1. Lenguaje, validación, configuraciones, disposición y `POST /parse` | Hecho (120 pruebas) |
-| 2. Despliegue en GNS3 (proyecto, nodos, configs, enlaces, inicio; borrado si falla) | Pendiente |
+| 2. Despliegue en GNS3 (proyecto, nodos, configs, enlaces, inicio; borrado si falla) | Hecho (28 pruebas, más 1 del cliente de GNS3) |
 | 3. Frontend en `/topology`: editor, vista previa, plantillas y despliegue | Pendiente |
 | 4. IA que escribe el lenguaje | Pendiente (falta decidir proveedor y clave) |

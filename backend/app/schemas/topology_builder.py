@@ -1,5 +1,8 @@
 """Entrada y salida de la API del constructor de topologías."""
 
+from datetime import datetime
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 from app.services.topology_builder import CATALOG, Analysis, DeviceKind, Severity
@@ -198,3 +201,65 @@ class CatalogOut(BaseModel):
             ],
             max_routers=max_routers,
         )
+
+
+class DeployState(StrEnum):
+    """Etapas de un despliegue en GNS3.
+
+    ``creating`` (proyecto, nodos, configuraciones y enlaces) → ``starting``
+    (arrancar los nodos) → ``finished``, ``failed`` o ``cancelled``. Si falla
+    o se cancela, el proyecto que se creó se borra.
+    """
+
+    CREATING = "creating"
+    STARTING = "starting"
+    FINISHED = "finished"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+    @property
+    def is_final(self) -> bool:
+        """Si el despliegue ya terminó (bien, mal o cancelado)."""
+        return self in {DeployState.FINISHED, DeployState.FAILED, DeployState.CANCELLED}
+
+
+class DeployRequest(BaseModel):
+    """Pedido de crear una topología en GNS3.
+
+    :ivar text: El texto de la topología; se vuelve a analizar en el
+        servidor, así que debe estar libre de errores.
+    :ivar start_nodes: Si se arrancan los nodos al terminar.
+    """
+
+    text: str = Field(max_length=MAX_TEXT_LENGTH)
+    start_nodes: bool = True
+
+
+class DeployJobInfo(BaseModel):
+    """Estado de un despliegue.
+
+    :ivar job_id: Identificador del despliegue.
+    :ivar project_name: Nombre del proyecto en GNS3 (único).
+    :ivar project_id: Identificador del proyecto, en cuanto existe.
+    :ivar state: Etapa en que va.
+    :ivar step: Qué está haciendo, para mostrarlo («Creando R1…»).
+    :ivar done: Pasos terminados.
+    :ivar total: Pasos en total (nodos, configuraciones, enlaces y arranque).
+    :ivar error: Motivo, si falló.
+    :ivar warning: Aviso que no impidió terminar (p. ej. no se pudo borrar
+        el proyecto tras un fallo).
+    :ivar created_at: Cuándo se pidió.
+    :ivar finished_at: Cuándo terminó, o ``None`` si sigue.
+    """
+
+    job_id: str
+    project_name: str
+    project_id: str | None
+    state: DeployState
+    step: str
+    done: int
+    total: int
+    error: str | None
+    warning: str | None
+    created_at: datetime
+    finished_at: datetime | None

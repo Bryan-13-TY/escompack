@@ -11,6 +11,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 DEFAULT_DATA_LINK_TYPE = "DLT_EN10MB"  # Ethernet
 # Abrir un proyecto carga sus nodos y puede tardar más que otras peticiones.
 OPEN_PROJECT_TIMEOUT = 60.0
+#: Arrancar o detener todos los nodos espera a cada uno (varios routers tardan).
+NODES_TIMEOUT = 180.0
 
 
 class Gns3Error(Exception):
@@ -150,6 +152,55 @@ class Gns3Client:
             "POST", f"/projects/{project_id}/links", json={"nodes": endpoints}
         )
         return response.json()
+
+    async def list_templates(self) -> list[dict[str, Any]]:
+        """Lista las plantillas de nodos instaladas (``template_id``, ``name``…)."""
+        response = await self._request("GET", "/templates")
+        return response.json()
+
+    async def create_project(self, name: str) -> dict[str, Any]:
+        """Crea un proyecto vacío; GNS3 lo deja abierto."""
+        response = await self._request("POST", "/projects", json={"name": name})
+        return response.json()
+
+    async def stop_nodes(self, project_id: str) -> None:
+        """Detiene todos los nodos de un proyecto."""
+        await self._request(
+            "POST", f"/projects/{project_id}/nodes/stop", json={}, timeout=NODES_TIMEOUT
+        )
+
+    async def close_project(self, project_id: str) -> None:
+        """Cierra un proyecto abierto."""
+        await self._request("POST", f"/projects/{project_id}/close", json={})
+
+    async def delete_project(self, project_id: str) -> None:
+        """Borra un proyecto con sus archivos (conviene cerrarlo antes)."""
+        await self._request("DELETE", f"/projects/{project_id}")
+
+    async def create_node_from_template(
+        self, project_id: str, template_id: str, placement: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Crea un nodo desde una plantilla (``name``, ``x``, ``y``, ``compute_id``)."""
+        response = await self._request(
+            "POST", f"/projects/{project_id}/templates/{template_id}", json=placement
+        )
+        return response.json()
+
+    async def write_node_file(
+        self, project_id: str, node_id: str, path: str, content: str
+    ) -> None:
+        """Escribe un archivo del nodo, p. ej. su ``startup.vpc`` o *startup-config*."""
+        await self._request(
+            "POST",
+            f"/projects/{project_id}/nodes/{node_id}/files/{path}",
+            content=content.encode(),
+        )
+
+    async def start_nodes(self, project_id: str) -> None:
+        """Arranca todos los nodos de un proyecto."""
+        await self._request(
+            "POST", f"/projects/{project_id}/nodes/start", json={}, timeout=NODES_TIMEOUT
+        )
 
     async def start_capture(
         self,

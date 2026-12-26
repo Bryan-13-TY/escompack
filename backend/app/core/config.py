@@ -35,6 +35,9 @@ class AppSettings(BaseSettings):
     # Constructor de topologías (ver ``app.services.topology_builder``).
     #: Routers por topología: cada c7200 ocupa 512 MB de RAM en la GNS3 VM.
     topology_max_routers: int = 6
+    #: Servidor de GNS3 para switches, hubs y VPCS (las plantillas integradas
+    #: no fijan uno). El c7200 usa el de su plantilla.
+    topology_compute_id: str = "vm"
 
 
 @cache
