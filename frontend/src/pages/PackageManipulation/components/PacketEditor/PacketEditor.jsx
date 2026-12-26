@@ -11,7 +11,7 @@ import {
     faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import CapturePanel from '@components/CapturePanel';
 import LayerTabs from '@pages/PackageManipulation/components/PacketEditor/components/LayerTabs';
 import HeaderCard from '@pages/PackageManipulation/components/PacketEditor/components/HeaderCard';
 import IssueList from '@pages/PackageManipulation/components/PacketEditor/components/IssueList';

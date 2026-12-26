@@ -8,7 +8,7 @@ import {
     faPen,
 } from '@fortawesome/free-solid-svg-icons';
 
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import CapturePanel from '@components/CapturePanel';
 
 import './PacketList.css';
 

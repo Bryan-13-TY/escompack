@@ -10,7 +10,7 @@ import {
 
 import { Header } from '@components/Header';
 import DotGrid from '@components/DotGrid';
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import CapturePanel from '@components/CapturePanel';
 import TopologyHeader from '@pages/TopologyBuilder/components/TopologyHeader';
 import TopologyEditor from '@pages/TopologyBuilder/components/TopologyEditor';
 import TopologyPreview from '@pages/TopologyBuilder/components/TopologyPreview';

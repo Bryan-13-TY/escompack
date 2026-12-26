@@ -5,7 +5,7 @@ import { faGear, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons
 import { PROTOCOLS } from '@constants';
 import Button from '@components/Button';
 import ProtocolInput from '@components/ProtocolInput';
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
+import CapturePanel from '@components/CapturePanel';
 import TopologySelector from '@pages/PackageCapture/components/TopologySelector';
 
 import './CaptureForm.css';

@@ -101,6 +101,17 @@ App
 | `HamburguerMenu` | `components/Header/components/HamburguerMenu.jsx` | Menú hamburguesa para pantallas angostas (hook `useHamburguerMenu`) | `HeaderMain` |
 | `SoundToggle` | `components/Header/components/SoundToggle.jsx` | Silencia o activa los sonidos; al activarlos suena uno para comprobar el volumen | `HeaderMain` |
 | `Footer` | `components/Footer.jsx` | Pie de página con redes y el formulario de reporte. Captura, Manipulación y Topologías no lo llevan | Home |
+| `CapturePanel` | `components/CapturePanel.jsx` | **Panel con header**: icono, título e `indicator` opcional a la derecha. Es el panel de las vistas de trabajo; conserva el nombre de cuando solo lo usaba Captura | `CaptureForm`, `CaptureProgress`, `PacketsTable`, `PacketList`, `PacketEditor`, `TopologyBuilder` |
+
+Uso de `CapturePanel`:
+
+```jsx
+import CapturePanel from '@components/CapturePanel';
+
+<CapturePanel title='Diagrama' icon={faDiagramProject} indicator={<span>…</span>}>
+    …contenido…
+</CapturePanel>
+```
 
 ### Fondos animados (WebGL)
 
@@ -164,28 +175,11 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 |---|---|---|
 | `PackageCapture` | `PackageCapture.jsx` | Vista de Captura. Lee `?project=<id>` para dejar elegido un proyecto (lo usa «Ir a Captura» de Topologías) |
 | `CaptureHeader` | `components/CaptureHeader.jsx` | «Módulo de Captura de paquetes» y el botón «Recorrido guiado» |
-| `CapturePanel` | `components/CapturePanel.jsx` | **Panel con header** (icono, título e `indicator` opcional a la derecha). Es el panel de todas las vistas de trabajo; ver abajo |
 | `CaptureForm` | `components/CaptureForm.jsx` | Formulario: proyecto y enlace (`TopologySelector`), protocolo (`ProtocolInput`), cantidad, iniciar y detener |
 | `TopologySelector` | `components/TopologySelector.jsx` | Selectores de proyecto y enlace de GNS3 con sus avisos; su estado viene de `useTopology` |
 | `CaptureProgress` | `components/CaptureProgress.jsx` | Estado de la captura y barra de avance |
 | `PacketsTable` | `components/PacketsTable.jsx` | Tabla de los paquetes que llegan en tiempo real |
 | `CaptureTour` | `components/CaptureTour.jsx` | Recorrido guiado de la vista (Joyride) |
-
-**`CapturePanel` fuera de Captura.** Aunque vive en Captura, lo importan:
-- `PacketList` y `PacketEditor` (Manipulación);
-- `TopologyBuilder` (Topologías).
-
-Se importa así:
-
-```jsx
-import CapturePanel from '@pages/PackageCapture/components/CapturePanel';
-
-<CapturePanel title='Diagrama' icon={faDiagramProject} indicator={<span>…</span>}>
-    …contenido…
-</CapturePanel>
-```
-
-Está pendiente moverlo a `src/components/`.
 
 ---
 
