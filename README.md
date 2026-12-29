@@ -122,6 +122,8 @@ docker compose up -d --build
 
 Para detenerla, ejecuta `docker compose down`.
 
+Puedes abrir la aplicación en varias pestañas a la vez: por ejemplo, capturar en una mientras manipulas o reenvías en otra. Los límites los pone el servidor, no la pestaña: una sola captura por enlace, un reenvío a la vez y un despliegue de topología a la vez.
+
 ## 🖥️ Módulo de captura de paquetes
 
 <p align="center">
@@ -138,6 +140,15 @@ Para detenerla, ejecuta `docker compose down`.
 6. Consulta la captura guardada en http://localhost:5173/manipulation.
 
 La primera vez que abras la página de captura se inicia un recorrido guiado que explica cada parte. Puedes repetirlo con el botón **Recorrido guiado**.
+
+### Configuración de GNS3
+
+Al empezar una captura, ESCOMPack solo le pide a GNS3 que capture el enlace. La interfaz de GNS3 puede abrir Wireshark en ese momento por su cuenta. Para que no lo haga:
+
+1. En GNS3, ve a **Edit > Preferences > Packet capture** y desmarca **Automatically start the packet capture application**.
+2. Desde entonces, al capturar desde GNS3 (clic derecho en el enlace > **Start capture**), la casilla **Start capture visualization program** aparece desmarcada. Márcala solo si quieres ver esa captura en Wireshark.
+
+Si capturaste antes en un enlace con Wireshark, detén esa captura en GNS3 (clic derecho en el enlace > **Stop capture**) antes de capturar el mismo enlace con ESCOMPack. Si no, aparece como "no disponible". Si en el menú del enlace sigue la opción **Stop Wireshark**, úsala para cerrarlo.
 
 ### Qué muestra la página
 
@@ -266,6 +277,9 @@ El inyector existe porque el Cloud solo acepta datagramas que vengan de un puert
 3. Elige proyecto, nodo y puerto. Los nodos detenidos y los puertos ocupados aparecen deshabilitados.
 4. Elige los paquetes (todos, o «Solo algunos» como `1-3, 7`) y el ritmo (tiempos originales o un intervalo fijo en milisegundos).
 5. Presiona **Reenviar N paquetes** y observa el resultado en GNS3 o con Wireshark en otro enlace.
+
+> [!TIP]
+> Para ver los paquetes que reenvías sin salir de ESCOMPack, abre la aplicación en una segunda pestaña y captura en Captura un enlace por el que pasen (por ejemplo, el que une el nodo que los recibe con otro equipo). Empieza la captura antes de presionar **Reenviar**.
 
 La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página no detiene el reenvío: el botón del resumen sigue mostrando «Reenviando… X/N». Solo hay un reenvío a la vez.
 

@@ -165,8 +165,8 @@ export const PROTOCOL_CARDS = [
         capture: {
             topology: 'routers',
             device: 'R1',
-            command: 'clear ip msdp peer 10.0.12.2',
-            note: 'La sesión se reinicia y los routers vuelven a intercambiar mensajes MSDP. Como MSDP viaja sobre TCP, también aparece al capturar TCP.',
+            command: 'enable\nclear ip msdp peer 10.0.12.2',
+            note: 'clear solo funciona en modo privilegiado (R1#) y enable entra en él; si creaste la topología con ESCOMPack, la consola ya empieza ahí. La sesión se reinicia y los routers vuelven a intercambiar mensajes MSDP. Como MSDP viaja sobre TCP, también aparece al capturar TCP.',
             warning: 'Antes, comprueba con show ip msdp peer que la sesión esté Up. Si no lo está, el reinicio no genera tráfico.',
         },
     },

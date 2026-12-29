@@ -138,7 +138,8 @@ Solo se generan si no hay errores.
 - **Router:** *startup-config* de IOS con `hostname`, `no ip domain-lookup`,
   las interfaces conectadas o con IP (`no shutdown`), OSPF (`network … area 0`
   con *wildcard*), `ip route`, `ip msdp peer … connect-source …` y
-  `logging synchronous` en la consola. Con `multicast`, cada interfaz con IP
+  `privilege level 15` y `logging synchronous` en la consola (entra directo
+  en `R1#`, el modo privilegiado). Con `multicast`, cada interfaz con IP
   lleva los comandos de la guía de captura: `ip pim sparse-dense-mode`,
   `ip pim query-interval 1`, `ip igmp query-interval 10` e
   `ip igmp query-max-response-time 5`.

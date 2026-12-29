@@ -42,6 +42,7 @@ ip R1 f0/0 10.0.12.1/24
 ip R2 f0/0 10.0.12.2/24
 
 # PIM e IGMP llegan solos; MSDP con «clear ip msdp peer 10.0.12.2» en R1
+# (en modo privilegiado, R1#; la consola ya entra en él)
 R1 multicast
 R2 multicast
 R2 igmp-join 239.1.1.1

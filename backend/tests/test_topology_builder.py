@@ -576,6 +576,7 @@ router ospf 1
 ip msdp peer 10.0.12.1 connect-source FastEthernet0/0
 !
 line con 0
+ privilege level 15
  logging synchronous
 !
 end
