@@ -158,9 +158,29 @@ class Gns3Client:
         response = await self._request("GET", "/templates")
         return response.json()
 
-    async def create_project(self, name: str) -> dict[str, Any]:
-        """Crea un proyecto vacío; GNS3 lo deja abierto."""
-        response = await self._request("POST", "/projects", json={"name": name})
+    async def create_project(
+        self, name: str, *, show_interface_labels: bool = False
+    ) -> dict[str, Any]:
+        """Crea un proyecto vacío; GNS3 lo deja abierto.
+
+        :param name: Nombre del proyecto.
+        :param show_interface_labels: Muestra en la interfaz de GNS3 el
+            nombre del puerto en cada extremo de los enlaces (lo mismo que
+            *Show/Hide interface labels* de su barra de herramientas).
+        """
+        body = {"name": name, "show_interface_labels": show_interface_labels}
+        response = await self._request("POST", "/projects", json=body)
+        return response.json()
+
+    async def create_drawing(
+        self, project_id: str, svg: str, x: int, y: int
+    ) -> dict[str, Any]:
+        """Crea un dibujo en el lienzo, p. ej. una nota (un SVG con ``<text>``)."""
+        response = await self._request(
+            "POST",
+            f"/projects/{project_id}/drawings",
+            json={"svg": svg, "x": x, "y": y, "z": 1},
+        )
         return response.json()
 
     async def stop_nodes(self, project_id: str) -> None:

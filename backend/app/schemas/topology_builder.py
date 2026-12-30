@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Annotated
 
 from pydantic import BaseModel, Field
 
@@ -10,15 +11,37 @@ from app.services.topology_builder.model import Device, Endpoint, Interface
 
 #: Tope del texto: sobra para 40 equipos con sus enlaces y direcciones.
 MAX_TEXT_LENGTH = 20_000
+#: Tope de equipos con posición fija (los que admite una topología, con holgura).
+MAX_POSITIONS = 100
+#: Tope de una coordenada, en píxeles de GNS3 (el lienzo es mucho menor).
+MAX_COORDINATE = 20_000
+
+
+class Point(BaseModel):
+    """Posición de un equipo en el lienzo (píxeles de GNS3, origen al centro)."""
+
+    x: int = Field(ge=-MAX_COORDINATE, le=MAX_COORDINATE)
+    y: int = Field(ge=-MAX_COORDINATE, le=MAX_COORDINATE)
+
+
+Positions = Annotated[dict[str, Point], Field(max_length=MAX_POSITIONS)]
+
+
+def as_tuples(positions: dict[str, Point]) -> dict[str, tuple[int, int]]:
+    """Las posiciones como pares ``(x, y)``, como las recibe ``analyze``."""
+    return {name: (point.x, point.y) for name, point in positions.items()}
 
 
 class BuilderRequest(BaseModel):
     """Texto de una topología.
 
     :ivar text: Lo que escribió el alumno en el lenguaje de topologías.
+    :ivar positions: Equipos que acomodó a mano en el diagrama, por nombre;
+        no se mueven (los nombres que no existen se ignoran).
     """
 
     text: str = Field(max_length=MAX_TEXT_LENGTH)
+    positions: Positions = {}
 
 
 class IssueOut(BaseModel):
@@ -229,10 +252,12 @@ class DeployRequest(BaseModel):
     :ivar text: El texto de la topología; se vuelve a analizar en el
         servidor, así que debe estar libre de errores.
     :ivar start_nodes: Si se arrancan los nodos al terminar.
+    :ivar positions: Equipos acomodados a mano, como en :class:`BuilderRequest`.
     """
 
     text: str = Field(max_length=MAX_TEXT_LENGTH)
     start_nodes: bool = True
+    positions: Positions = {}
 
 
 class DeployJobInfo(BaseModel):

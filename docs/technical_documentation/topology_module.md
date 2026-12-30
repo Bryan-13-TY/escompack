@@ -159,11 +159,18 @@ enlazados es de 170 px. Las coordenadas (píxeles de GNS3, con el origen en
 el centro) sirven igual para la vista previa y para GNS3. Con 40 equipos,
 el análisis completo tarda alrededor de 0.3 s.
 
+**Equipos fijos** (`place(topology, fixed)`): los que el alumno acomodó en
+el diagrama ampliado llegan como `positions` y no se mueven; siguen
+empujando y atrayendo a los demás, pero no reciben fuerza. Los libres
+parten de un círculo alrededor del centroide de los fijos y la gravedad
+tira hacia ese centroide. Con algún equipo fijo no se recentra el dibujo.
+Los nombres que no existen se ignoran.
+
 ## 7. API (`/api/topology-builder`)
 
 | Método y ruta | Qué hace |
 |---|---|
-| `POST /parse` | Analiza `{"text": "..."}` (hasta 20 000 caracteres). No toca GNS3 |
+| `POST /parse` | Analiza `{"text": "...", "positions": {"R1": {"x": 0, "y": 0}}}` (texto de hasta 20 000 caracteres; `positions` es opcional: hasta 100 equipos, coordenadas de ±20 000). No toca GNS3 |
 | `GET /catalog` | Equipos que se pueden declarar, sus puertos y `max_routers` |
 
 La respuesta de `parse` (`AnalysisOut`) incluye:
@@ -176,7 +183,8 @@ La respuesta de `parse` (`AnalysisOut`) incluye:
 - `segments`: `network` y `members`.
 
 Un texto con errores responde 200 con `ok: false`; solo un texto demasiado
-largo responde 422. Las funciones son síncronas (cálculo puro), así que
+largo o unas posiciones fuera de rango responden 422. `POST /deployments`
+acepta las mismas `positions`. Las funciones son síncronas (cálculo puro), así que
 FastAPI las corre en su grupo de hilos sin bloquear el resto de la API.
 
 ## 8. Despliegue en GNS3 (`services/topology_deploy.py`)
@@ -196,11 +204,11 @@ después de limpiar.
    « (2)», « (3)»… si ya existe.
 
 **En segundo plano**, con avance por pasos (`done` de `total`: nodos,
-configuraciones, enlaces y arranque):
+configuraciones, enlaces, nota y arranque):
 
 | Estado | Qué hace |
 |---|---|
-| `creating` | Crea el proyecto (GNS3 lo deja abierto); cada nodo desde su plantilla (`POST /projects/{id}/templates/{template}` con `name`, `x`, `y` y `compute_id`); escribe su configuración y crea los enlaces con el adaptador y el puerto del catálogo |
+| `creating` | Crea el proyecto con `show_interface_labels` (GNS3 lo deja abierto); cada nodo desde su plantilla (`POST /projects/{id}/templates/{template}` con `name`, `x`, `y` y `compute_id`); escribe su configuración, crea los enlaces con el adaptador y el puerto del catálogo y, si alguien tiene IP, la nota de direcciones |
 | `starting` | `POST /projects/{id}/nodes/start` (si `start_nodes`, que es lo predeterminado) |
 | `finished` / `failed` / `cancelled` | Si falla o se cancela, borra el proyecto (detener nodos → cerrar → borrar) y **después** fija el estado. Si no se puede borrar, queda `warning` para borrarlo a mano |
 
@@ -209,6 +217,22 @@ configuraciones, enlaces y arranque):
   las propiedades del nodo creado), y el script de la VPCS en
   `startup.vpc`. Las dos se escriben con
   `POST /projects/{id}/nodes/{node}/files/<ruta>`.
+- **Etiquetas de interfaz:** el proyecto se crea con
+  `show_interface_labels: true` (*Show/Hide interface labels* de la barra
+  de GNS3) y cada extremo de un enlace lleva `label` con el nombre del
+  lenguaje (`f1/0`, `e0`) y el estilo por defecto de GNS3. Sin `label`, el
+  controlador escribiría `adaptador/puerto` (`1/0`). No se manda `x`/`y`:
+  la interfaz de GNS3 deja la etiqueta en su posición por defecto.
+- **Nota de direcciones** (`topology_builder/note.py`): un *drawing*
+  (`POST /projects/{id}/drawings` con `svg`, `x`, `y`, `z`), como *Add note*
+  de GNS3: un SVG con un `<text>` (TypeWriter, 10, negrita) con el título
+  «Direcciones IP» y las interfaces con IP **agrupadas por red**: cada red
+  va tras una línea vacía y abre con `Red 192.168.1.0/24` y debajo, con sangría, una línea por
+  interfaz en columnas alineadas en toda la nota (equipo, puerto, IP sin
+  prefijo y `gw` de las PC). Redes e interfaces van en el orden en que se
+  declararon los equipos. Va
+  130 px a la derecha del equipo más a la derecha, a la altura del más alto.
+  Sin ninguna IP no se crea.
 - **`compute_id`:** el de la plantilla si lo fija (el c7200 está en `vm`);
   si no, `ESCOMPACK_TOPOLOGY_COMPUTE_ID` (`vm`), porque switch, hub y VPCS
   son integrados y no fijan uno.
@@ -245,7 +269,8 @@ TopologyBuilder            las dos columnas de paneles (CapturePanel: header con
  ├─ TopologyEditor         texto con números de línea y marcas por gravedad
  ├─ BuilderIssues          problemas; cada uno lleva a su línea
  ├─ LanguageHelp           referencia del lenguaje, plegada
- ├─ TopologyPreview        diagrama SVG con las posiciones del backend
+ ├─ TopologyPreview        diagrama del panel (TopologyCanvas) y «Ampliar»
+ │   └─ TopologyDiagramModal  ventana ampliada: arrastrar equipos, zoom, IP, guardar
  ├─ DeployPanel            «Crear en GNS3», avance, cancelar, «Ir a Captura»
  └─ DeviceConfigs          configuración de cada equipo (solo sin errores)
 ```
@@ -253,22 +278,45 @@ TopologyBuilder            las dos columnas de paneles (CapturePanel: header con
 | Hook o módulo | Qué hace |
 |---|---|
 | `useTopologyDraft` | El texto, guardado en `localStorage` (`escompack.topologyDraft`): sobrevive a recargar o salir, así que no se pide confirmación al irse. La primera vez empieza con la plantilla «Dos VPCS» |
+| `useTopologyPositions` | Equipos acomodados a mano, `{nombre: {x, y}}`, en `localStorage` (`escompack.topologyPositions`). Se mandan con el texto a `/parse` y a `/deployments`; cambiar de plantilla los borra |
+| `diagramGeometry.js` | Medidas de la píldora (Kode Mono es monoespaciada: ancho = caracteres × 0.6 em), distancia del centro a su borde para las etiquetas de puerto, `viewBox` del dibujo, red de cada segmento y paso de la pantalla al lienzo (regla de tres con el `viewBox`) |
+| `draft.js` | Lee y escribe ese borrador y las posiciones. `loadTemplateAsDraft(key)` deja una plantilla como borrador (con la misma confirmación que el selector) para abrir `/topology` ya cargada: lo usa la ventana de topología de cada protocolo en Inicio |
 | `useTopologyAnalysis` | `POST /parse` 300 ms después de la última tecla (*debounce*), cancelando la petición anterior. Guarda la respuesta con su texto y deriva `isCurrent`; mientras llega la nueva, conserva la anterior (el diagrama se atenúa) |
 | `useDeployJob` | Igual que `useForwardJob`: retoma el despliegue en curso (`/deployments/current`), sondea cada 500 ms con una petición a la vez, lanza y cancela; suena al terminar o fallar |
-| `templates.js` | Cinco plantillas: las dos topologías de la guía de captura ya configuradas, dos LAN con OSPF, tres PC en un hub y rutas estáticas. Reemplazar un texto propio pide confirmación |
+| `templates.js` | Cinco plantillas: las dos topologías de la guía de captura ya configuradas, dos LAN con OSPF, tres PC en un hub y rutas estáticas. `isReplaceable` decide si reemplazar un texto pide confirmación (no la pide si está vacío o es una plantilla sin cambios) |
 | `issues.js` | Cuenta los problemas por gravedad para el resumen |
 
 - **Editor:** área de texto sin dependencias. Las líneas no se ajustan
   (`wrap='off'`) para que cada número quede a la altura de su línea, y el
   margen se desplaza con el texto. Expone `focusLine(n)` por `ref`: lo usan
   la lista de problemas y el diagrama (clic en un equipo → su declaración).
-- **Diagrama:** iconos por tipo, nombre e IP bajo cada equipo, el puerto en
-  cada extremo de un enlace y la red de cada segmento una sola vez. Se
-  escala para caber; las posiciones son las que tendrán los nodos en GNS3.
+- **Diagrama (`TopologyCanvas`):** cada equipo es una píldora con su icono
+  y su nombre (el borde indica el tipo) y sus IP debajo; el puerto va en
+  cada extremo de un enlace, justo afuera de la píldora, y la red de cada
+  segmento una sola vez. En el panel se escala para caber; las posiciones
+  son las que tendrán los nodos en GNS3. Clic en un equipo → su línea;
+  clic en el fondo o «Ampliar» → ventana ampliada.
+- **Ventana ampliada (`TopologyDiagramModal`):** en pantallas grandes se
+  extiende a los lados (hasta 1600 px) con el alto de las demás ventanas;
+  en celular ocupa toda la pantalla. Los equipos se arrastran (*pointer
+  events* con captura del puntero; la parte visible se congela mientras se
+  arrastra) o se mueven con las flechas (10 px; Mayús, 50). Casilla
+  «Mostrar IP de las interfaces», desmarcada al abrir la vista, que vale
+  también para el panel (el estado vive en `TopologyBuilder`), zoom de 25 % a 300 % con scroll en los dos
+  ejes (el porcentaje ajusta el dibujo a la ventana). «Guardar» fija la
+  posición de **todos** los equipos tal como se ven y solo se habilita con
+  cambios; «Acomodo automático» borra lo guardado. Cerrar con cambios sin
+  guardar pide confirmación y los descarta. Solo se mueven equipos: puertos,
+  redes e IP se recolocan solos (la nota de GNS3 ya lista las direcciones).
 - **«Crear en GNS3»:** solo se habilita si el análisis es del texto actual
   y no tiene errores. Al terminar, «Ir a Captura» navega a
   `/capture?project=<id>`: Captura (`useTopology(initialProjectId)`) deja
   elegido ese proyecto y carga sus enlaces.
+- **Desde Inicio:** la ventana de topología de cada protocolo (las tarjetas
+  de protocolos) muestra también el código de ESCOMPack de su topología:
+  las claves de `CAPTURE_TOPOLOGIES` (`vpcs`, `routers`) son las de las
+  plantillas. «Crear con ESCOMPack» la deja como borrador y abre
+  `/topology`.
 
 ## 10. Pruebas
 

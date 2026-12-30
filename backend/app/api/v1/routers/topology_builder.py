@@ -26,6 +26,7 @@ from app.schemas.topology_builder import (
     CatalogOut,
     DeployJobInfo,
     DeployRequest,
+    as_tuples,
 )
 from app.services.topology_builder import analyze
 
@@ -39,7 +40,8 @@ SettingsDep = Annotated[AppSettings, Depends(get_app_settings)]
 @router_topology_builder.post("/parse")
 def parse_topology(request: BuilderRequest, settings: SettingsDep) -> AnalysisOut:
     """Analiza una topología escrita en el lenguaje descriptivo."""
-    return AnalysisOut.of(analyze(request.text, settings.topology_max_routers))
+    positions = as_tuples(request.positions)
+    return AnalysisOut.of(analyze(request.text, settings.topology_max_routers, positions))
 
 
 @router_topology_builder.get("/catalog")

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     faCloudArrowUp,
@@ -14,15 +14,18 @@ import CapturePanel from '@components/CapturePanel';
 import TopologyHeader from '@pages/TopologyBuilder/components/TopologyHeader';
 import TopologyEditor from '@pages/TopologyBuilder/components/TopologyEditor';
 import TopologyPreview from '@pages/TopologyBuilder/components/TopologyPreview';
+import TopologyDiagramModal from '@pages/TopologyBuilder/components/TopologyDiagramModal';
 import BuilderIssues from '@pages/TopologyBuilder/components/BuilderIssues';
 import DeviceConfigs from '@pages/TopologyBuilder/components/DeviceConfigs';
 import DeployPanel from '@pages/TopologyBuilder/components/DeployPanel';
 import LanguageHelp from '@pages/TopologyBuilder/components/LanguageHelp';
 import { useTopologyDraft } from '@pages/TopologyBuilder/hooks/useTopologyDraft';
+import { useTopologyPositions } from '@pages/TopologyBuilder/hooks/useTopologyPositions';
 import { useTopologyAnalysis } from '@pages/TopologyBuilder/hooks/useTopologyAnalysis';
 import { useDeployJob } from '@pages/TopologyBuilder/hooks/useDeployJob';
-import { TOPOLOGY_TEMPLATES } from '@pages/TopologyBuilder/templates';
+import { REPLACE_QUESTION, findTemplate, isReplaceable } from '@pages/TopologyBuilder/templates';
 import { countIssues } from '@pages/TopologyBuilder/issues';
+import { NO_POSITIONS } from '@pages/TopologyBuilder/draft';
 
 import './TopologyBuilder.css';
 
@@ -56,7 +59,9 @@ function describeCounts(analysis) {
  * un proyecto nuevo y, al terminar, lleva a Captura con ese proyecto.
  *
  * El texto se guarda en el navegador (`useTopologyDraft`), así que no se
- * pierde al recargar ni al salir de la vista. El despliegue corre en el
+ * pierde al recargar ni al salir de la vista; también las posiciones de
+ * los equipos acomodados en el diagrama ampliado (`useTopologyPositions`),
+ * que se mandan al analizar y al crear. El despliegue corre en el
  * backend y se retoma al volver.
  *
  * @returns {React.JSX.Element}
@@ -65,21 +70,25 @@ function TopologyBuilder() {
     const navigate = useNavigate();
     const editorRef = useRef(null);
     const [text, setText] = useTopologyDraft();
-    const { analysis, error, isCurrent } = useTopologyAnalysis(text);
+    const [positions, setPositions] = useTopologyPositions();
+    const [diagramOpen, setDiagramOpen] = useState(false);
+    // la casilla de la ventana ampliada; vale también para el panel
+    const [showAddresses, setShowAddresses] = useState(false);
+    const { analysis, error, isCurrent } = useTopologyAnalysis(text, positions);
     const deploy = useDeployJob();
 
     const focusLine = (line) => editorRef.current?.focusLine(line);
 
     const loadTemplate = (key) => {
-        const template = TOPOLOGY_TEMPLATES.find((item) => item.key === key);
+        const template = findTemplate(key);
         if (!template || template.text === text) return;
-        const isPristine = !text.trim() || TOPOLOGY_TEMPLATES.some((item) => item.text === text);
-        if (!isPristine && !window.confirm('¿Reemplazar el texto actual por la plantilla?')) return;
+        if (!isReplaceable(text) && !window.confirm(REPLACE_QUESTION)) return;
         setText(template.text);
+        setPositions(NO_POSITIONS); // eran de la topología anterior
     };
 
     const startDeploy = (startNodes) => {
-        deploy.start({ text, start_nodes: startNodes });
+        deploy.start({ text, start_nodes: startNodes, positions });
     };
 
     const goToCapture = (projectId) => navigate(`/capture?project=${encodeURIComponent(projectId)}`);
@@ -151,7 +160,10 @@ function TopologyBuilder() {
                             <TopologyPreview
                                 analysis={analysis}
                                 isStale={!isCurrent}
+                                isManual={Object.keys(positions).length > 0}
+                                showAddresses={showAddresses}
                                 onSelectLine={focusLine}
+                                onExpand={() => setDiagramOpen(true)}
                             />
                         </CapturePanel>
                         <CapturePanel title='Crear en GNS3' icon={faCloudArrowUp}>
@@ -171,6 +183,17 @@ function TopologyBuilder() {
                     </div>
                 </div>
             </main>
+            {diagramOpen && analysis?.devices.length > 0 && (
+                <TopologyDiagramModal
+                    analysis={analysis}
+                    positions={positions}
+                    showAddresses={showAddresses}
+                    onShowAddressesChange={setShowAddresses}
+                    onSave={setPositions}
+                    onReset={() => setPositions(NO_POSITIONS)}
+                    onClose={() => setDiagramOpen(false)}
+                />
+            )}
         </div>
     );
 }

@@ -52,9 +52,16 @@
     outline: none;
 }
 
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
 .topology-selector__refresh:hover:enabled {
-    border-color: var(--color-accent);
+    border-color: var(--color-border-strong);
     background-color: var(--color-bg-highlight);
+}
+
+.topology-selector__refresh:active:enabled,
+.topology-selector__refresh:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
 .topology-selector__row select:disabled,

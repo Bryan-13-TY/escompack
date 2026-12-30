@@ -45,7 +45,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
-| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada | 🚧 Sin probar: aún no está lista |
+| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada, con un diagrama que se acomoda a mano | ✅ Disponible |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
@@ -309,9 +309,6 @@ La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página 
 
 ## 🧱 Módulo de construcción de topologías
 
-> [!WARNING]
-> Este módulo **todavía no está listo**: el autor aún no lo ha probado en el navegador. Se probó con pruebas automáticas y contra un GNS3 real, pero puede cambiar.
-
 Describe la topología con una instrucción por línea, en cualquier orden. Mientras escribes, la aplicación la valida, dibuja el diagrama, señala los problemas en su línea y muestra la configuración de cada equipo. Sin errores, **Crear en GNS3** la crea en un proyecto nuevo, con los cables y la configuración ya cargados; los proyectos que ya existen no se tocan.
 
 ```
@@ -327,6 +324,8 @@ ip PC2 192.168.2.1/24 gw 192.168.2.254
 ```
 
 **Equipos:** `router` (c7200, hasta 6 por topología), `switch`, `hub` y `pc` (VPCS). **Configuración:** IP, puerta de enlace, rutas estáticas (`ruta`), OSPF (`R1 ospf`), multicast con PIM (`R1 multicast`), unión a grupos (`R1 igmp-join 239.1.1.1`) y MSDP (`R1 msdp R2`). La vista trae cinco plantillas y la referencia completa del lenguaje; la [documentación del módulo](docs/technical_documentation/topology_module.md) explica el diseño.
+
+El panel **Diagrama** muestra cómo quedarán los equipos en GNS3; un clic en un equipo lleva a su línea. **Ampliar** (o un clic en el fondo del diagrama) abre una ventana donde se arrastran los equipos, se acerca o aleja el dibujo y se muestran u ocultan las IP; **Guardar** conserva esas posiciones junto con el texto y GNS3 las usa al crear el proyecto. En GNS3, cada enlace muestra el nombre de sus puertos (`f1/0`, `e0`) y una nota **Direcciones IP**, a la derecha del dibujo, reúne las direcciones agrupadas por red.
 
 Al terminar, **Ir a Captura** abre la captura con el proyecto nuevo ya elegido. Cada router tarda alrededor de un minuto en cargar IOS: espera antes de capturar.
 

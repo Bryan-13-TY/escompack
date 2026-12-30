@@ -13,7 +13,11 @@ Pasos de un despliegue:
    - se escribe su configuración: la *startup-config* de un router en
      ``configs/i<dynamips_id>_startup-config.cfg`` y el script de una VPCS
      en ``startup.vpc``;
-   - se crean los enlaces con el adaptador y el puerto del catálogo.
+   - se crean los enlaces con el adaptador y el puerto del catálogo, y en
+     cada extremo una etiqueta con el nombre del puerto (``f1/0``, ``e0``);
+     el proyecto se crea con ``show_interface_labels`` para que se vean;
+   - si algún equipo tiene IP, se agrega una nota con todas las direcciones
+     (:mod:`.topology_builder.note`).
 3. Si se pidió (``starting``), se arrancan todos los nodos.
 4. Si algo falla o se cancela, se borra el proyecto creado (detener los
    nodos → cerrar → borrar) y **solo después** se fija el estado final.
@@ -31,7 +35,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from app.schemas.topology_builder import DeployJobInfo, DeployRequest, DeployState
+from app.schemas.topology_builder import DeployJobInfo, DeployRequest, DeployState, as_tuples
 
 from .gns3_client import Gns3Error
 from .topology_builder import (
@@ -39,7 +43,9 @@ from .topology_builder import (
     DEFAULT_MAX_ROUTERS,
     Analysis,
     DeviceKind,
+    Note,
     Severity,
+    address_note,
     analyze,
 )
 from .topology_builder.model import Device
@@ -55,6 +61,11 @@ _UNSAFE_NAME = re.compile(r'[\\/:*?"<>|]')
 MAX_NAME_SUFFIX = 99
 MAX_KEPT_JOBS = 20
 VPCS_SCRIPT = "startup.vpc"
+#: Estilo de las etiquetas de interfaz: el mismo que pone GNS3 por defecto.
+LABEL_STYLE = (
+    "font-family: TypeWriter;font-size: 10.0;font-weight: bold;"
+    "fill: #000000;fill-opacity: 1.0;"
+)
 #: Lo que se muestra al terminar, según cómo terminó.
 _FINAL_STEPS = {
     DeployState.FINISHED: "Topología creada.",
@@ -88,7 +99,7 @@ class DeployGns3(Protocol):
 
     async def list_projects(self) -> list[Raw]: ...
     async def list_templates(self) -> list[Raw]: ...
-    async def create_project(self, name: str) -> Raw: ...
+    async def create_project(self, name: str, *, show_interface_labels: bool = False) -> Raw: ...
     async def create_node_from_template(
         self, project_id: str, template_id: str, placement: Raw
     ) -> Raw: ...
@@ -96,6 +107,7 @@ class DeployGns3(Protocol):
         self, project_id: str, node_id: str, path: str, content: str
     ) -> None: ...
     async def create_link(self, project_id: str, endpoints: list[Raw]) -> Raw: ...
+    async def create_drawing(self, project_id: str, svg: str, x: int, y: int) -> Raw: ...
     async def start_nodes(self, project_id: str) -> None: ...
     async def stop_nodes(self, project_id: str) -> None: ...
     async def close_project(self, project_id: str) -> None: ...
@@ -189,11 +201,13 @@ class _Plan:
     :ivar analysis: La topología analizada, sin errores.
     :ivar templates: Plantilla de GNS3 por tipo de equipo.
     :ivar start_nodes: Si se arrancan los nodos al final.
+    :ivar note: Nota con las direcciones IP, si alguien tiene IP.
     """
 
     analysis: Analysis
     templates: dict[DeviceKind, Raw]
     start_nodes: bool
+    note: Note | None = None
 
 
 class TopologyDeployService:
@@ -246,7 +260,9 @@ class TopologyDeployService:
                 raise DeployBusyError(
                     "Ya se está creando una topología. Espera a que termine o cancélala."
                 )
-            analysis = analyze(request.text, self._settings.max_routers)
+            analysis = analyze(
+                request.text, self._settings.max_routers, as_tuples(request.positions)
+            )
             if not analysis.ok:
                 raise InvalidTopologyError(_first_error(analysis))
             topology = analysis.topology
@@ -255,11 +271,12 @@ class TopologyDeployService:
             name = project_name(topology.name, existing)
 
             configured = sum(1 for d in topology.devices.values() if d.config is not None)
+            note = address_note(topology)
             total = len(topology.devices) + configured + len(topology.links)
-            total += 1 if request.start_nodes else 0
+            total += int(note is not None) + int(request.start_nodes)
             job = _Job(project_name=name, total=total, created_at=self._now())
             self._remember(job)
-            plan = _Plan(analysis, templates, request.start_nodes)
+            plan = _Plan(analysis, templates, request.start_nodes, note)
             job.task = asyncio.create_task(self._run(job, plan))
             return job.info()
 
@@ -304,10 +321,17 @@ class TopologyDeployService:
     async def _run(self, job: _Job, plan: _Plan) -> None:
         outcome = DeployState.FAILED
         try:
-            project = await self._gns3.create_project(job.project_name)
+            project = await self._gns3.create_project(
+                job.project_name, show_interface_labels=True
+            )
             job.project_id = project["project_id"]
             node_ids = await self._create_nodes(job, plan)
             await self._create_links(job, plan, node_ids)
+            if plan.note is not None:
+                job.step = "Agregando la nota de direcciones…"
+                note = plan.note
+                await self._gns3.create_drawing(job.project_id, note.svg, note.x, note.y)
+                job.advance("Nota de direcciones agregada.")
             if plan.start_nodes:
                 job.state = DeployState.STARTING
                 job.step = "Arrancando los nodos…"
@@ -366,11 +390,15 @@ class TopologyDeployService:
             endpoints = []
             for end in (link.a, link.b):
                 port = devices[end.device].interfaces[end.port].spec
+                # Sin etiqueta, GNS3 escribe «adaptador/puerto» (`1/0`); se usa
+                # el nombre del lenguaje (`f1/0`, `e0`). Sin `x`/`y`, la
+                # interfaz de GNS3 la deja en su posición por defecto.
                 endpoints.append(
                     {
                         "node_id": node_ids[end.device],
                         "adapter_number": port.adapter,
                         "port_number": port.port,
+                        "label": {"text": end.port, "style": LABEL_STYLE},
                     }
                 )
             await self._gns3.create_link(job.project_id, endpoints)
