@@ -36,6 +36,7 @@ from app.services.topology import (
     LinkCapturingError,
     LinkNotFoundError,
     NodesNotStartedError,
+    ProjectBusyError,
     ProjectClosedError,
     ProjectNotFoundError,
     TopologyError,
@@ -49,6 +50,7 @@ _STATUS_BY_ERROR: dict[type[TopologyError], int] = {
     ProjectNotFoundError: status.HTTP_404_NOT_FOUND,
     LinkNotFoundError: status.HTTP_404_NOT_FOUND,
     ProjectClosedError: status.HTTP_409_CONFLICT,
+    ProjectBusyError: status.HTTP_409_CONFLICT,
     NodesNotStartedError: status.HTTP_409_CONFLICT,
     LinkCapturingError: status.HTTP_409_CONFLICT,
 }

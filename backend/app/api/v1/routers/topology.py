@@ -32,6 +32,15 @@ async def open_project(project_id: UUID, topology: TopologyDep) -> ProjectInfo:
     return await topology.open_project(project_id)
 
 
+@router_topology.post("/projects/{project_id}/close")
+async def close_project(project_id: UUID, topology: TopologyDep) -> ProjectInfo:
+    """Detiene los nodos y cierra un proyecto abierto.
+
+    Responde 409 si algún enlace del proyecto tiene una captura activa.
+    """
+    return await topology.close_project(project_id)
+
+
 @router_topology.get("/projects/{project_id}/links")
 async def list_links(project_id: UUID, topology: TopologyDep) -> list[LinkInfo]:
     """Lista los enlaces de un proyecto abierto, listos para elegir."""

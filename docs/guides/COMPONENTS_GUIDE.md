@@ -177,7 +177,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 | `PackageCapture` | `PackageCapture.jsx` | Vista de Captura. Lee `?project=<id>` para dejar elegido un proyecto (lo usa «Ir a Captura» de Topologías) |
 | `CaptureHeader` | `components/CaptureHeader.jsx` | «Módulo de Captura de paquetes» y el botón «Recorrido guiado» |
 | `CaptureForm` | `components/CaptureForm.jsx` | Formulario: proyecto y enlace (`TopologySelector`), protocolo (`ProtocolInput`), cantidad, iniciar y detener |
-| `TopologySelector` | `components/TopologySelector.jsx` | Selectores de proyecto y enlace de GNS3 con sus avisos; su estado viene de `useTopology` |
+| `TopologySelector` | `components/TopologySelector.jsx` | Selectores de proyecto y enlace de GNS3 con sus avisos: «Abrir proyecto» si está cerrado y «Cerrar proyecto» (con confirmación) si está abierto; su estado viene de `useTopology` |
 | `CaptureProgress` | `components/CaptureProgress.jsx` | Estado de la captura y barra de avance |
 | `PacketsTable` | `components/PacketsTable.jsx` | Tabla de los paquetes que llegan en tiempo real |
 | `CaptureTour` | `components/CaptureTour.jsx` | Recorrido guiado de la vista (Joyride) |
@@ -307,7 +307,7 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Vista | Archivo | Para qué |
 |---|---|---|
 | Inicio | `pages/Home/hooks/useRecentCaptures.js` | Las 5 capturas más recientes |
-| Captura | `pages/PackageCapture/hooks/useTopology.js` | Proyectos y enlaces de GNS3; acepta un proyecto inicial |
+| Captura | `pages/PackageCapture/hooks/useTopology.js` | Proyectos y enlaces de GNS3; abre y cierra el proyecto elegido; acepta un proyecto inicial |
 | Captura | `pages/PackageCapture/hooks/usePackageCapture.js` | Inicia la captura y recibe los paquetes por SSE |
 | Captura | `pages/PackageCapture/hooks/useCaptureTour.js` | Recorrido guiado de Captura |
 | Manipulación | `hooks/usePackageManipulation.js` | Filtro de capturas guardadas |

@@ -173,6 +173,7 @@ La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Det
 |---|---|---|
 | `GET` | `/api/gns3/projects` | Lista los proyectos de GNS3 |
 | `POST` | `/api/gns3/projects/{project_id}/open` | Abre un proyecto cerrado |
+| `POST` | `/api/gns3/projects/{project_id}/close` | Detiene los nodos y cierra un proyecto (409 si hay una captura activa) |
 | `GET` | `/api/gns3/projects/{project_id}/links` | Lista los enlaces e indica si se pueden capturar |
 | `POST` | `/api/capture/start` | Inicia una captura y devuelve su `session_id` |
 | `GET` | `/api/capture/{session_id}/stream` | Envía los paquetes en vivo (SSE) |

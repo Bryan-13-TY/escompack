@@ -36,6 +36,10 @@ class LinkCapturingError(TopologyError):
     """El enlace ya tiene una captura activa."""
 
 
+class ProjectBusyError(TopologyError):
+    """El proyecto tiene una captura activa y no se puede cerrar."""
+
+
 class TopologySource(Protocol):
     """Lo que se necesita de GNS3 (lo cumple `Gns3Client`)."""
 
@@ -50,6 +54,10 @@ class TopologySource(Protocol):
     async def list_nodes(self, project_id: str) -> list[Raw]: ...
 
     async def list_links(self, project_id: str) -> list[Raw]: ...
+
+    async def stop_nodes(self, project_id: str) -> None: ...
+
+    async def close_project(self, project_id: str) -> None: ...
 
 
 def _project_info(raw: Raw) -> ProjectInfo:
@@ -120,6 +128,33 @@ class TopologyService:
         """Abre un proyecto cerrado (si ya estaba abierto, no cambia nada)."""
         await self._get_project(project_id)
         return _project_info(await self._source.open_project(str(project_id)))
+
+    async def close_project(self, project_id: UUID) -> ProjectInfo:
+        """Detiene los nodos de un proyecto y lo cierra en el controlador.
+
+        Sirve cuando la interfaz gráfica de GNS3 deja un proyecto abierto en
+        el controlador aunque el usuario ya lo cerró. Se detienen los nodos
+        antes de cerrar (el mismo orden que la limpieza de
+        `TopologyDeployService`). Si ya estaba cerrado, no cambia nada.
+
+        :param project_id: Proyecto que se cierra.
+        :returns: El proyecto con su estado actualizado.
+        :raises ProjectNotFoundError: El proyecto no existe.
+        :raises ProjectBusyError: Algún enlace tiene una captura activa
+            (de ESCOMPack o de GNS3).
+        """
+        project = await self._get_project(project_id)
+        if project["status"] != PROJECT_OPENED:
+            return _project_info(project)
+        links = await self._source.list_links(str(project_id))
+        if any(link.get("capturing") for link in links):
+            raise ProjectBusyError(
+                f"El proyecto «{project['name']}» tiene una captura activa. "
+                "Detenla antes de cerrarlo."
+            )
+        await self._source.stop_nodes(str(project_id))
+        await self._source.close_project(str(project_id))
+        return _project_info(await self._source.get_project(str(project_id)))
 
     async def list_links(self, project_id: UUID) -> list[LinkInfo]:
         """Lista los enlaces de un proyecto abierto, con su estado."""

@@ -32,6 +32,7 @@ class FakeTopologySource:
         self.nodes = nodes
         self.links = links
         self.opened: list[str] = []
+        self.calls: list[tuple[str, str]] = []
         self.version = "2.2.54"
 
     def _project(self, project_id: str) -> Raw:
@@ -60,6 +61,15 @@ class FakeTopologySource:
 
     async def list_links(self, project_id: str) -> list[Raw]:
         return self.links[project_id]
+
+    async def stop_nodes(self, project_id: str) -> None:
+        self.calls.append(("stop_nodes", project_id))
+        for node in self.nodes[project_id]:
+            node["status"] = "stopped"
+
+    async def close_project(self, project_id: str) -> None:
+        self.calls.append(("close", project_id))
+        self._project(project_id)["status"] = "closed"
 
 
 class FakeTopology:

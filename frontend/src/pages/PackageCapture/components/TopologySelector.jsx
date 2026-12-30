@@ -21,21 +21,33 @@ function TopologySelector({ topology, disabled = false }) {
         links,
         projectId,
         linkId,
+        selectedProject,
         selectedLink,
         projectIsClosed,
+        projectIsOpened,
         loadingProjects,
         loadingLinks,
         opening,
+        closing,
         error,
         selectProject,
         selectLink,
         openSelectedProject,
+        closeSelectedProject,
         refreshLinks,
         reloadProjects,
     } = topology;
 
-    const projectsDisabled = disabled || loadingProjects || opening;
-    const linksDisabled = disabled || !projectId || projectIsClosed || loadingLinks;
+    const projectsDisabled = disabled || loadingProjects || opening || closing;
+    const linksDisabled = disabled || !projectId || !projectIsOpened || loadingLinks || closing;
+
+    // `?.`: React Compiler lee `selectedProject.name` al renderizar (para
+    // memorizar la función) y sin proyecto elegido es `undefined`.
+    /** Cierra el proyecto elegido tras confirmarlo (se detienen sus nodos). */
+    const confirmClose = () => {
+        const question = `¿Cerrar «${selectedProject?.name}» en GNS3? Se detendrán todos sus nodos.`;
+        if (window.confirm(question)) closeSelectedProject();
+    };
     const linkIsBlocked = selectedLink && !selectedLink.capturable;
 
     return (
@@ -78,6 +90,18 @@ function TopologySelector({ topology, disabled = false }) {
                         buttonText={opening ? 'Abriendo…' : 'Abrir proyecto'}
                         onClick={openSelectedProject}
                         disable={disabled || opening}
+                        background_color='elevated'
+                    />
+                </div>
+            )}
+
+            {projectIsOpened && (
+                <div className='topology-selector__notice'>
+                    <p>Este proyecto está abierto. Si ya lo cerraste en GNS3 y sigue así, ciérralo aquí.</p>
+                    <Button
+                        buttonText={closing ? 'Cerrando…' : 'Cerrar proyecto'}
+                        onClick={confirmClose}
+                        disable={disabled || closing}
                         background_color='elevated'
                     />
                 </div>
@@ -136,15 +160,19 @@ TopologySelector.propTypes = {
         links: PropTypes.array.isRequired,
         projectId: PropTypes.string.isRequired,
         linkId: PropTypes.string.isRequired,
+        selectedProject: PropTypes.object,
         selectedLink: PropTypes.object,
         projectIsClosed: PropTypes.bool.isRequired,
+        projectIsOpened: PropTypes.bool.isRequired,
         loadingProjects: PropTypes.bool.isRequired,
         loadingLinks: PropTypes.bool.isRequired,
         opening: PropTypes.bool.isRequired,
+        closing: PropTypes.bool.isRequired,
         error: PropTypes.string,
         selectProject: PropTypes.func.isRequired,
         selectLink: PropTypes.func.isRequired,
         openSelectedProject: PropTypes.func.isRequired,
+        closeSelectedProject: PropTypes.func.isRequired,
         refreshLinks: PropTypes.func.isRequired,
         reloadProjects: PropTypes.func.isRequired,
     }).isRequired,
