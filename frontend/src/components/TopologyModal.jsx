@@ -11,6 +11,8 @@ import CommandBlock from '@components/CommandBlock';
 import TopologyDiagram from '@components/TopologyDiagram';
 import ModalCloseButton from '@components/ModalCloseButton';
 import { useModalBehavior } from '@/hooks/useModalBehavior';
+import { findTemplate } from '@pages/TopologyBuilder/templates';
+import { loadTemplateAsDraft } from '@pages/TopologyBuilder/draft';
 
 import './TopologyModal.css';
 
@@ -18,6 +20,11 @@ import './TopologyModal.css';
  * Componente que renderiza la ventana con la topología de ejemplo para
  * capturar un protocolo: el diagrama, la configuración de los equipos
  * y el comando que genera el tráfico.
+ *
+ * Si la topología existe como plantilla del constructor (misma clave en
+ * `CAPTURE_TOPOLOGIES` y en `TOPOLOGY_TEMPLATES`), el paso 1 muestra
+ * también su código de ESCOMPack y «Crear con ESCOMPack», que la deja
+ * como borrador del editor y abre Construir topología.
  * 
  * @param {Object} props - Las propiedades del componente.
  * @param {Object} props.protocol - Protocolo de `PROTOCOL_CARDS`.
@@ -33,10 +40,18 @@ function TopologyModal({ protocol, onClose }) {
     const { capture } = protocol;
     const topology = CAPTURE_TOPOLOGIES[capture.topology];
     const node = topology.nodes[activeNode];
+    const template = findTemplate(capture.topology);
 
     const goToCapture = () => {
         onClose();
         navigate('/capture');
+    };
+
+    const createWithEscompack = () => {
+        // si el usuario no quiere reemplazar su propio texto, se queda aquí
+        if (!loadTemplateAsDraft(template.key)) return;
+        onClose();
+        navigate('/topology');
     };
 
     return createPortal(
@@ -69,6 +84,22 @@ function TopologyModal({ protocol, onClose }) {
                         <li className='topology-modal__step'>
                             <h3>Arma la topología</h3>
                             <p>{topology.setup}</p>
+                            {template && (
+                                <div className='topology-modal__escompack'>
+                                    <p>
+                                        O créala con ESCOMPack, ya cableada y configurada
+                                        (incluye el paso 2):
+                                    </p>
+                                    <CommandBlock code={template.text.trimEnd()} label='ESCOMPack' />
+                                    <Button
+                                        buttonText='Crear con ESCOMPack'
+                                        rol='deploy_topology'
+                                        position='before'
+                                        onClick={createWithEscompack}
+                                        background_color='elevated'
+                                    />
+                                </div>
+                            )}
                         </li>
 
                         <li className='topology-modal__step'>

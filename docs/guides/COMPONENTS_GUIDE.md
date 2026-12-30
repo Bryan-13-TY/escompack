@@ -139,7 +139,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 |---|---|---|---|
 | `OperationCard` | `components/OperationCard.jsx` | Tarjeta de una función principal (`icon`, `title`, `description`, `pageLink`, `note`; `comingSoon` la desactiva) | `HomeOperationCards` |
 | `ProtocolCard` | `components/ProtocolCard.jsx` | Tarjeta de un protocolo: acrónimo, capa, descripción y botón «Topología» | `HomeProtocolCards` |
-| `TopologyModal` | `components/TopologyModal.jsx` | Ventana con la topología de ejemplo de un protocolo: diagrama, configuración y comando que genera el tráfico | `HomeProtocolCards` |
+| `TopologyModal` | `components/TopologyModal.jsx` | Ventana con la topología de ejemplo de un protocolo: diagrama, configuración, comando que genera el tráfico y su código de ESCOMPack con «Crear con ESCOMPack» (abre Construir topología con la plantilla) | `HomeProtocolCards` |
 | `TopologyDiagram` | `components/TopologyDiagram.jsx` | Dibuja los dos equipos de la topología de ejemplo y resalta el enlace a capturar | `TopologyModal` |
 | `DeveloperCard` | `components/DeveloperCard.jsx` | Tarjeta de un desarrollador (foto o icono, rol, redes) | `HomeDevelopers` |
 | `SocialLinks` | `components/SocialLinks.jsx` | Iconos de correo, LinkedIn y GitHub; solo muestra los que recibe | `Footer`, `DeveloperCard` |
@@ -326,7 +326,7 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Topologías | `diagramGeometry.js` | Medidas de la píldora, `viewBox` y paso de la pantalla al lienzo |
 | Topologías | `hooks/useDeployJob.js` | Despliegue en GNS3: en curso, avance, cancelar |
 | Topologías | `hooks/useTopologyTour.js` | Recorrido guiado; al empezar avisa a la vista, que carga una plantilla si el texto está vacío |
-| Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` carga una plantilla como borrador |
+| Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` (lo usa `TopologyModal`) carga una plantilla como borrador |
 | Topologías | `templates.js`, `issues.js` | Plantillas (`findTemplate`, `isReplaceable`) y conteo de problemas |
 
 (Las rutas de Manipulación y Topologías son relativas a la carpeta de su

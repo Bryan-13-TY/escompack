@@ -124,6 +124,17 @@
     color: var(--color-text-secondary);
 }
 
+.topology-modal__escompack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* el botón no se estira */
+    gap: var(--space-md);
+}
+
+.topology-modal__escompack .command-block {
+    align-self: stretch; /* el código sí ocupa todo el ancho */
+}
+
 .topology-modal__tabs {
     display: flex;
     gap: var(--space-xs);
