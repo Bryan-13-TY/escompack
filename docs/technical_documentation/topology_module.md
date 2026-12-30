@@ -265,14 +265,15 @@ y 2 PC):
 
 ```
 TopologyBuilder            las dos columnas de paneles (CapturePanel: header con icono y título)
- ├─ TopologyHeader         «Módulo de Construcción de topologías» y plantillas
+ ├─ TopologyHeader         «Módulo de Construcción de topologías», plantillas y «Recorrido guiado»
  ├─ TopologyEditor         texto con números de línea y marcas por gravedad
  ├─ BuilderIssues          problemas; cada uno lleva a su línea
  ├─ LanguageHelp           referencia del lenguaje, plegada
  ├─ TopologyPreview        diagrama del panel (TopologyCanvas) y «Ampliar»
  │   └─ TopologyDiagramModal  ventana ampliada: arrastrar equipos, zoom, IP, guardar
  ├─ DeployPanel            «Crear en GNS3», avance, cancelar, «Ir a Captura»
- └─ DeviceConfigs          configuración de cada equipo (solo sin errores)
+ ├─ DeviceConfigs          configuración de cada equipo (solo sin errores)
+ └─ TopologyTour           recorrido guiado (Joyride)
 ```
 
 | Hook o módulo | Qué hace |
@@ -282,6 +283,7 @@ TopologyBuilder            las dos columnas de paneles (CapturePanel: header con
 | `diagramGeometry.js` | Medidas de la píldora (Kode Mono es monoespaciada: ancho = caracteres × 0.6 em), distancia del centro a su borde para las etiquetas de puerto, `viewBox` del dibujo, red de cada segmento y paso de la pantalla al lienzo (regla de tres con el `viewBox`) |
 | `draft.js` | Lee y escribe ese borrador y las posiciones. `loadTemplateAsDraft(key)` deja una plantilla como borrador (con la misma confirmación que el selector) para abrir `/topology` ya cargada: lo usa la ventana de topología de cada protocolo en Inicio |
 | `useTopologyAnalysis` | `POST /parse` 300 ms después de la última tecla (*debounce*), cancelando la petición anterior. Guarda la respuesta con su texto y deriva `isCurrent`; mientras llega la nueva, conserva la anterior (el diagrama se atenúa) |
+| `useTopologyTour` | Como `useCaptureTour`: arranca solo la primera vez (`escompack.topologyTourSeen`) y después con «Recorrido guiado». Al empezar (`tour:start`) la vista carga la plantilla predeterminada si el texto está vacío, para que haya problemas, diagrama y configuración que mostrar; un texto propio no se toca. El paso de configuración se quita si el texto tiene errores (ese panel no existe) |
 | `useDeployJob` | Igual que `useForwardJob`: retoma el despliegue en curso (`/deployments/current`), sondea cada 500 ms con una petición a la vez, lanza y cancela; suena al terminar o fallar |
 | `templates.js` | Cinco plantillas: las dos topologías de la guía de captura ya configuradas, dos LAN con OSPF, tres PC en un hub y rutas estáticas. `isReplaceable` decide si reemplazar un texto pide confirmación (no la pide si está vacío o es una plantilla sin cambios) |
 | `issues.js` | Cuenta los problemas por gravedad para el resumen |

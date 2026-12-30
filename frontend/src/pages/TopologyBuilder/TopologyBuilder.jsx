@@ -19,11 +19,13 @@ import BuilderIssues from '@pages/TopologyBuilder/components/BuilderIssues';
 import DeviceConfigs from '@pages/TopologyBuilder/components/DeviceConfigs';
 import DeployPanel from '@pages/TopologyBuilder/components/DeployPanel';
 import LanguageHelp from '@pages/TopologyBuilder/components/LanguageHelp';
+import TopologyTour from '@pages/TopologyBuilder/components/TopologyTour';
 import { useTopologyDraft } from '@pages/TopologyBuilder/hooks/useTopologyDraft';
 import { useTopologyPositions } from '@pages/TopologyBuilder/hooks/useTopologyPositions';
 import { useTopologyAnalysis } from '@pages/TopologyBuilder/hooks/useTopologyAnalysis';
 import { useDeployJob } from '@pages/TopologyBuilder/hooks/useDeployJob';
-import { REPLACE_QUESTION, findTemplate, isReplaceable } from '@pages/TopologyBuilder/templates';
+import { useTopologyTour } from '@pages/TopologyBuilder/hooks/useTopologyTour';
+import { DEFAULT_TEMPLATE, REPLACE_QUESTION, findTemplate, isReplaceable } from '@pages/TopologyBuilder/templates';
 import { countIssues } from '@pages/TopologyBuilder/issues';
 import { NO_POSITIONS } from '@pages/TopologyBuilder/draft';
 
@@ -91,6 +93,14 @@ function TopologyBuilder() {
         deploy.start({ text, start_nodes: startNodes, positions });
     };
 
+    // el recorrido necesita una topología escrita para mostrar los paneles
+    const loadExampleIfEmpty = () => {
+        if (text.trim()) return;
+        setText(DEFAULT_TEMPLATE.text);
+        setPositions(NO_POSITIONS);
+    };
+    const tour = useTopologyTour(loadExampleIfEmpty);
+
     const goToCapture = (projectId) => navigate(`/capture?project=${encodeURIComponent(projectId)}`);
 
     return (
@@ -119,7 +129,11 @@ function TopologyBuilder() {
             </div>
             <Header />
             <main className='topology-builder__workspace'>
-                <TopologyHeader onLoadTemplate={loadTemplate} />
+                <TopologyHeader
+                    onLoadTemplate={loadTemplate}
+                    onStartTour={tour.startTour}
+                    disableTour={tour.run}
+                />
 
                 <div className='topology-builder__grid'>
                     <div className='topology-builder__column'>
@@ -194,6 +208,12 @@ function TopologyBuilder() {
                     onClose={() => setDiagramOpen(false)}
                 />
             )}
+            <TopologyTour
+                key={tour.tourKey}
+                run={tour.run && !diagramOpen}
+                showsConfigs={Boolean(analysis?.ok)}
+                onEvent={tour.handleTourEvent}
+            />
         </div>
     );
 }

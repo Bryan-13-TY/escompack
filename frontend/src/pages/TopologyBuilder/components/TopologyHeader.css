@@ -35,6 +35,14 @@
     line-height: 1.5;
 }
 
+/* selector de plantillas y recorrido; bajan juntos cuando no caben */
+.topology-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+}
+
 .topology-header__templates {
     display: inline-flex;
     align-items: center;

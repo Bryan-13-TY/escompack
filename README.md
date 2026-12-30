@@ -45,7 +45,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
-| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada, con un diagrama que se acomoda a mano | ✅ Disponible |
+| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada, con un diagrama que se acomoda a mano. Incluye un recorrido guiado | ✅ Disponible |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
