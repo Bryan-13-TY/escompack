@@ -576,6 +576,7 @@ router ospf 1
 ip msdp peer 10.0.12.1 connect-source FastEthernet0/0
 !
 line con 0
+ privilege level 15
  logging synchronous
 !
 end
@@ -713,3 +714,58 @@ async def test_catalog_endpoint() -> None:
     assert [d["kind"] for d in body["devices"]] == ["router", "switch", "hub", "pc"]
     assert body["devices"][0]["ports"] == ["f0/0", "f1/0", "f1/1", "f2/0", "f2/1"]
     assert body["devices"][3] == {"kind": "pc", "label": "PC (VPCS)", "template": "VPCS", "ports": ["e0"]}
+
+
+# --- Equipos acomodados a mano --------------------------------------------
+
+def test_fixed_devices_stay_put_and_the_rest_moves_around_them() -> None:
+    fixed = {"R1": (500, -300), "SW1": (650, -300)}
+    topology = analyze(EXAMPLE, positions=fixed).topology
+    assert (topology.devices["R1"].x, topology.devices["R1"].y) == (500, -300)
+    assert (topology.devices["SW1"].x, topology.devices["SW1"].y) == (650, -300)
+    free = [d for name, d in topology.devices.items() if name not in fixed]
+    assert free
+    for device in free:
+        # Alrededor de los fijos (la gravedad va hacia su centro), no en el origen.
+        assert ((device.x - 575) ** 2 + (device.y + 300) ** 2) ** 0.5 < EDGE_LENGTH * 4
+    for link in topology.links:
+        a, b = topology.devices[link.a.device], topology.devices[link.b.device]
+        assert ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5 < EDGE_LENGTH * 2
+
+
+def test_all_fixed_keeps_every_position() -> None:
+    names = list(analyze(EXAMPLE).topology.devices)
+    fixed = {name: (index * 10, -index * 10) for index, name in enumerate(names)}
+    topology = analyze(EXAMPLE, positions=fixed).topology
+    assert {name: (d.x, d.y) for name, d in topology.devices.items()} == fixed
+
+
+def test_unknown_fixed_names_are_ignored() -> None:
+    plain = [(d.x, d.y) for d in analyze(EXAMPLE).topology.devices.values()]
+    ghost = [(d.x, d.y) for d in analyze(EXAMPLE, positions={"NOEXISTE": (1, 2)}).topology.devices.values()]
+    assert ghost == plain
+
+
+def test_single_fixed_device() -> None:
+    device = analyze("router R1", positions={"R1": (40, 70)}).topology.devices["R1"]
+    assert (device.x, device.y) == (40, 70)
+
+
+@pytest.mark.anyio
+async def test_parse_accepts_positions() -> None:
+    response = await _call(
+        "POST", "/api/topology-builder/parse",
+        json={"text": "router R1\nrouter R2\nR1 f0/0 -- R2 f0/0", "positions": {"R1": {"x": 300, "y": 200}}},
+    )
+    assert response.status_code == 200
+    devices = {d["name"]: d for d in response.json()["devices"]}
+    assert (devices["R1"]["x"], devices["R1"]["y"]) == (300, 200)
+
+
+@pytest.mark.anyio
+async def test_parse_rejects_coordinates_out_of_range() -> None:
+    response = await _call(
+        "POST", "/api/topology-builder/parse",
+        json={"text": "router R1", "positions": {"R1": {"x": 10**6, "y": 0}}},
+    )
+    assert response.status_code == 422

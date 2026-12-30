@@ -60,6 +60,8 @@ class FakeGns3:
         self.entered = asyncio.Event()
         self.release = asyncio.Event()
         self._nodes = 0
+        self.drawings: list[str] = []
+        self.placements: dict[str, tuple[int, int]] = {}
 
     async def _step(self, name: str, *args: Any) -> None:
         self.calls.append((name, *args))
@@ -75,14 +77,17 @@ class FakeGns3:
     async def list_templates(self) -> list[dict[str, Any]]:
         return self.templates
 
-    async def create_project(self, name: str) -> dict[str, Any]:
-        await self._step("create_project", name)
+    async def create_project(
+        self, name: str, *, show_interface_labels: bool = False
+    ) -> dict[str, Any]:
+        await self._step("create_project", name, show_interface_labels)
         return {"project_id": "nuevo", "name": name}
 
     async def create_node_from_template(
         self, project_id: str, template_id: str, placement: dict[str, Any]
     ) -> dict[str, Any]:
         await self._step("create_node", template_id, placement["name"], placement["compute_id"])
+        self.placements[placement["name"]] = (placement["x"], placement["y"])
         self._nodes += 1
         node = {"node_id": f"n-{placement['name']}"}
         if template_id == "t-router":
@@ -95,9 +100,17 @@ class FakeGns3:
     async def create_link(self, project_id: str, endpoints: list[dict[str, Any]]) -> dict[str, Any]:
         await self._step(
             "create_link",
-            *[(end["node_id"], end["adapter_number"], end["port_number"]) for end in endpoints],
+            *[
+                (end["node_id"], end["adapter_number"], end["port_number"], end["label"]["text"])
+                for end in endpoints
+            ],
         )
         return {"link_id": "l"}
+
+    async def create_drawing(self, project_id: str, svg: str, x: int, y: int) -> dict[str, Any]:
+        await self._step("create_drawing", svg.count("\n") + 1)
+        self.drawings.append(svg)
+        return {"drawing_id": "d"}
 
     async def start_nodes(self, project_id: str) -> None:
         await self._step("start_nodes", project_id)
@@ -157,25 +170,26 @@ async def test_deploys_everything_in_order(service: TopologyDeployService, gns3:
     assert started.state is DeployState.CREATING
     # «Red de prueba» ya existe en GNS3.
     assert started.project_name == "Red de prueba (2)"
-    # 3 nodos + 2 configuraciones + 2 enlaces + arranque.
-    assert started.total == 8
+    # 3 nodos + 2 configuraciones + 2 enlaces + nota + arranque.
+    assert started.total == 9
 
     await _finish(service, started.job_id)
     info = service.job(started.job_id)
     assert info.state is DeployState.FINISHED
-    assert (info.done, info.total) == (8, 8)
+    assert (info.done, info.total) == (9, 9)
     assert info.project_id == "nuevo"
     assert info.error is None
     assert info.finished_at is not None
     assert gns3.calls == [
-        ("create_project", "Red de prueba (2)"),
+        ("create_project", "Red de prueba (2)", True),
         ("create_node", "t-router", "R1", "vm"),
         ("write_file", "n-R1", "configs/i7_startup-config.cfg", "! Configuración generada por ESCOMPack"),
         ("create_node", "t-switch", "SW1", "vm"),
         ("create_node", "t-vpcs", "PC1", "vm"),
         ("write_file", "n-PC1", "startup.vpc", "set pcname PC1"),
-        ("create_link", ("n-R1", 1, 0), ("n-SW1", 0, 0)),
-        ("create_link", ("n-PC1", 0, 0), ("n-SW1", 0, 1)),
+        ("create_link", ("n-R1", 1, 0, "f1/0"), ("n-SW1", 0, 0, "e0")),
+        ("create_link", ("n-PC1", 0, 0, "e0"), ("n-SW1", 0, 1, "e1")),
+        ("create_drawing", 5),  # título + vacía + red + R1 + PC1
         ("start_nodes", "nuevo"),
     ]
 
@@ -183,7 +197,7 @@ async def test_deploys_everything_in_order(service: TopologyDeployService, gns3:
 async def test_without_starting_nodes(service: TopologyDeployService, gns3: FakeGns3) -> None:
     started = await service.start(DeployRequest(text=TEXT, start_nodes=False))
     await _finish(service, started.job_id)
-    assert started.total == 7
+    assert started.total == 8
     assert service.job(started.job_id).state is DeployState.FINISHED
     assert "start_nodes" not in _names(gns3)
 
@@ -374,7 +388,7 @@ async def test_endpoint_flow(service: TopologyDeployService) -> None:
     cancel = await _call(service, "POST", f"/api/topology-builder/deployments/{job_id}/cancel")
 
     body = status.json()
-    assert (body["state"], body["done"], body["total"]) == ("finished", 8, 8)
+    assert (body["state"], body["done"], body["total"]) == ("finished", 9, 9)
     assert body["project_name"] == "Red de prueba (2)"
     assert body["step"] == "Topología creada."
     assert current.json() is None
@@ -408,3 +422,23 @@ async def test_endpoint_busy_and_not_found(service: TopologyDeployService, gns3:
     await _finish(service, first.json()["job_id"])
     assert busy.status_code == 409
     assert missing.status_code == 404
+
+
+async def test_without_addresses_there_is_no_note(
+    service: TopologyDeployService, gns3: FakeGns3
+) -> None:
+    started = await service.start(DeployRequest(text="pc PC1\npc PC2\nPC1 -- PC2\n"))
+    await _finish(service, started.job_id)
+    assert started.total == 6  # 2 nodos + 2 scripts + 1 enlace + arranque, sin nota
+    assert service.job(started.job_id).state is DeployState.FINISHED
+    assert "create_drawing" not in _names(gns3)
+
+
+async def test_deploy_uses_the_positions_given(
+    service: TopologyDeployService, gns3: FakeGns3
+) -> None:
+    positions = {"R1": {"x": 400, "y": -120}}
+    started = await service.start(DeployRequest(text=TEXT, positions=positions))
+    await _finish(service, started.job_id)
+    assert service.job(started.job_id).state is DeployState.FINISHED
+    assert gns3.placements["R1"] == (400, -120)

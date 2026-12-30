@@ -42,6 +42,7 @@ ip R1 f0/0 10.0.12.1/24
 ip R2 f0/0 10.0.12.2/24
 
 # PIM e IGMP llegan solos; MSDP con «clear ip msdp peer 10.0.12.2» en R1
+# (en modo privilegiado, R1#; la consola ya entra en él)
 R1 multicast
 R2 multicast
 R2 igmp-join 239.1.1.1
@@ -129,3 +130,27 @@ ruta R3 0.0.0.0/0 via 10.0.23.2
 
 /** Plantilla con la que empieza el editor la primera vez. */
 export const DEFAULT_TEMPLATE = TOPOLOGY_TEMPLATES[0];
+
+/**
+ * Busca una plantilla por su clave.
+ *
+ * @param {string} key - Clave de la plantilla (`vpcs`, `routers`…).
+ * @returns {TopologyTemplate|undefined}
+ */
+export function findTemplate(key) {
+    return TOPOLOGY_TEMPLATES.find((template) => template.key === key);
+}
+
+/**
+ * Indica si un texto se puede reemplazar sin preguntar: está vacío o es
+ * una plantilla sin cambios, así que no se pierde nada escrito a mano.
+ *
+ * @param {string} text - Texto del editor.
+ * @returns {boolean}
+ */
+export function isReplaceable(text) {
+    return !text.trim() || TOPOLOGY_TEMPLATES.some((template) => template.text === text);
+}
+
+/** Pregunta que se hace antes de reemplazar un texto escrito a mano. */
+export const REPLACE_QUESTION = '¿Reemplazar el texto actual por la plantilla?';

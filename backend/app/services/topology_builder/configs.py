@@ -87,7 +87,9 @@ def router_config(device: Device) -> str:
     if tail:
         lines += [*tail, "!"]
 
-    lines += ["line con 0", " logging synchronous", "!", "end"]
+    # `privilege level 15`: la consola entra directo en modo privilegiado
+    # (R1#), donde funcionan `clear ip msdp peer` y `configure terminal`.
+    lines += ["line con 0", " privilege level 15", " logging synchronous", "!", "end"]
     return "\n".join(lines) + "\n"
 
 

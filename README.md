@@ -45,7 +45,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
-| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada | 🚧 Sin probar: aún no está lista |
+| Construcción de topologías | Describe una topología con un lenguaje sencillo y la crea en GNS3 en un proyecto nuevo, ya cableada y configurada, con un diagrama que se acomoda a mano. Incluye un recorrido guiado | ✅ Disponible |
 
 **Protocolos soportados:** ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP.
 
@@ -122,6 +122,8 @@ docker compose up -d --build
 
 Para detenerla, ejecuta `docker compose down`.
 
+Puedes abrir la aplicación en varias pestañas a la vez: por ejemplo, capturar en una mientras manipulas o reenvías en otra. Los límites los pone el servidor, no la pestaña: una sola captura por enlace, un reenvío a la vez y un despliegue de topología a la vez.
+
 ## 🖥️ Módulo de captura de paquetes
 
 <p align="center">
@@ -138,6 +140,15 @@ Para detenerla, ejecuta `docker compose down`.
 6. Consulta la captura guardada en http://localhost:5173/manipulation.
 
 La primera vez que abras la página de captura se inicia un recorrido guiado que explica cada parte. Puedes repetirlo con el botón **Recorrido guiado**.
+
+### Configuración de GNS3
+
+Al empezar una captura, ESCOMPack solo le pide a GNS3 que capture el enlace. La interfaz de GNS3 puede abrir Wireshark en ese momento por su cuenta. Para que no lo haga:
+
+1. En GNS3, ve a **Edit > Preferences > Packet capture** y desmarca **Automatically start the packet capture application**.
+2. Desde entonces, al capturar desde GNS3 (clic derecho en el enlace > **Start capture**), la casilla **Start capture visualization program** aparece desmarcada. Márcala solo si quieres ver esa captura en Wireshark.
+
+Si capturaste antes en un enlace con Wireshark, detén esa captura en GNS3 (clic derecho en el enlace > **Stop capture**) antes de capturar el mismo enlace con ESCOMPack. Si no, aparece como "no disponible". Si en el menú del enlace sigue la opción **Stop Wireshark**, úsala para cerrarlo.
 
 ### Qué muestra la página
 
@@ -267,6 +278,9 @@ El inyector existe porque el Cloud solo acepta datagramas que vengan de un puert
 4. Elige los paquetes (todos, o «Solo algunos» como `1-3, 7`) y el ritmo (tiempos originales o un intervalo fijo en milisegundos).
 5. Presiona **Reenviar N paquetes** y observa el resultado en GNS3 o con Wireshark en otro enlace.
 
+> [!TIP]
+> Para ver los paquetes que reenvías sin salir de ESCOMPack, abre la aplicación en una segunda pestaña y captura en Captura un enlace por el que pasen (por ejemplo, el que une el nodo que los recibe con otro equipo). Empieza la captura antes de presionar **Reenviar**.
+
 La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página no detiene el reenvío: el botón del resumen sigue mostrando «Reenviando… X/N». Solo hay un reenvío a la vez.
 
 > [!NOTE]
@@ -295,9 +309,6 @@ La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página 
 
 ## 🧱 Módulo de construcción de topologías
 
-> [!WARNING]
-> Este módulo **todavía no está listo**: el autor aún no lo ha probado en el navegador. Se probó con pruebas automáticas y contra un GNS3 real, pero puede cambiar.
-
 Describe la topología con una instrucción por línea, en cualquier orden. Mientras escribes, la aplicación la valida, dibuja el diagrama, señala los problemas en su línea y muestra la configuración de cada equipo. Sin errores, **Crear en GNS3** la crea en un proyecto nuevo, con los cables y la configuración ya cargados; los proyectos que ya existen no se tocan.
 
 ```
@@ -313,6 +324,8 @@ ip PC2 192.168.2.1/24 gw 192.168.2.254
 ```
 
 **Equipos:** `router` (c7200, hasta 6 por topología), `switch`, `hub` y `pc` (VPCS). **Configuración:** IP, puerta de enlace, rutas estáticas (`ruta`), OSPF (`R1 ospf`), multicast con PIM (`R1 multicast`), unión a grupos (`R1 igmp-join 239.1.1.1`) y MSDP (`R1 msdp R2`). La vista trae cinco plantillas y la referencia completa del lenguaje; la [documentación del módulo](docs/technical_documentation/topology_module.md) explica el diseño.
+
+El panel **Diagrama** muestra cómo quedarán los equipos en GNS3; un clic en un equipo lleva a su línea. **Ampliar** (o un clic en el fondo del diagrama) abre una ventana donde se arrastran los equipos, se acerca o aleja el dibujo y se muestran u ocultan las IP; **Guardar** conserva esas posiciones junto con el texto y GNS3 las usa al crear el proyecto. En GNS3, cada enlace muestra el nombre de sus puertos (`f1/0`, `e0`) y una nota **Direcciones IP**, a la derecha del dibujo, reúne las direcciones agrupadas por red.
 
 Al terminar, **Ir a Captura** abre la captura con el proyecto nuevo ya elegido. Cada router tarda alrededor de un minuto en cargar IOS: espera antes de capturar.
 

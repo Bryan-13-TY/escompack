@@ -1,5 +1,6 @@
 """Pruebas de los métodos nuevos de Gns3Client."""
 
+import json
 from collections.abc import Callable
 
 import httpx
@@ -98,7 +99,7 @@ async def test_project_and_template_methods_hit_their_endpoints() -> None:
 
     async with _client(handler) as client:
         templates = await client.list_templates()
-        project = await client.create_project("Red")
+        project = await client.create_project("Red", show_interface_labels=True)
         node = await client.create_node_from_template("p1", "t1", {"name": "PC1", "x": 1, "y": 2})
         await client.write_node_file("p1", "n1", "startup.vpc", "set pcname PC1\n")
         await client.start_nodes("p1")
@@ -118,6 +119,6 @@ async def test_project_and_template_methods_hit_their_endpoints() -> None:
         ("POST", "/v2/projects/p1/close"),
         ("DELETE", "/v2/projects/p1"),
     ]
-    assert seen[1][2] == b'{"name":"Red"}'
+    assert json.loads(seen[1][2]) == {"name": "Red", "show_interface_labels": True}
     assert b'"name":"PC1"' in seen[2][2]
     assert seen[3][2] == b"set pcname PC1\n"

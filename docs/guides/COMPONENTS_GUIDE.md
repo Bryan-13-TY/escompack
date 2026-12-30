@@ -84,7 +84,8 @@ App
    ├─ PackageManipulation  DotGrid, Header, ManipulationHeader, ManipulationModal,
    │                       ManipulationNotice | ManipulationWorkspace, ManipulationTour
    ├─ TopologyBuilder ──── DotGrid, Header, TopologyHeader, TopologyEditor, BuilderIssues,
-   │                       LanguageHelp, TopologyPreview, DeployPanel, DeviceConfigs
+   │                       LanguageHelp, TopologyPreview (TopologyCanvas,
+   │                       TopologyDiagramModal), DeployPanel, DeviceConfigs, TopologyTour
    └─ NotFound ─────────── LetterGlitch, Button
 ```
 
@@ -149,7 +150,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 | Componente | Archivo | Uso | Se usa en |
 |---|---|---|---|
 | `Gns3Status` | `components/Gns3Status.jsx` | Indica si el backend se comunica con GNS3 y ofrece reintentar (hook `useGns3Status`) | `HomeHeader` |
-| `TourTooltip` | `components/TourTooltip.jsx` | Ventana de cada paso de los recorridos guiados (Joyride le pasa sus botones) | `CaptureTour`, `ManipulationTour` |
+| `TourTooltip` | `components/TourTooltip.jsx` | Ventana de cada paso de los recorridos guiados (Joyride le pasa sus botones) | `CaptureTour`, `ManipulationTour`, `TopologyTour` |
 
 > `components/sounds/` no tiene componentes: son los sonidos de React Bits
 > que usa `utils/sounds.js`. No se editan y se conserva su aviso de licencia.
@@ -247,13 +248,16 @@ La vista también contiene la **exportación** («Descargar PCAP») y el
 | Componente | Archivo | Uso |
 |---|---|---|
 | `TopologyBuilder` | `TopologyBuilder.jsx` | Vista de Topologías: dos columnas de `CapturePanel` (Texto, Problemas, Referencia │ Diagrama, Crear en GNS3, Configuración) |
-| `TopologyHeader` | `components/TopologyHeader.jsx` | «Módulo de Construcción de topologías» y el selector de plantillas |
+| `TopologyHeader` | `components/TopologyHeader.jsx` | «Módulo de Construcción de topologías», el selector de plantillas y el botón «Recorrido guiado» |
 | `TopologyEditor` | `components/TopologyEditor.jsx` | Área de texto con números de línea y marcas por gravedad; expone `focusLine(n)` por `ref` |
 | `BuilderIssues` | `components/BuilderIssues.jsx` | Problemas del texto; cada uno con línea lleva a ella en el editor |
 | `LanguageHelp` | `components/LanguageHelp.jsx` | Referencia del lenguaje (instrucciones y equipos), plegable con `<details>` |
-| `TopologyPreview` | `components/TopologyPreview.jsx` | Diagrama SVG con las posiciones del backend; clic en un equipo lleva a su declaración |
+| `TopologyPreview` | `components/TopologyPreview.jsx` | Diagrama del panel con las posiciones del backend; clic en un equipo lleva a su declaración; «Ampliar» o clic en el fondo abre la ventana ampliada |
+| `TopologyCanvas` | `components/TopologyCanvas.jsx` | El dibujo SVG que comparten el panel y la ventana: equipos como píldoras (icono y nombre), IP opcionales, puertos y redes |
+| `TopologyDiagramModal` | `components/TopologyDiagramModal.jsx` | Ventana ampliada: arrastrar equipos (ratón, dedo o flechas), zoom, casilla de IP, «Acomodo automático» y «Guardar»; pregunta antes de descartar cambios |
 | `DeployPanel` | `components/DeployPanel.jsx` | «Crear en GNS3»: arrancar nodos, avance, «Cancelar», «Ir a Captura» y «Preparar otra» |
 | `DeviceConfigs` | `components/DeviceConfigs.jsx` | Configuración de cada equipo (IOS o VPCS) con `CommandBlock`; solo si no hay errores |
+| `TopologyTour` | `components/TopologyTour.jsx` | Recorrido guiado de la vista (Joyride, 8 pasos; sin el de configuración si el texto tiene errores) |
 
 Cómo se comunican: `TopologyBuilder` guarda una `ref` al editor y pasa
 `focusLine` como `onSelectLine` a `BuilderIssues` y `TopologyPreview`.
@@ -317,9 +321,13 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Manipulación | `hooks/useForwardJob.js`, `useForwardTargets.js`, `useInjectorStatus.js` | Reenvío: trabajo en curso, destino e inyector |
 | Manipulación | `fieldValues.js`, `layers.js`, `forwardSelection.js`, `tourSteps.js` | Valores de campos, capas, selección de paquetes y pasos del recorrido |
 | Topologías | `hooks/useTopologyDraft.js` | Texto del editor guardado en `localStorage` |
-| Topologías | `hooks/useTopologyAnalysis.js` | `POST /parse` con *debounce* de 300 ms |
+| Topologías | `hooks/useTopologyAnalysis.js` | `POST /parse` (texto y posiciones) con *debounce* de 300 ms |
+| Topologías | `hooks/useTopologyPositions.js` | Equipos acomodados a mano, guardados en `localStorage` |
+| Topologías | `diagramGeometry.js` | Medidas de la píldora, `viewBox` y paso de la pantalla al lienzo |
 | Topologías | `hooks/useDeployJob.js` | Despliegue en GNS3: en curso, avance, cancelar |
-| Topologías | `templates.js`, `issues.js` | Plantillas y conteo de problemas |
+| Topologías | `hooks/useTopologyTour.js` | Recorrido guiado; al empezar avisa a la vista, que carga una plantilla si el texto está vacío |
+| Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` carga una plantilla como borrador |
+| Topologías | `templates.js`, `issues.js` | Plantillas (`findTemplate`, `isReplaceable`) y conteo de problemas |
 
 (Las rutas de Manipulación y Topologías son relativas a la carpeta de su
 vista.)

@@ -1,0 +1,80 @@
+.topology-canvas {
+    display: block;
+
+    font-family: var(--font-family-base);
+}
+
+.topology-canvas__link line {
+    stroke: var(--color-border-strong);
+    stroke-width: 3;
+}
+
+.topology-canvas__port,
+.topology-canvas__network,
+.topology-canvas__address {
+    text-anchor: middle;
+    /* contorno del color del fondo: el texto se lee aunque cruce un enlace */
+    paint-order: stroke;
+    stroke: var(--color-bg-surface); /* = fondo del diagrama */
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.topology-canvas__port {
+    dominant-baseline: central; /* centrada sobre el enlace */
+    font-size: 12px;
+    fill: var(--color-text-muted);
+}
+
+.topology-canvas__network {
+    font-size: 13px;
+    fill: var(--color-accent-border);
+}
+
+.topology-canvas__address {
+    dominant-baseline: hanging;
+    font-size: 12px;
+    fill: var(--color-text-secondary);
+}
+
+.topology-canvas__name {
+    dominant-baseline: central;
+    font-size: 15px;
+    font-weight: bold;
+    fill: var(--color-text-primary);
+    pointer-events: none;
+}
+
+.topology-canvas__node {
+    cursor: pointer;
+    outline: none;
+}
+
+.topology-canvas__node rect {
+    stroke-width: 3;
+    fill: var(--color-bg-elevated);
+    transition: fill 0.5s ease; /* como el fondo de las tarjetas de operación */
+}
+
+.topology-canvas__node svg {
+    color: var(--color-text-primary);
+    pointer-events: none;
+}
+
+.topology-canvas__node:hover rect,
+.topology-canvas__node:focus-visible rect {
+    fill: var(--color-bg-highlight);
+}
+
+.topology-canvas__node--router rect {
+    stroke: var(--color-accent);
+}
+
+.topology-canvas__node--switch rect,
+.topology-canvas__node--hub rect {
+    stroke: var(--color-warning);
+}
+
+.topology-canvas__node--pc rect {
+    stroke: var(--color-success);
+}

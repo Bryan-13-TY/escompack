@@ -136,16 +136,23 @@
     cursor: pointer;
 
     /* misma transición de fondo que las tarjetas de operación */
-    transition: background-color 0.5s ease;
+    transition: border-color 0.2s ease, background-color 0.5s ease;
 }
 
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
 .forward-dialog__refresh:hover:enabled {
+    border-color: var(--color-border-strong);
     background-color: var(--color-bg-highlight);
+}
+
+.forward-dialog__refresh:active:enabled,
+.forward-dialog__refresh:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
 .forward-dialog__field select:hover:enabled,
 .forward-dialog__field input:hover:enabled,
-.forward-dialog__refresh:hover:enabled,
 .forward-dialog__field input:focus {
     border-color: var(--color-accent);
 }

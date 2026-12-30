@@ -24,14 +24,14 @@ const SEVERITY = {
 function BuilderIssues({ issues, error, onSelectLine }) {
     if (error) {
         return (
-            <p className='builder-issues__empty builder-issues__empty--error' role='alert'>
+            <p className='builder-issues__empty builder-issues__empty--error' role='alert' data-tour='topology-issues'>
                 <FontAwesomeIcon icon={faCircleExclamation} /> {error}
             </p>
         );
     }
     if (issues.length === 0) {
         return (
-            <p className='builder-issues__empty'>
+            <p className='builder-issues__empty' data-tour='topology-issues'>
                 <FontAwesomeIcon icon={faCircleCheck} /> Sin problemas: la topología se puede crear.
             </p>
         );
