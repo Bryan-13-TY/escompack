@@ -59,7 +59,7 @@ async def _search_captures(
         query = {
             "captured_at": {
                 "$gte": datetime(2026, 8, 5, 0, 0, 0),
-                "$lt": datetime(2206, 8, 5, 23, 59, 59, 999999)
+                "$lt": datetime(2026, 8, 5, 23, 59, 59, 999999)
             }
         }
 
@@ -68,7 +68,7 @@ async def _search_captures(
             "protocol": "icmp",
             "captured_at": {
                 "$gte": datetime(2026, 8, 5, 0, 0, 0),
-                "$lt": datetime(2206, 8, 5, 23, 59, 59, 999999)
+                "$lt": datetime(2026, 8, 5, 23, 59, 59, 999999)
             }
         }
 
