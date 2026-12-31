@@ -175,6 +175,7 @@ sobre variantes del ejemplo.
 | Puerta de enlace en la red de la PC | Error | La puerta de enlace 192.168.1.254 no es un equipo de la red 192.168.10.0/24 de PC1 e0. |
 | MSDP requiere multicast | Error | MSDP une dominios multicast: agrega «R1 multicast» y «R2 multicast». |
 | Cada router llega a todas las redes | Advertencia | «R1» no tiene ruta hacia 192.168.2.0/24. Agrega «R1 ospf» (también en los demás routers) o una «ruta». |
+| PC sin IP | Advertencia | «PC1» no tiene IP; agrégala con «ip PC1 192.168.1.1/24 gw 192.168.1.254». |
 | PC sin puerta de enlace | Información | «PC1» no tiene «gw»: solo llega a equipos de 192.168.10.0/24. |
 
 *Tabla 4.7.4. Reglas de validación con sus mensajes.*
@@ -209,6 +210,35 @@ vecinos. Si falta alguna red, la advertencia dice cuál y cómo resolverlo.
 Es una advertencia y no un error, porque una topología sin rutas también
 es válida para estudiar, por ejemplo, qué pasa con un ping que no tiene
 ruta de regreso.
+
+**Sugerencia de IP para una PC.** Cuando a una PC le falta su dirección,
+la advertencia propone una instrucción completa que se puede copiar. La
+sugerencia depende de lo que ya se sabe del segmento de la PC:
+
+1. Si alguna interfaz del segmento ya tiene IP, se usa **la red de ese
+   segmento** y la primera dirección libre en ella; la puerta de enlace es
+   la IP del router del segmento.
+2. Si **ninguna** interfaz del segmento tiene IP, no hay una red de
+   referencia. Entonces se propone la primera red `192.168.n.0/24` que no
+   se encime con las demás redes de la topología. Si en el segmento hay un
+   router sin IP, se le propone la `.1` y la PC la usa como puerta de
+   enlace.
+
+Dos PC sin IP nunca reciben la misma dirección, ni dos segmentos la misma
+red. En el ejemplo, si se borra la línea de PC1, la sugerencia usa la red
+de R1 f1/0:
+
+> «PC1» no tiene IP; agrégala con «ip PC1 192.168.1.1/24 gw 192.168.1.254».
+
+Si además se borra la IP de R1 f1/0, el segmento se queda sin referencia
+y la sugerencia propone una red nueva, con la IP del router incluida (en
+este caso vuelve a salir 192.168.1.0/24 porque quedó libre):
+
+> «PC1» no tiene IP; agrégala con «ip PC1 192.168.1.2/24 gw 192.168.1.1»
+> (y al router, «ip R1 f1/0 192.168.1.1/24»).
+
+Es decir, la sugerencia toma en cuenta la red solo mientras alguna
+interfaz del segmento la declare.
 
 ## 4.7.6 Configuración generada
 

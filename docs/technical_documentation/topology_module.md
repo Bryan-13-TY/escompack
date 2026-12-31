@@ -119,6 +119,14 @@ Pasos, en orden:
    - la misma red en dos segmentos es advertencia;
    - la puerta de enlace de una PC: dentro de su red y distinta de su IP.
      Si ningún router del segmento la tiene, es advertencia.
+   - una PC sin IP es advertencia, con una instrucción sugerida
+     (`_Suggestions`): la red del segmento si alguna interfaz ya tiene IP
+     y la primera dirección libre; si ninguna tiene, la primera
+     `192.168.n.0/24` que no se encime con las de la topología (y la `.1`
+     para el router del segmento, si tampoco tiene). Puerta de enlace: la
+     IP del router del segmento. Lo sugerido se reserva (sin repetidos).
+     Al quitar la única IP de un segmento, la sugerencia cambia de red: es
+     lo esperado, ya no queda referencia.
 5. **Funciones:**
    - solo en routers;
    - la red de una ruta sin bits de equipo, y el siguiente salto en una red
