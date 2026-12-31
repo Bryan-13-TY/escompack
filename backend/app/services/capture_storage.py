@@ -1,6 +1,7 @@
 """Almacenamiento de capturas: archivo PCAP en disco e índice en MongoDB."""
 
 import asyncio
+import logging
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +12,26 @@ from scapy.packet import Packet
 from scapy.utils import wrpcap
 
 from app.schemas import CaptureIndex, Protocols
+
+logger = logging.getLogger(__name__)
+
+
+class CaptureIndexError(Exception):
+    """El PCAP se escribió, pero no se pudo registrar en MongoDB.
+
+    El archivo se conserva: los paquetes de una captura no se pueden volver
+    a capturar, y así al menos se pueden abrir en Wireshark.
+
+    :ivar filename: Nombre del archivo que quedó en la carpeta de capturas.
+    """
+
+    def __init__(self, filename: str, cause: Exception) -> None:
+        super().__init__(
+            f"La captura se guardó en el archivo «{filename}», pero no se pudo "
+            f"registrar en la base de datos ({cause}), así que no aparecerá en "
+            "la lista de capturas. Puedes abrir el archivo con Wireshark."
+        )
+        self.filename = filename
 
 
 class DocumentCollection(Protocol):
@@ -35,7 +56,11 @@ class CaptureStorage:
         packets: Sequence[Packet],
         captured_at: datetime,
     ) -> CaptureIndex | None:
-        """Escribe el PCAP y su índice; devuelve `None` si no hay paquetes."""
+        """Escribe el PCAP y su índice; devuelve `None` si no hay paquetes.
+
+        :raises CaptureIndexError: Si MongoDB rechaza el documento; el PCAP
+            ya escrito se conserva.
+        """
         if not packets:
             return None
 
@@ -57,10 +82,10 @@ class CaptureStorage:
         document["protocol"] = protocol.value
         try:
             await self._collection.insert_one(document)
-        except Exception:
-            # Evita dejar un PCAP sin índice si falla la base de datos
-            await asyncio.to_thread(path.unlink, missing_ok=True)
-            raise
+        except Exception as error:
+            # el PCAP se queda: sin él, los paquetes se perderían para siempre
+            logger.exception("No se pudo registrar la captura %s en MongoDB.", filename)
+            raise CaptureIndexError(filename, error) from error
         return index
 
     def _write_pcap(self, path: Path, packets: Sequence[Packet]) -> None:

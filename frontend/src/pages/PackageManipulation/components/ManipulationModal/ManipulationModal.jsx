@@ -22,9 +22,19 @@ import './ManipulationModal.css';
  * @param {function} props.onClick - Función callback que se ejecuta al hacer clic en el botón. 
  * @param {function} props.onSelectCapture - Recibe el ID de la captura al pulsar "Manipular".
  * @param {function} [props.onResultsChange] - Recibe las capturas que muestra el filtro cada vez que cambian (el recorrido guiado abre la primera).
+ * @param {string|null} [props.openCaptureId] - Captura abierta en la vista; borrarla la cierra.
+ * @param {boolean} [props.openHasChanges] - Si la captura abierta tiene cambios sin guardar.
+ * @param {function} [props.onCaptureDeleted] - Recibe el ID de cada captura borrada.
  * @returns {React.JSX.Element}
  */
-function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
+function FilterModal({
+    onClick,
+    onSelectCapture,
+    onResultsChange,
+    openCaptureId = null,
+    openHasChanges = false,
+    onCaptureDeleted,
+}) {
     const {
         protocolSelected,
         setProtocolSelected,
@@ -34,6 +44,9 @@ function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
         capturedDate,
         capturedProtocol,
         hasSearched,
+        deleteCapture,
+        deletingId,
+        deletion,
     } = usePackageManipulation();
     const titleId = useId();
     const { dialogRef, initialFocusRef } = useModalBehavior(onClick);
@@ -41,6 +54,18 @@ function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
     useEffect(() => {
         onResultsChange?.(captures);
     }, [captures, onResultsChange]);
+
+    // pide confirmación, borra y avisa a la vista (que cierra la captura si era la abierta)
+    const confirmDelete = async (capture) => {
+        let question = `¿Borrar la captura «${capture.filename}»? Se borra también su archivo y no se puede deshacer.`;
+        if (capture.id === openCaptureId) {
+            question += openHasChanges
+                ? ' Es la captura abierta: se cerrará y se perderán sus cambios sin guardar.'
+                : ' Es la captura abierta: se cerrará.';
+        }
+        if (!window.confirm(question)) return;
+        if (await deleteCapture(capture)) onCaptureDeleted?.(capture.id);
+    };
 
     return createPortal(
         <div
@@ -66,6 +91,13 @@ function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
                             getCaptures={getCaptures}
                         />
                     </div>
+                    {deletion && (
+                        <p
+                            className={`manipulation-deletion${deletion.ok ? '' : ' manipulation-deletion--error'}`}
+                            role={deletion.ok ? 'status' : 'alert'}>
+                            {deletion.message}
+                        </p>
+                    )}
                     {hasSearched && captures.length > 0 && (
                         <>
                             <div className='manipulation-label'>
@@ -86,6 +118,9 @@ function FilterModal({ onClick, onSelectCapture, onResultsChange }) {
                                             packet_count={capture.packet_count}
                                             captured_at={capture.captured_at}
                                             onSelect={onSelectCapture}
+                                            onDelete={() => confirmDelete(capture)}
+                                            isDeleting={deletingId === capture.id}
+                                            disableDelete={deletingId !== null}
                                         />
                                     ))}
                                 </div>
@@ -112,6 +147,15 @@ FilterModal.propTypes = {
 
     /** Recibe las capturas que muestra el filtro cada vez que cambian */
     onResultsChange: PropTypes.func,
+
+    /** Captura abierta en la vista; borrarla la cierra */
+    openCaptureId: PropTypes.string,
+
+    /** Si la captura abierta tiene cambios sin guardar */
+    openHasChanges: PropTypes.bool,
+
+    /** Recibe el ID de cada captura borrada */
+    onCaptureDeleted: PropTypes.func,
 }
 
 export default FilterModal;

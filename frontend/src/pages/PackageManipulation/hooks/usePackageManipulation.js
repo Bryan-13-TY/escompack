@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import axios from "axios";
 
+import { describeApiError } from '@pages/PackageManipulation/hooks/useApiGet';
+
 /**
  * Hook para gestionar el filtrado de capturas (por ahora).
  * 
@@ -9,6 +11,10 @@ import axios from "axios";
  * capturas de acuerdo al protocolo y fecha de captura. Al montarse
  * carga todas las capturas guardadas, y vuelve a cargarlas al limpiar
  * el filtro.
+ *
+ * También borra capturas (`DELETE /api/manipulation/captures/{id}`): la
+ * borrada sale de la lista sin volver a buscar, y `deletion` describe el
+ * resultado del último borrado para mostrarlo en el filtro.
  * 
  * @example
  * const { captures, capturedProtocol, capturedDate } =
@@ -20,6 +26,10 @@ export function usePackageManipulation() {
     const [capturedProtocol, setCapturedProtocol] = useState('');
     const [captures, setCaptures] = useState([]);
     const [hasSearched, setHasSearched] = useState(false);
+    // ID de la captura que se está borrando
+    const [deletingId, setDeletingId] = useState(null);
+    // resultado del último borrado: { ok, message }
+    const [deletion, setDeletion] = useState(null);
 
     // contador para descartar respuestas de búsquedas anteriores
     const requestRef = useRef(0);
@@ -52,6 +62,42 @@ export function usePackageManipulation() {
         fetchCaptures();
     }, [fetchCaptures]);
 
+    /**
+     * Borra la captura y la quita de la lista.
+     *
+     * Un 404 significa que ya no existía (p. ej. se borró en otra
+     * pestaña): también sale de la lista.
+     *
+     * @param {Object} capture - Captura de la lista (`id`, `filename`).
+     * @returns {Promise<boolean>} `true` si la captura ya no existe.
+     */
+    const deleteCapture = async (capture) => {
+        setDeletingId(capture.id);
+        setDeletion(null);
+        const removeFromList = () => setCaptures((list) => list.filter((item) => item.id !== capture.id));
+        try {
+            const { data } = await axios.delete(`/api/manipulation/captures/${encodeURIComponent(capture.id)}`);
+            removeFromList();
+            const kept = data.derived_updated;
+            setDeletion({
+                ok: true,
+                message: `Se borró «${data.filename}».`
+                    + (kept ? ` ${kept === 1 ? 'La captura editada' : `Las ${kept} capturas editadas`} a partir de ella se ${kept === 1 ? 'conserva' : 'conservan'}.` : ''),
+            });
+            return true;
+        } catch (error) {
+            if (error.response?.status === 404) {
+                removeFromList();
+                setDeletion({ ok: true, message: `«${capture.filename}» ya no existía.` });
+                return true;
+            }
+            setDeletion({ ok: false, message: `No se pudo borrar «${capture.filename}»: ${describeApiError(error)}` });
+            return false;
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     // reseteamos todo el filtro y volvemos a mostrar todas las capturas
     const resetProtocol = () => {
         setProtocolSelected('');
@@ -77,5 +123,8 @@ export function usePackageManipulation() {
         capturedDate,
         capturedProtocol,
         hasSearched,
+        deleteCapture,
+        deletingId,
+        deletion,
     }
 }

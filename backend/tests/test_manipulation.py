@@ -34,7 +34,7 @@ NOW = datetime(2026, 12, 18, 6, 30, 15, tzinfo=UTC)
 
 
 class FakeCollection:
-    """Colección en memoria con las dos operaciones que se usan."""
+    """Colección en memoria con las operaciones que se usan."""
 
     def __init__(self, error: Exception | None = None) -> None:
         self.documents: list[dict[str, Any]] = []
@@ -49,6 +49,20 @@ class FakeCollection:
         document["_id"] = ObjectId()
         self.documents.append(document)
         return SimpleNamespace(inserted_id=document["_id"])
+
+    async def delete_one(self, query: dict[str, Any]) -> SimpleNamespace:
+        before = len(self.documents)
+        self.documents = [d for d in self.documents if d["_id"] != query["_id"]]
+        return SimpleNamespace(deleted_count=before - len(self.documents))
+
+    async def update_many(
+        self, query: dict[str, Any], update: dict[str, Any]
+    ) -> SimpleNamespace:
+        [(key, value)] = query.items()
+        matched = [d for d in self.documents if d.get(key) == value]
+        for document in matched:
+            document.update(update["$set"])
+        return SimpleNamespace(modified_count=len(matched))
 
 
 def _echo(seq: int) -> Ether:
@@ -368,6 +382,102 @@ async def _failing_insert(_document: dict[str, Any]) -> None:
     raise RuntimeError("Mongo caído")
 
 
+# --- Borrado ---------------------------------------------------------------
+
+async def test_delete_removes_the_document_and_the_file(setup: Setup) -> None:
+    deleted = await setup.service.delete(setup.capture_id)
+
+    assert deleted.id == setup.capture_id
+    assert deleted.filename == setup.filename
+    assert deleted.derived_updated == 0
+    assert setup.collection.documents == []
+    assert list(setup.directory.iterdir()) == []
+
+
+async def test_deleted_capture_can_no_longer_be_opened(setup: Setup) -> None:
+    await setup.service.delete(setup.capture_id)
+
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.page(setup.capture_id, 0, 20)
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.delete(setup.capture_id)
+
+
+async def test_deleting_the_original_keeps_and_updates_its_derived_captures(
+    setup: Setup,
+) -> None:
+    derived = await setup.service.save(
+        setup.capture_id, [_edit(1, _change("ipv4", "ttl", 5))]
+    )
+
+    deleted = await setup.service.delete(setup.capture_id)
+
+    assert deleted.derived_updated == 1
+    [document] = setup.collection.documents
+    assert document["_id"] == ObjectId(derived.id)
+    assert document["source_capture_id"] is None
+    assert document["source_filename"] == setup.filename
+    assert document["modified_packets"] == [1]
+    page = await setup.service.page(derived.id, 0, 20)
+    assert page.total == 5
+
+
+async def test_deleting_a_derived_capture_leaves_the_original(setup: Setup) -> None:
+    derived = await setup.service.save(
+        setup.capture_id, [_edit(1, _change("ipv4", "ttl", 5))]
+    )
+
+    deleted = await setup.service.delete(derived.id)
+
+    assert deleted.filename == derived.filename
+    [document] = setup.collection.documents
+    assert document["_id"] == setup.id
+    assert list(setup.directory.iterdir()) == [setup.directory / setup.filename]
+
+
+async def test_delete_when_the_file_is_already_gone(setup: Setup) -> None:
+    (setup.directory / setup.filename).unlink()
+
+    await setup.service.delete(setup.capture_id)
+
+    assert setup.collection.documents == []
+
+
+async def test_delete_when_the_file_cannot_be_removed(
+    setup: Setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(self: Path, missing_ok: bool = False) -> None:
+        raise PermissionError("en uso")
+
+    monkeypatch.setattr(Path, "unlink", refuse)
+
+    await setup.service.delete(setup.capture_id)
+
+    assert setup.collection.documents == []
+
+
+async def test_delete_never_removes_files_outside_the_captures_directory(
+    setup: Setup, tmp_path
+) -> None:
+    outside = tmp_path / "ajeno.pcap"
+    outside.write_bytes(setup.original)
+    setup.collection.documents[0]["filepath"] = str(outside)
+
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.delete(setup.capture_id)
+
+    assert outside.exists()
+    assert len(setup.collection.documents) == 1
+
+
+@pytest.mark.parametrize("capture_id", ["xyz", str(ObjectId())])
+async def test_delete_of_an_unknown_capture(setup: Setup, capture_id: str) -> None:
+    with pytest.raises(CaptureNotFoundError):
+        await setup.service.delete(capture_id)
+
+    assert len(setup.collection.documents) == 1
+
+
 # --- Endpoints -------------------------------------------------------------
 
 def _app(service: ManipulationService) -> FastAPI:
@@ -543,3 +653,22 @@ async def test_endpoint_download_of_a_missing_file_is_404(setup: Setup) -> None:
 
     assert response.status_code == 404
     assert "ya no existe" in response.json()["detail"]
+
+
+async def test_endpoint_delete_returns_the_deleted_capture(setup: Setup) -> None:
+    response = await _request(
+        setup, "DELETE", f"/api/manipulation/captures/{setup.capture_id}"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": setup.capture_id, "filename": setup.filename, "derived_updated": 0,
+    }
+    assert setup.collection.documents == []
+
+
+async def test_endpoint_delete_of_an_unknown_capture_is_404(setup: Setup) -> None:
+    response = await _request(setup, "DELETE", f"/api/manipulation/captures/{ObjectId()}")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "La captura no existe."}

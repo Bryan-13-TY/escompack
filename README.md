@@ -41,7 +41,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 |---|---|---|
 | Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
-| Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
+| Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, las filtra por protocolo y fecha, y permite borrarlas | ✅ Disponible |
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
@@ -156,7 +156,7 @@ Si capturaste antes en un enlace con Wireshark, detén esa captura en GNS3 (clic
 - **Proceso de captura:** el estado (Sin captura, Capturando, Detenida o Terminada), el avance en porcentaje, los paquetes reunidos, el protocolo y el enlace.
 - **Tabla de paquetes:** cada paquete llega en tiempo real con su número, longitud, protocolo, origen, destino y un resumen.
 
-La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Detener captura**. En los dos casos se guarda y aparece en la vista de manipulación. Si sales de la página a mitad de una captura, se detiene.
+La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Detener captura**. En los dos casos se guarda y aparece en la vista de manipulación. Si sales de la página a mitad de una captura, se detiene. Si MongoDB falla al registrarla, el archivo `.pcap` se conserva y el error dice su nombre, para abrirlo en Wireshark.
 
 ### Problemas frecuentes
 
@@ -193,6 +193,8 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 
 1. Abre http://localhost:5173/manipulation. Se abre el filtro de capturas guardadas, de la más reciente a la más antigua; puedes filtrarlas por protocolo y fecha.
 2. Presiona **Manipular** en una captura. Su ID queda en la dirección (`/manipulation?capture=<id>`), así que puedes recargar la página o guardar el enlace.
+
+   **Borrar**, junto a **Manipular**, borra la captura y su archivo `.pcap`, después de confirmar. Las capturas editadas a partir de ella se conservan. Si era la captura abierta, la vista se cierra. El filtro muestra las 100 capturas más recientes que coincidan; las más antiguas siguen guardadas y aparecen al filtrar por protocolo o fecha.
 3. Elige un paquete en la lista de la izquierda y una capa en las pestañas: **Enlace**, **Internet**, **Transporte** o **Aplicación**.
 4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
 5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
@@ -224,7 +226,7 @@ Si tienes cambios sin guardar y cierras o recargas la pestaña, eliges otra capt
 
 - Contiene **todos** los paquetes de la original, con sus marcas de tiempo; solo cambian los que modificaste. Los demás conservan sus bytes exactos.
 - Se llama como la original más `_edit_AAAAMMDD_HHMMSS_xxxx.pcap` y aparece primero en el filtro.
-- Su registro en MongoDB guarda de qué captura viene (`source_capture_id`) y qué paquetes cambiaron (`modified_packets`).
+- Su registro en MongoDB guarda de qué captura viene (`source_capture_id`) y qué paquetes cambiaron (`modified_packets`). Si se borra la original, `source_capture_id` queda vacío y `source_filename` guarda el nombre de la original.
 - También se puede abrir y modificar; cada guardado crea otra captura.
 
 Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, porque Scapy no tiene capas para DVMRP ni MSDP y altera IGMP al reconstruirlo. Por eso no se pueden agregar ni quitar opciones, interfaces o mensajes, aunque sí se pueden forzar sus contadores y longitudes. La [documentación del módulo](docs/technical_documentation/manipulation_module.md) explica las reglas de cada protocolo.
@@ -238,6 +240,7 @@ Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, 
 | `POST` | `/api/manipulation/captures/{id}/packets/{n}/preview` | Aplica cambios sin guardar y devuelve el resultado |
 | `POST` | `/api/manipulation/captures/{id}/save` | Crea la captura nueva (201) |
 | `GET` | `/api/manipulation/captures/{id}/download` | Descarga el archivo `.pcap` de la captura |
+| `DELETE` | `/api/manipulation/captures/{id}` | Borra la captura: su registro en MongoDB y su archivo `.pcap` |
 
 Los paquetes se numeran desde 1. Un cambio es `{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}`. Errores: 404 si la captura o el paquete no existen, 422 si algún cambio es inválido (con los errores de cada paquete; no se guarda nada) y 500 si el archivo de la captura está dañado.
 

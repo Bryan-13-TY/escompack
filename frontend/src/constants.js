@@ -367,6 +367,11 @@ export const ROLE_CONFIGS = {
         className: 'custom-btn__icon--stop-capture',
         icon: faTrashCan,
     },
+    // borrar una captura guardada (filtro de Manipulación)
+    delete_capture: {
+        className: 'custom-btn__icon--stop-capture',
+        icon: faTrashCan,
+    },
     // mismo color que iniciar una captura: crea algo en GNS3
     deploy_topology: {
         className: 'custom-btn__icon--start-capture',

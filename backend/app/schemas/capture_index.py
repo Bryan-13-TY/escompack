@@ -57,7 +57,8 @@ class CaptureIndexResponse(BaseModel):
     incluye `filepath`: la ruta del archivo solo la necesita el backend.
     Los PCAP derivados (resultado de manipular una captura) traen además
     `source_capture_id` y `modified_packets`; en una captura original son
-    `None`.
+    `None`. Si se borró la original de una derivada, `source_capture_id`
+    es `None` y `source_filename` guarda el nombre de la original.
     """
     id: str
     filename: str
@@ -66,3 +67,4 @@ class CaptureIndexResponse(BaseModel):
     captured_at: datetime
     source_capture_id: str | None = None
     modified_packets: list[int] | None = None
+    source_filename: str | None = None

@@ -207,7 +207,7 @@ La vista también contiene la **exportación** («Descargar PCAP») y el
 | `FilterModalHeader` | `components/FilterModalHeader.jsx` | Título de la ventana y `ModalCloseButton` |
 | `FilterForm` | `components/FilterForm.jsx` | Protocolo (`ProtocolInput`) y fecha |
 | `FilterLabel` | `components/FilterLabel.jsx` | Resumen del resultado: cuántas capturas, de qué protocolo y fecha |
-| `FilterResults` | `components/FilterResults.jsx` | Una captura encontrada, con el botón «Manipular» |
+| `FilterResults` | `components/FilterResults.jsx` | Una captura encontrada, con «Manipular» y «Borrar» |
 | `FilterNoResults` | `components/FilterNoResults.jsx` | Aviso cuando nada coincide o aún no hay capturas |
 | `FilterModalFooter` | `components/FilterModalFooter.jsx` | Botón «Cerrar» |
 
@@ -310,7 +310,7 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Captura | `pages/PackageCapture/hooks/useTopology.js` | Proyectos y enlaces de GNS3; abre y cierra el proyecto elegido; acepta un proyecto inicial |
 | Captura | `pages/PackageCapture/hooks/usePackageCapture.js` | Inicia la captura y recibe los paquetes por SSE |
 | Captura | `pages/PackageCapture/hooks/useCaptureTour.js` | Recorrido guiado de Captura |
-| Manipulación | `hooks/usePackageManipulation.js` | Filtro de capturas guardadas |
+| Manipulación | `hooks/usePackageManipulation.js` | Filtro de capturas guardadas; borra una captura y la quita de la lista |
 | Manipulación | `hooks/useApiGet.js` | GET cancelable y `describeApiError` |
 | Manipulación | `hooks/usePacketEdits.js` | Cambios por paquete, altas y bajas de opciones |
 | Manipulación | `hooks/usePacketPreview.js` | Vista previa con *debounce* de 300 ms |

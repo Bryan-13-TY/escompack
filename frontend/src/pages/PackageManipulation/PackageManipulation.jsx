@@ -77,6 +77,12 @@ function PackageManipulation() {
         if (loadCapture(id)) tour.captureOpened();
     };
 
+    // la captura abierta se borró desde el filtro: la vista vuelve a «sin
+    // captura» (ya se confirmó, así que el aviso de salida no pregunta)
+    const captureDeleted = (id) => {
+        if (id === captureId) setSearchParams({}, { state: CONFIRMED_NAVIGATION });
+    };
+
     const showsModal = tour.run ? tour.showsFilter : isModalShown;
 
     return (
@@ -134,6 +140,9 @@ function PackageManipulation() {
                         onClick={closeModal}
                         onSelectCapture={selectCapture}
                         onResultsChange={keepResults}
+                        openCaptureId={captureId}
+                        openHasChanges={isDirty}
+                        onCaptureDeleted={captureDeleted}
                     />
                 )}
             </main>

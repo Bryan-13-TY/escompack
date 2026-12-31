@@ -8,6 +8,7 @@ Endpoints:
     - ``POST /captures/{id}/packets/{n}/preview``: prueba de cambios.
     - ``POST /captures/{id}/save``: crea el PCAP derivado.
     - ``GET  /captures/{id}/download``: descarga el archivo PCAP.
+    - ``DELETE /captures/{id}``: borra la captura (documento y archivo).
 """
 
 from fastapi import APIRouter, Query, status
@@ -15,6 +16,7 @@ from fastapi.responses import FileResponse
 
 from app.api.v1.dependencies import ManipulationDep
 from app.schemas.manipulation import (
+    DeletedCaptureResponse,
     DerivedCaptureResponse,
     PacketDetail,
     PacketPage,
@@ -86,3 +88,13 @@ async def download_capture(capture_id: str, service: ManipulationDep) -> FileRes
     return FileResponse(
         capture.path, media_type=PCAP_MEDIA_TYPE, filename=capture.filename
     )
+
+
+@router_manipulation.delete("/captures/{capture_id}")
+async def delete_capture(capture_id: str, service: ManipulationDep) -> DeletedCaptureResponse:
+    """Borra la captura: su documento en MongoDB y su archivo PCAP.
+
+    Las capturas derivadas de ella se conservan y dejan de apuntar a la
+    original. Responde 404 si la captura no existe.
+    """
+    return await service.delete(capture_id)

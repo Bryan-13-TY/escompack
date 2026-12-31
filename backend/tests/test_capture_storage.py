@@ -11,6 +11,7 @@ from scapy.utils import rdpcap
 
 from app.schemas import Protocols
 from app.services import CaptureStorage
+from app.services.capture_storage import CaptureIndexError
 
 pytestmark = pytest.mark.anyio
 
@@ -66,11 +67,11 @@ async def test_save_without_packets_returns_none(tmp_path) -> None:
     assert not (tmp_path / "capturas").exists()
 
 
-async def test_failed_index_removes_pcap(tmp_path) -> None:
+async def test_failed_index_keeps_pcap(tmp_path) -> None:
     collection = FakeCollection(error=RuntimeError("mongo caído"))
     storage = CaptureStorage(tmp_path / "capturas", collection)
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(CaptureIndexError) as caught:
         await storage.save(
             session_id=uuid4(),
             protocol=Protocols.ICMP,
@@ -78,4 +79,8 @@ async def test_failed_index_removes_pcap(tmp_path) -> None:
             captured_at=CAPTURED_AT,
         )
 
-    assert list((tmp_path / "capturas").glob("*.pcap")) == []
+    [kept] = (tmp_path / "capturas").glob("*.pcap")
+    assert len(rdpcap(str(kept))) == 2
+    assert caught.value.filename == kept.name
+    assert kept.name in str(caught.value)
+    assert "mongo caído" in str(caught.value)
