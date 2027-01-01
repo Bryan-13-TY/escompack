@@ -144,9 +144,17 @@ Puedes abrir la aplicación en varias pestañas a la vez: por ejemplo, capturar 
 
 ### 📦 Paquete de instalación local (Windows)
 
+Quien desarrolla arma el `.zip` en **WSL**, desde la raíz del repositorio
+(PowerShell no trae `make`):
+
 ```bash
 make paquete     # crea dist/ESCOMPack-1.0.0.zip; otra versión: VERSION=1.0.1 make paquete
+explorer.exe dist   # abre la carpeta en Windows para copiar el .zip
 ```
+
+Quien lo instala no usa `make` ni abre una terminal: descomprime el `.zip`
+en Windows y hace doble clic en los `.bat`, que ejecutan PowerShell por
+debajo. WSL solo se usa para el reenvío, y `Inyector.bat` lo arranca solo.
 
 El `.zip` lleva el código, no imágenes: `Instalar.bat` las construye en el
 equipo la primera vez (internet unos minutos), sin cuentas ni registros de
