@@ -84,29 +84,40 @@ cd escompack
 
 ### 2. Configurar la conexión con GNS3
 
-Crea el archivo `backend/.env` con los datos de tu servidor:
+La conexión se configura **desde la aplicación**, después de levantarla
+(paso 3): en Inicio, junto al indicador de GNS3, presiona **Configurar** y
+escribe la URL, el usuario y la contraseña del servidor de GNS3.
 
-```env
-GNS3_URL=http://host.docker.internal:3080
-GNS3_USER=tu_usuario
-GNS3_PASSWORD=tu_contraseña
-```
-
-`host.docker.internal` es tu propia computadora vista desde Docker Desktop. Si usas Docker Engine en Linux o GNS3 está en otro equipo, escribe en su lugar la IP del servidor de GNS3.
+- URL: `http://host.docker.internal:3080`. `host.docker.internal` es tu
+  propia computadora vista desde Docker Desktop. Si usas Docker Engine en
+  Linux o GNS3 está en otro equipo, escribe en su lugar la IP del servidor.
+- Al guardar, ESCOMPack prueba la conexión. Si GNS3 rechaza el usuario o la
+  contraseña, no se guarda nada; si GNS3 está cerrado, se guarda y te avisa.
+- La contraseña se guarda **cifrada** (AES-256-GCM) en MongoDB. La clave de
+  cifrado se crea sola en el volumen de Docker `escompack_secrets`, fuera
+  del repositorio. La contraseña nunca vuelve al navegador.
+- No hace falta reiniciar nada: el cambio se aplica al momento.
 
 **¿Dónde encuentro el usuario y la contraseña?**
 
 GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. GNS3 no los muestra en su interfaz; están en su archivo de configuración:
 
 - En Windows: `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
-- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después actualiza `backend/.env` (y `gns3.mk`, si usas `make`) y reinicia el backend con `docker compose restart backend`.
+- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después escríbelos en **Configurar** (y en `gns3.mk`, si usas `make`).
 
-El archivo guarda la contraseña en texto plano: no lo compartas ni lo copies al repositorio.
+Si el usuario o la contraseña son incorrectos, el indicador de Inicio muestra "GNS3 rechazó el usuario o la contraseña".
 
-Si el usuario o la contraseña son incorrectos, la aplicación muestra "No se pudo comunicar con GNS3".
+**Alternativa para desarrollo:** el archivo `backend/.env` (variables
+`GNS3_URL`, `GNS3_USER` y `GNS3_PASSWORD`) sigue funcionando como valor
+inicial. Lo guardado desde **Configurar** tiene prioridad sobre él.
 
 > [!WARNING]
 > Git ignora el archivo `.env`. No escribas contraseñas ni tokens en el README, el `Makefile` ni en ningún otro archivo que se suba al repositorio.
+
+> [!NOTE]
+> Los puertos de la aplicación (5173, 8000 y 27017) se publican solo en
+> `127.0.0.1`: ESCOMPack se abre desde la misma computadora y no se ve
+> desde otras redes.
 
 ### 3. Levantar la aplicación
 
@@ -162,7 +173,8 @@ La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Det
 
 | Mensaje | Qué hacer |
 |---|---|
-| No se pudo comunicar con GNS3 | Comprueba que GNS3 esté abierto y que `GNS3_URL`, `GNS3_USER` y `GNS3_PASSWORD` sean correctos en `backend/.env`. Después reinicia el backend con `docker compose restart backend`. |
+| No se pudo comunicar con GNS3 | Comprueba que GNS3 esté abierto y que la URL sea correcta en **Configurar** (Inicio). |
+| GNS3 rechazó el usuario o la contraseña | Escribe los de `gns3_server.ini` en **Configurar** (Inicio). |
 | Inicia los nodos en GNS3: … | Enciende en GNS3 los nodos que indica el mensaje y presiona ↻ junto a la lista de enlaces. |
 | El enlace ya tiene una captura activa | Detén en GNS3 la captura de ese enlace, o elige otro enlace. |
 | Este proyecto está cerrado | Presiona **Abrir proyecto**. |

@@ -129,7 +129,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 | Componente | Archivo | Uso | Se usa en |
 |---|---|---|---|
 | `Button` | `components/Button.jsx` | Botón de la aplicación. `rol` elige el icono y el estilo (roles en `ROLE_CONFIGS` de `constants.js`); también `position`, `animation`, `disable`, `background_color` | Casi todas las vistas (más de 20 archivos) |
-| `ModalCloseButton` | `components/ModalCloseButton.jsx` | Botón X para cerrar una ventana modal; acepta `ref` para darle el foco | `TopologyModal`, `FilterModalHeader`, `ForwardDialog` |
+| `ModalCloseButton` | `components/ModalCloseButton.jsx` | Botón X para cerrar una ventana modal; acepta `ref` para darle el foco | `TopologyModal`, `FilterModalHeader`, `ForwardDialog`, `Gns3ConnectionDialog` |
 | `ProtocolInput` | `components/ProtocolInput.jsx` | Opción seleccionable con el icono de un protocolo (`isSelected`, `onSelect`) | `CaptureForm`, `FilterForm` |
 | `CommandBlock` | `components/CommandBlock.jsx` | Bloque de comandos con botón «Copiar» (`code`, `label`) | `TopologyModal`, `ForwardForm`, `DeviceConfigs` |
 
@@ -149,7 +149,8 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 
 | Componente | Archivo | Uso | Se usa en |
 |---|---|---|---|
-| `Gns3Status` | `components/Gns3Status.jsx` | Indica si el backend se comunica con GNS3 y ofrece reintentar (hook `useGns3Status`) | `HomeHeader` |
+| `Gns3Status` | `components/Gns3Status.jsx` | Indica si el backend se comunica con GNS3 (o si GNS3 rechazó el usuario o la contraseña), ofrece reintentar y «Configurar» (hook `useGns3Status`) | `HomeHeader` |
+| `Gns3ConnectionDialog` | `components/Gns3ConnectionDialog.jsx` | Ventana «Conexión con GNS3»: URL, usuario y contraseña; «Probar y guardar». La contraseña nunca vuelve del backend: se muestra «Contraseña guardada» con «Cambiar» (hook `useGns3Connection`) | `Gns3Status` |
 | `TourTooltip` | `components/TourTooltip.jsx` | Ventana de cada paso de los recorridos guiados (Joyride le pasa sus botones) | `CaptureTour`, `ManipulationTour`, `TopologyTour` |
 
 > `components/sounds/` no tiene componentes: son los sonidos de React Bits
@@ -294,7 +295,8 @@ Están dentro del archivo de otro componente porque solo él los usa.
 
 | Archivo | Para qué |
 |---|---|
-| `hooks/useGns3Status.js` | `GET /api/gns3/status` al montarse, cada 30 s y con `recheck` |
+| `hooks/useGns3Status.js` | `GET /api/gns3/status` al montarse, cada 30 s y con `recheck`; `rejected` si GNS3 rechazó el usuario o la contraseña |
+| `hooks/useGns3Connection.js` | `GET`/`PUT /api/gns3/connection`: conexión actual (sin contraseña) y guardar con prueba |
 | `hooks/useModalBehavior.js` | Ventanas modales: bloquea el scroll, maneja el foco (Tab no sale de la ventana) y cierra con Esc |
 | `components/Header/hooks/useHamburguerMenu.js` | Abre y cierra el menú hamburguesa |
 | `utils/sounds.js` | `playAppSound(...)` y el silencio guardado en `localStorage` |

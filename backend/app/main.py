@@ -13,11 +13,12 @@ from app.api.v1.routers.manipulation import router_manipulation
 from app.api.v1.routers.topology import router_topology
 from app.api.v1.routers.topology_builder import router_topology_builder
 from app.core.config import get_app_settings
-from app.core.database import capture_collection, client
+from app.core.database import capture_collection, client, settings_collection
 from app.services.capture_manager import CaptureManager
 from app.services.capture_storage import CaptureStorage
 from app.services.forwarding import ForwardingService, ForwardingSettings
 from app.services.gns3_client import Gns3Client, get_gns3_settings
+from app.services.gns3_connection import Gns3ConnectionService
 from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
@@ -29,6 +30,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Crea los servicios compartidos al arrancar y los cierra al apagar."""
     settings = get_app_settings()
     async with Gns3Client(get_gns3_settings()) as gns3:
+        # los datos del formulario (en MongoDB) sustituyen a los de .env
+        connection = Gns3ConnectionService(
+            gns3, settings_collection, settings.secret_key_file
+        )
+        await connection.load_saved()
+        app.state.gns3_connection = connection
         storage = CaptureStorage(settings.captures_dir, capture_collection)
         manager = CaptureManager(source=gns3, sink=storage)
         manipulation = ManipulationService(settings.captures_dir, capture_collection)

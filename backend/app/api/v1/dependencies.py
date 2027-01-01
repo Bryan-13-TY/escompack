@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.services.forwarding import ForwardingService
+from app.services.gns3_connection import Gns3ConnectionService
 from app.services.injector_client import InjectorClient
 from app.services.manipulation import ManipulationService
 from app.services.topology import TopologyService
@@ -49,3 +50,11 @@ def get_topology_deploy_service(request: Request) -> TopologyDeployService:
 
 
 TopologyDeployDep = Annotated[TopologyDeployService, Depends(get_topology_deploy_service)]
+
+
+def get_gns3_connection(request: Request) -> Gns3ConnectionService:
+    """Dependencia: el servicio de la conexión con GNS3 creado al arrancar."""
+    return request.app.state.gns3_connection
+
+
+Gns3ConnectionDep = Annotated[Gns3ConnectionService, Depends(get_gns3_connection)]

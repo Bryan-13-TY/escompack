@@ -1,0 +1,220 @@
+/* fondo que cubre toda la pantalla, por encima del header flotante */
+.gns3-connection {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-xl);
+    box-sizing: border-box;
+
+    font-family: var(--font-family-base);
+    text-align: left;
+    background-color: var(--color-overlay-modal);
+    backdrop-filter: blur(6px);
+}
+
+.gns3-connection__dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: 100%;
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-base);
+    box-shadow: var(--shadow-card);
+}
+
+.gns3-connection__form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.gns3-connection__header,
+.gns3-connection__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-xl);
+
+    background-color: var(--color-bg-chrome);
+}
+
+.gns3-connection__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.gns3-connection__heading h2,
+.gns3-connection__heading p,
+.gns3-connection__body p {
+    margin: 0;
+}
+
+.gns3-connection__heading h2 {
+    font-size: var(--font-size-lg);
+    color: var(--color-accent);
+}
+
+.gns3-connection__heading p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* el contenido hace scroll dentro de la ventana */
+.gns3-connection__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    overflow-y: auto;
+
+    background-color: var(--color-bg-surface);
+}
+
+.gns3-connection__footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-md);
+}
+
+/* --- Campos -------------------------------------------------------- */
+
+.gns3-connection__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.gns3-connection__field label {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.gns3-connection__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.gns3-connection__row input {
+    flex: 1;
+    min-width: 12rem;
+}
+
+.gns3-connection__field input {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-elevated);
+
+    transition: border-color 0.2s ease;
+}
+
+.gns3-connection__field input:hover {
+    border-color: var(--color-border-strong);
+}
+
+.gns3-connection__field input:focus {
+    border-color: var(--color-accent-border);
+    outline: none;
+}
+
+.gns3-connection__saved {
+    flex: 1;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.gns3-connection__saved::before {
+    content: '● ';
+    color: var(--color-success);
+}
+
+.gns3-connection__hint,
+.gns3-connection__help {
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+/* --- Avisos -------------------------------------------------------- */
+
+.gns3-connection__ok {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.gns3-connection__ok::before {
+    content: '● ';
+    color: var(--color-success);
+}
+
+.gns3-connection__notice,
+.gns3-connection__alert {
+    border: 1px solid var(--color-border-strong);
+    border-left: 4px solid var(--color-warning);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    background-color: var(--color-bg-chrome);
+}
+
+.gns3-connection__alert {
+    display: flex;
+    gap: var(--space-md);
+    border-left-color: var(--color-danger);
+}
+
+.gns3-connection__alert svg {
+    margin-top: 2px;
+    color: var(--color-danger-border);
+}
+
+.gns3-connection__alert p {
+    min-width: 0;
+    overflow-wrap: anywhere; /* corta textos largos sin espacios */
+}
+
+/* celular: la ventana ocupa toda la pantalla */
+@media (max-width: 600px) {
+    .gns3-connection {
+        padding: 0;
+    }
+
+    .gns3-connection__dialog {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+    }
+
+    .gns3-connection__header,
+    .gns3-connection__body,
+    .gns3-connection__footer {
+        padding-left: var(--space-lg);
+        padding-right: var(--space-lg);
+    }
+
+    .gns3-connection__footer {
+        justify-content: center;
+    }
+}
+
+.gns3-connection__help code {
+    overflow-wrap: anywhere; /* la ruta de Windows es larga y sin espacios */
+    color: var(--color-text-secondary);
+}

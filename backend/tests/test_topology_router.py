@@ -101,7 +101,7 @@ async def test_status_returns_502_when_gns3_does_not_answer() -> None:
     source = build_sample_source()
 
     async def broken() -> str:
-        raise Gns3Error("GNS3 respondió 401: credenciales inválidas", status_code=401)
+        raise Gns3Error("No se pudo contactar con GNS3: conexión rechazada")
 
     source.get_version = broken
     async with _client(source) as client:

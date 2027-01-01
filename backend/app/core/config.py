@@ -15,6 +15,10 @@ class AppSettings(BaseSettings):
 
     captures_dir: Path = Path("captures")
     mongo_url: str = "mongodb://mongodb:27017"
+    #: Clave de AES-256-GCM de los secretos guardados en MongoDB (la
+    #: contraseña de GNS3). Vive en un volumen de Docker, fuera del
+    #: repositorio; se crea sola la primera vez.
+    secret_key_file: Path = Path("/var/lib/escompack/secret.key")
 
     # Reenvío a GNS3 (ver ``app.services.forwarding``).
     #: Dónde escucha el inyector (``scripts/injector.py``) visto desde el backend.

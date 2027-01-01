@@ -15,6 +15,7 @@ from app.services.forwarding import (
     UnsupportedCaptureError,
 )
 from app.services.gns3_client import Gns3Error
+from app.services.gns3_connection import ConnectionStorageError, Gns3ConnectionError
 from app.services.injector_client import InjectorError, InjectorUnavailableError
 from app.services.topology_deploy import (
     DeployBusyError,
@@ -45,6 +46,9 @@ from app.services.topology import (
 logger = logging.getLogger(__name__)
 
 GNS3_UNAVAILABLE = "No se pudo comunicar con GNS3. Comprueba que esté abierto."
+GNS3_UNAUTHORIZED = (
+    "GNS3 rechazó el usuario o la contraseña. Corrígelos en «Conexión con GNS3»."
+)
 
 _STATUS_BY_ERROR: dict[type[TopologyError], int] = {
     ProjectNotFoundError: status.HTTP_404_NOT_FOUND,
@@ -84,7 +88,7 @@ _STATUS_BY_DEPLOY_ERROR: dict[type[TopologyDeployError], int] = {
 def register_error_handlers(app: FastAPI) -> None:
     """Registra los manejadores de errores de dominio.
 
-    Cubre `TopologyError`, `Gns3Error`, `ManipulationError`,
+    Cubre `TopologyError`, `Gns3Error`, `Gns3ConnectionError`, `ManipulationError`,
     `UnsupportedLinkTypeError`, `ForwardingError`, `InjectorError` y
     `TopologyDeployError`.
 
@@ -152,6 +156,16 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Gns3Error)
     async def handle_gns3_error(_request: Request, error: Gns3Error) -> JSONResponse:
         logger.warning("Fallo al hablar con GNS3: %s", error)
-        return JSONResponse(
-            {"detail": GNS3_UNAVAILABLE}, status_code=status.HTTP_502_BAD_GATEWAY
+        detail = GNS3_UNAUTHORIZED if error.status_code == 401 else GNS3_UNAVAILABLE
+        return JSONResponse({"detail": detail}, status_code=status.HTTP_502_BAD_GATEWAY)
+
+    @app.exception_handler(Gns3ConnectionError)
+    async def handle_gns3_connection_error(
+        _request: Request, error: Gns3ConnectionError
+    ) -> JSONResponse:
+        code = (
+            status.HTTP_503_SERVICE_UNAVAILABLE
+            if isinstance(error, ConnectionStorageError)
+            else 422
         )
+        return JSONResponse({"detail": str(error)}, status_code=code)
