@@ -300,6 +300,6 @@ botón del resumen muestra «Reenviando… X/N» mientras dura.
 | Solo a puertos libres | El Cloud necesita un puerto donde conectarse; para reenviar a un puerto ocupado hay que quitar su enlace en GNS3 |
 | Solo capturas Ethernet | Todas las de ESCOMPack lo son |
 | La preparación tarda unos segundos | Crear y arrancar el Cloud y esperar a que uBridge abra el puerto |
-| En la máquina de desarrollo se agregó una regla del firewall de Windows para uBridge | No se ha comprobado si es indispensable; el manual de instalación lo indicará |
+| En la máquina de desarrollo se agregó una regla del firewall de Windows para uBridge | No se ha comprobado si es indispensable; `LEEME.txt` del paquete de instalación (sección 4.1.6) explica cómo agregarla si Windows bloquea el tráfico |
 
 *Tabla 4.6.4. Limitaciones del reenvío.*

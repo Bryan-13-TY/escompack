@@ -9,11 +9,12 @@ detalle de clases y funciones, está en `docs/technical_documentation/`.
 
 | Parte | Lenguaje | Líneas |
 |---|---|---|
-| Servidor (`backend/app` y `backend/scripts`) | Python | 10 720 |
-| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 616 |
-| Pruebas automáticas (`backend/tests`) | Python | 6 243 |
+| Servidor (`backend/app` y `backend/scripts`) | Python | 10 723 |
+| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 618 |
+| Pruebas automáticas (`backend/tests`) | Python | 6 325 |
+| Paquete de instalación (`deploy/`, `frontend/nginx.conf`) | Python, PowerShell, YAML y configuración de nginx | 619 |
 
-*Tabla A.1. Tamaño del código al 31 de diciembre de 2026 (líneas totales,
+*Tabla A.1. Tamaño del código al 1 de enero de 2027 (líneas totales,
 con comentarios y documentación).*
 
 ## A.2 Organización del servidor
@@ -123,6 +124,17 @@ flowchart LR
 | `backend/app/api/v1/routers/topology_builder.py` | API del constructor |
 | `frontend/src/pages/TopologyBuilder/` | Vista: editor, problemas, diagrama, despliegue, configuraciones, plantillas y recorrido guiado |
 
+### Paquete de instalación local (sección 4.1.6)
+
+| Archivo | Qué hace |
+|---|---|
+| `deploy/build_package.py` | Arma el `.zip` (`make paquete`) con los archivos que git conoce |
+| `deploy/docker-compose.yml` | Servicios del paquete: solo la interfaz publicada en `127.0.0.1:8090` y tres volúmenes |
+| `deploy/paquete/windows/escompack.ps1` | Instalar, iniciar, detener, inyector, estado, exportar y desinstalar |
+| `deploy/paquete/LEEME.txt` | Instrucciones para quien instala |
+| `frontend/Dockerfile.prod`, `frontend/nginx.conf` | Compilación de la interfaz y servidor nginx, con el *proxy* de `/api/` |
+| `backend/Dockerfile` | Imagen del servidor, con el usuario sin privilegios |
+
 ### Inicio y elementos compartidos de la interfaz
 
 | Archivo | Qué hace |
@@ -143,6 +155,7 @@ flowchart LR
 | Reenvío | `test_forwarding.py`, `test_injector.py`, `test_gns3_client_additions.py` |
 | Topologías | `test_topology_builder.py`, `test_topology_deploy.py`, `test_topology_note.py` |
 | Conexión con GNS3 | `test_gns3_connection.py` |
+| Paquete de instalación | `test_build_package.py` |
 
 *Tabla A.3. Archivos de prueba.* La captura real de GNS3 que usan las
 pruebas de fidelidad está en `backend/tests/data/captura_gns3.pcap`.

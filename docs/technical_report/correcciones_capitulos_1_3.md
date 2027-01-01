@@ -392,6 +392,7 @@ actuales:
 | Modelo. Acceso a base de datos | PyMongo Async (AsyncMongoClient) | Python | 4.19.0 |
 | Modelo. Cifrado de la contraseña de GNS3 | cryptography (AES-256-GCM) | Python | 51.0.1 |
 | Despliegue | Docker Desktop y Docker Compose | YAML y Dockerfile | 29.10.2; imagen del frontend node:24.19-alpine |
+| Despliegue. Paquete de instalación local | nginx y scripts de Windows | Configuración de nginx, PowerShell y archivos por lotes | nginx 1.28.3 (imagen nginx:1.28.3-alpine); compatible con Windows PowerShell 5.1 |
 | Entorno de pruebas de red | GNS3 con su GNS3 VM en VirtualBox | — | 2.2.63 |
 
 **Tabla 6 (lenguajes y formatos).** Quitar la fila «Expresiones BPF».
@@ -616,6 +617,7 @@ Conservar el equipo anfitrión y reemplazar el resto por:
 | Docker cambia el puerto de origen UDP del reenvío | Inyector en WSL 2 | Resuelto, con un paso manual |
 | La contraseña de GNS3 quedaba en texto plano en un archivo editado a mano | Formulario con prueba de conexión; contraseña cifrada con AES-256-GCM | Resuelto |
 | La aplicación y MongoDB (sin contraseña) se podían abrir desde otra computadora de la red | Puertos publicados solo en `127.0.0.1` | Resuelto |
+| Instalar la aplicación exigía conocer git y Docker Compose | Paquete de instalación local con archivos de doble clic (sección 4.1.6) | Resuelto; la primera instalación necesita internet |
 
 ### 3.2.1.7 Conclusión — Reemplazar
 
