@@ -1,0 +1,68 @@
+# ESCOMPack: paquete de instalación local.
+#
+# A diferencia de docker-compose.yml de la raíz (desarrollo, con recarga del
+# código), aquí las imágenes llevan el código ya copiado y la interfaz ya
+# compilada. Lo usan los scripts de Windows (Instalar.bat, Iniciar.bat…)
+# desde la carpeta del paquete, donde este archivo queda en la raíz.
+#
+# Solo se publica un puerto, el de la interfaz, y solo en 127.0.0.1: la
+# aplicación se abre desde este equipo en http://localhost:8090. La API y
+# MongoDB no se publican; se alcanzan por la red interna de Docker.
+
+# nombre propio: no choca con los contenedores ni volúmenes de desarrollo
+name: escompack-local
+
+services:
+  mongodb:
+    image: mongo:4.4
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - escompack
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: escompack-backend:1.0.0
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # archivos PCAP de las capturas
+      - captures:/app/captures
+      # clave de AES-256-GCM de la contraseña de GNS3 (se crea sola)
+      - secrets:/var/lib/escompack
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - escompack
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    image: escompack-frontend:1.0.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on:
+      - backend
+    networks:
+      - escompack
+
+networks:
+  escompack:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  captures:
+  secrets:

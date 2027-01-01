@@ -23,7 +23,7 @@ completo (arriba).*
 
 | Nivel | Qué se comprueba | Cómo | Cuándo |
 |---|---|---|---|
-| Unitarias, integración y API | Lógica, servicios y API | 616 pruebas automáticas con pytest | Con cada cambio |
+| Unitarias, integración y API | Lógica, servicios y API | 631 pruebas automáticas con pytest | Con cada cambio |
 | Interfaz | Cada vista y su comportamiento | Scripts que montan la vista en jsdom contra el servidor real | Al terminar cada vista |
 | Sistema | Que todo funcione con GNS3 | Capturas, reenvíos y despliegues reales | Al terminar cada módulo |
 | Aceptación | Que cumpla lo esperado | El autor usa cada función en el navegador antes de confirmarla | Antes de cada commit |
@@ -35,12 +35,12 @@ automáticas. Este es su resultado al cierre de este reporte:
 
 | Revisión | Herramienta | Resultado |
 |---|---|---|
-| Pruebas del servidor | pytest | 616 aprobadas, 0 fallidas, en 11.0 s |
+| Pruebas del servidor | pytest | 631 aprobadas, 0 fallidas, en 12.9 s |
 | Errores de programación en Python (nombres sin definir, importaciones sin uso) | pyflakes | Sin observaciones |
 | Reglas de React y JavaScript | ESLint | Sin observaciones |
-| Compilación de la interfaz | Vite | 310 módulos compilados en 9.3 s |
+| Compilación de la interfaz | Vite | 310 módulos compilados en 10.1 s |
 
-*Tabla 5.2. Revisiones automáticas al 31 de diciembre de 2026.*
+*Tabla 5.2. Revisiones automáticas al 1 de enero de 2027.*
 
 ## 5.2 Pruebas automáticas del servidor
 
@@ -54,7 +54,8 @@ automáticas. Este es su resultado al cierre de este reporte:
 | Reenvío | 64 | Selección, plan de tiempos, destinos, protocolo del inyector con sockets reales, cancelación y limpieza del Cloud |
 | Construcción de topologías | 165 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
 | Conexión con GNS3 | 33 | Cifrado AES-256-GCM (ida y vuelta, nonce distinto en cada cifrado, datos alterados, otra clave), permisos de la clave, prueba de conexión (401, otro servicio, otra versión, sin respuesta), guardado, arranque con la clave perdida o sin MongoDB, y que la API nunca devuelva la contraseña |
-| **Total** | **616** | |
+| Paquete de instalación | 15 | Qué archivos entran en el `.zip` y cuáles no (`.env`, pruebas, cachés, capturas), BOM del script de PowerShell y fin de línea de Windows en los `.bat` |
+| **Total** | **631** | |
 
 *Tabla 5.3. Pruebas automáticas por módulo.*
 
@@ -68,7 +69,7 @@ ningún mensaje.
 **Dobles de prueba en lugar de servicios reales.** Cada servicio declara lo
 mínimo que necesita de GNS3, de MongoDB o del inyector. En las pruebas, esa
 necesidad la cubre un objeto falso en memoria que registra cada llamada y
-puede fallar a propósito en cualquier paso. Por eso las 616 pruebas corren
+puede fallar a propósito en cualquier paso. Por eso las 631 pruebas corren
 en segundos sin GNS3, sin MongoDB y sin red. Así se comprueban casos
 difíciles de provocar en la realidad, por ejemplo: «GNS3 falla al crear el
 tercer enlace de una topología; ¿se borra el proyecto incompleto?».
@@ -195,7 +196,37 @@ su consola:
 Además, cada una de las topologías de los ocho protocolos se creó con
 «Crear con ESCOMPack» y se usó para capturar su protocolo.
 
-## 5.5 Pruebas de aceptación
+## 5.5 Pruebas del paquete de instalación
+
+El paquete (sección 4.1.6) se armó, se descomprimió en una carpeta de
+Windows y se ejecutó su script con Windows PowerShell 5.1, la versión que
+trae Windows 11, como lo hacen los `.bat`. Se usó otro nombre de proyecto
+de Docker para no mezclarlo con la instalación de desarrollo, y al final se
+desinstaló.
+
+| Prueba | Resultado |
+|---|---|
+| Instalación desde cero | Imágenes construidas; la aplicación respondió en `http://localhost:8090` |
+| Rutas de la interfaz servidas por nginx (`/`, `/capture`, `/manipulation?capture=…`) | 200 con la aplicación; React Router resuelve la vista |
+| Puertos publicados | Solo `127.0.0.1:8090`; la API y MongoDB, sin puerto fuera de Docker |
+| Cabeceras de seguridad | `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` en cada respuesta |
+| Server-Sent Events a través de nginx (servidor de prueba que emite un evento por segundo) | Cada evento llegó al segundo, sin retención en búfer |
+| Guardar una conexión (datos de prueba, GNS3 inalcanzable) | La clave de cifrado la creó el usuario sin privilegios, con permisos 0600 |
+| Detener e iniciar de nuevo | La conexión guardada se conservó |
+| `Inyector.bat` | Arrancó el inyector en WSL y el servidor del paquete lo alcanzó |
+| Puerto ocupado por otro programa | Mensaje con el nombre del programa y cómo cambiar el puerto; no se inició nada |
+| `Exportar.bat` | Copió los PCAP a una carpeta con fecha y hora |
+| `Desinstalar.bat` con BORRAR | Se quitaron contenedores, imágenes y volúmenes del paquete; los de desarrollo quedaron intactos |
+
+*Tabla 5.8. Pruebas del paquete de instalación en Windows.*
+
+No se probaron con el paquete una captura ni un reenvío contra GNS3, ni los
+casos de Docker Desktop cerrado y de WSL sin el modo *mirrored*. La
+captura y el reenvío usan el mismo servidor que la versión de desarrollo
+(sección 5.4); lo nuevo del paquete, nginx en medio, se probó con los
+Server-Sent Events.
+
+## 5.6 Pruebas de aceptación
 
 Cada función se probó en el navegador por el autor antes de confirmarse en
 el repositorio. En la construcción de topologías, por ejemplo, se probaron:
@@ -210,7 +241,7 @@ el repositorio. En la construcción de topologías, por ejemplo, se probaron:
 - el borrado de capturas con derivadas;
 - la conexión con GNS3 desde el formulario: el autor guardó sus datos, comprobó la conexión y borró el archivo `.env`.
 
-## 5.6 Defectos encontrados y corregidos
+## 5.7 Defectos encontrados y corregidos
 
 Las pruebas contra GNS3 real y en el navegador encontraron defectos que
 las pruebas automáticas no podían detectar, porque dependían del entorno.
@@ -228,12 +259,14 @@ Cada uno quedó corregido o documentado.
 | La vista de captura dejaba de mostrarse al elegir cierto proyecto | Navegador | Acceso seguro a datos que aún no habían llegado |
 | Los puertos de la aplicación y de MongoDB se publicaban en todas las interfaces de red | Revisión de seguridad al diseñar el formulario de conexión | Se publican solo en `127.0.0.1` |
 | Sin datos guardados ni `.env`, la URL por omisión (`localhost`) no llegaba a GNS3 desde Docker | Revisión con el autor | Por omisión, `http://host.docker.internal:3080` |
+| El puerto 8080, pensado para el paquete, ya lo usaba un servicio de Windows, y Docker Desktop no avisó: la página nunca abría | Prueba del paquete en Windows | Puerto 8090 y revisión del puerto antes de iniciar |
+| Windows PowerShell 5.1 detenía el script cuando Docker escribía un error, antes de mostrar el mensaje para el usuario | Revisión del script del paquete | El script revisa el código de salida de cada programa y explica el problema |
 
-*Tabla 5.8. Defectos encontrados por las pruebas.*
+*Tabla 5.9. Defectos encontrados por las pruebas.*
 
-## 5.7 Conclusión de las pruebas
+## 5.8 Conclusión de las pruebas
 
-- Las **616 pruebas automáticas** pasan y cubren cada regla de cada
+- Las **631 pruebas automáticas** pasan y cubren cada regla de cada
   protocolo, cada instrucción del lenguaje de topologías y los casos de
   falla de cada trabajo en segundo plano.
 - Los **ocho protocolos** se capturaron en GNS3 real y el 100 % de los 763
@@ -245,3 +278,6 @@ Cada uno quedó corregido o documentado.
 - Una topología creada por ESCOMPack **funciona sin configuración
   adicional**: OSPF, PIM, MSDP y la conectividad de extremo a extremo se
   verificaron en los equipos.
+- El **paquete de instalación** se instaló, se usó y se desinstaló en
+  Windows con sus propios scripts, y solo expone la interfaz en
+  `127.0.0.1`.

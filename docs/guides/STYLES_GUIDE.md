@@ -166,20 +166,4 @@ Las clases siguen BEM: `bloque__elemento--modificador`.
 }
 ```
 
-### Encabezado de una vista con imagen
-
-```css
-.example-header {
-    padding: var(--padding-view-header);
-
-    background:
-        linear-gradient(to top, var(--color-bg-base), var(--color-overlay-soft)),
-        url('@assets/backgrounds/background-v8.jpg') center / cover no-repeat;
-}
-
-.example-header__title {
-    font-size: var(--font-size-display);
-}
-```
-
 Para botones usa el componente `Button`, que ya incluye estos estilos.

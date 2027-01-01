@@ -20,6 +20,7 @@ en sus puntos centrales (Tabla 4.8.1).
 | Estado de la captura | Un objeto compartido en memoria: una sola captura a la vez | Una sesión por captura, con su identificador | Varias capturas a la vez, una por enlace |
 | Selección de captura en la manipulación | Pendiente; se proponía no exponer rutas | Se elige por identificador; la ruta nunca sale del servidor | Seguridad: el usuario no puede pedir un archivo arbitrario |
 | Construcción de topologías | No existía | Módulo nuevo (sección 4.7) | Las topologías multicast eran el paso más lento de cada práctica |
+| Instalación | Clonar el repositorio y ejecutar Docker Compose a mano | Paquete de instalación local: `.zip` con archivos de doble clic (sección 4.1.6) | El usuario final no necesita git ni conocer Docker Compose |
 | Datos de la conexión con GNS3 | En el archivo `backend/.env`, escrito a mano | Formulario en la interfaz, con prueba de conexión; contraseña cifrada en MongoDB | Editar archivos era propenso a erratas y dejaba la contraseña en texto plano; la observación vino de un compañero del autor |
 
 *Tabla 4.8.1. Del diseño anterior al actual.*
@@ -40,6 +41,9 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 | Limpiar **antes** de publicar el estado final | Publicar el estado y limpiar después | Cuando la interfaz dice «Cancelado; no quedó nada en GNS3», es cierto, y un reenvío nuevo nunca choca con el Cloud anterior | Cancelar tarda lo que tarda el borrado |
 | Todo asíncrono; el disco en hilos aparte | Servidor con un hilo por petición | Una captura que espera paquetes no bloquea el resto de la API | El código asíncrono exige cuidado al cancelar tareas |
 | Puertos publicados solo en `127.0.0.1` | Publicarlos en todas las interfaces de red | MongoDB no pide contraseña y la aplicación no tiene cuentas | Solo se abre desde el mismo equipo (sección 4.1.5) |
+| El paquete de instalación lleva el código y construye las imágenes en el equipo | Publicar las imágenes en un registro; entregarlas exportadas en archivos | Sin cuentas ni registros externos, y un `.zip` de unos 15 MB | La primera instalación necesita internet y tarda unos minutos (sección 4.1.6) |
+| En el paquete, nginx sirve la interfaz compilada y solo se publica su puerto | Usar el servidor de desarrollo de Vite | Carga más rápida, sin herramientas de desarrollo en la imagen; la API y MongoDB quedan sin puerto fuera de Docker | nginx debe dejar pasar los Server-Sent Events sin búfer |
+| Scripts en PowerShell llamados desde archivos `.bat` | Solo `.bat`; un instalador `.exe` | PowerShell revisa requisitos y da mensajes claros; el `.bat` evita pelear con la política de ejecución | Hay que cuidar la compatibilidad con Windows PowerShell 5.1 |
 
 *Tabla 4.8.2. Decisiones de arquitectura.*
 
@@ -88,7 +92,8 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 | Aplicación local para un solo usuario, sin cuentas ni contraseñas | Solo se abre desde el mismo equipo (puertos en `127.0.0.1`); cada estudiante la instala en el suyo | 4.1.5 |
 | La clave de cifrado vive en el mismo equipo que la base de datos | El cifrado protege la contraseña de GNS3 de quien copie la base de datos, no de quien controle el equipo | 4.3.7 |
 | Depende de GNS3 2.2 con su GNS3 VM, de Docker Desktop y de WSL 2 | Está pensada para Windows, el entorno del laboratorio | 4.1.4 |
-| El reenvío requiere arrancar el inyector a mano | Un paso más antes de reenviar | 4.6 |
+| El reenvío requiere arrancar el inyector a mano | Un paso más antes de reenviar (`Inyector.bat` en el paquete) | 4.6, 4.1.6 |
+| La primera instalación construye las imágenes en el equipo | Necesita internet unos minutos | 4.1.6 |
 | Captura de 5 a 100 paquetes, solo en enlaces Ethernet | Suficiente para revisar paquete por paquete | 4.4.9 |
 | PIM (salvo *Hello*) y DVMRP (salvo *Neighbors 2*) se muestran como bytes | Faltan capturas reales de los demás mensajes para validar su formato | 4.5.13 |
 | MSDP no reensambla TCP | Un mensaje partido se muestra truncado y se advierte | 4.5.13 |

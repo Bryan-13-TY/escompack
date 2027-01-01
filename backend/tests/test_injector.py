@@ -100,7 +100,7 @@ async def test_no_injector_is_reported_as_unavailable() -> None:
     with socket.socket() as closed:
         closed.bind(("127.0.0.1", 0))
         port = closed.getsockname()[1]
-    with pytest.raises(InjectorUnavailableError, match="make inyector"):
+    with pytest.raises(InjectorUnavailableError, match="Inyector.bat.*make inyector"):
         await InjectorClient("127.0.0.1", port, timeout=1).ping()
 
 

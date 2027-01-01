@@ -171,7 +171,7 @@ significa cada código.
 | 409 | La petición es válida, pero el estado actual lo impide | «Ya hay un reenvío en curso. Espera a que termine o cancélalo.» |
 | 422 | Los datos no tienen sentido | Un rango de paquetes inválido o una topología con errores |
 | 502 | GNS3 no responde | «No se pudo comunicar con GNS3. Comprueba que esté abierto.» |
-| 503 | El inyector no está en marcha (solo en el reenvío) | «El inyector no está en ejecución. Arráncalo en WSL con «make inyector» y vuelve a intentarlo.» |
+| 503 | El inyector no está en marcha (solo en el reenvío) | «El inyector no está en ejecución. Arráncalo con «Inyector.bat» (paquete de instalación) o con «make inyector» en WSL y vuelve a intentarlo.» |
 
 *Tabla 4.1.2. Códigos de error de la API.*
 
@@ -437,8 +437,8 @@ encarga de unir el enlace entre el Cloud (en Windows) y el nodo de destino
 (en la VM). El detalle está en la sección 4.6.
 
 > **Nota.** Esta es la arquitectura de desarrollo, con recarga automática
-> del código. La forma de instalarla en un equipo nuevo (paquete de
-> instalación local) se describe en el manual de instalación.
+> del código. La forma de instalar ESCOMPack en el equipo de un estudiante
+> o profesor (paquete de instalación local) se describe en la sección 4.1.6.
 
 ## 4.1.5 Protección de la aplicación local
 
@@ -449,6 +449,9 @@ de GNS3 no quede legible en el disco.
 
 **Solo desde el mismo equipo.** Docker publica los puertos de la interfaz
 (5173), de la API (8000) y de MongoDB (27017) únicamente en `127.0.0.1`.
+En el paquete de instalación local la medida va más lejos: solo se publica
+la interfaz y la API y MongoDB no tienen ningún puerto fuera de Docker
+(sección 4.1.6).
 Otra computadora de la misma red no puede abrir la aplicación ni leer la
 base de datos, que no pide usuario ni contraseña. Entre contenedores, el
 tráfico va por la red interna de Docker y no usa esos puertos.
@@ -512,3 +515,110 @@ responde así (respuesta real):
 La ventana muestra «Contraseña guardada (cifrada)» con un botón para
 cambiarla. El cambio se aplica al momento, sin reiniciar el servidor. Cómo
 se cifra y dónde vive la clave se explica en la sección 4.3.7.
+
+## 4.1.6 Paquete de instalación local
+
+El equipo del usuario no necesita el repositorio ni las herramientas de
+desarrollo. Se le entrega un paquete de instalación: un archivo `.zip` con
+el código de la aplicación y unos archivos de doble clic para Windows. Tres
+decisiones le dan forma:
+
+- **Se entrega el código, no las imágenes de Docker.** La primera vez,
+  `Instalar.bat` construye las imágenes en el propio equipo (necesita
+  internet unos minutos). Así no hace falta publicar imágenes en un
+  registro ni que el usuario tenga una cuenta en él. El paquete pesa unos
+  15 MB.
+- **El inyector sigue en WSL**, por las mismas razones de la sección
+  4.1.4. `Inyector.bat` lo arranca y revisa que WSL tenga python3 y la red
+  en modo *mirrored*; si falta ese modo, ofrece agregarlo.
+- **La lógica vive en un script de PowerShell** (`escompack.ps1`) y cada
+  `.bat` solo lo llama. El `.bat` pide a PowerShell que ejecute el script
+  sin cambiar la política de ejecución del equipo.
+
+La Figura 4.1.6 muestra el despliegue resultante. La diferencia con la
+Figura 4.1.4 está en el contenedor `frontend` y en lo que se publica.
+
+```mermaid
+flowchart TB
+    subgraph WIN["Equipo del usuario con Windows"]
+        NAV["Navegador<br/>http://localhost:8090"]
+        GNS["GNS3 2.2 y GNS3 VM"]
+        subgraph WSL["WSL 2"]
+            INY["Inyector<br/>127.0.0.1:8765"]
+        end
+        subgraph DOCK["Docker Desktop: proyecto escompack-local"]
+            FE["frontend<br/>nginx · interfaz compilada<br/>publicado en 127.0.0.1:8090"]
+            BE["backend<br/>FastAPI · usuario sin privilegios<br/>sin puerto publicado"]
+            MG[("mongodb<br/>sin puerto publicado")]
+        end
+        V1[("Volumen captures<br/>archivos PCAP")]
+        V2[("Volumen mongo_data")]
+        V3[("Volumen secrets<br/>clave de cifrado")]
+        BAT["Instalar.bat, Iniciar.bat,<br/>Inyector.bat… → escompack.ps1"]
+    end
+
+    NAV -->|"HTTP"| FE
+    FE -->|"/api → backend:8000"| BE
+    BE -->|"mongodb:27017"| MG
+    BE --- V1
+    MG --- V2
+    BE --- V3
+    BE -->|"host.docker.internal:3080"| GNS
+    BE -->|"host.docker.internal:8765"| INY
+    INY -->|"UDP"| GNS
+    BAT -.->|"docker compose"| DOCK
+    BAT -.->|"wsl.exe"| INY
+```
+
+*Figura 4.1.6. Despliegue del paquete de instalación local.*
+
+| Aspecto | Desarrollo (sección 4.1.4) | Paquete de instalación |
+|---|---|---|
+| Interfaz | Servidor de Vite con recarga, puerto 5173 | Compilada una sola vez y servida por nginx 1.28 |
+| Puertos publicados | 5173, 8000 y 27017, en `127.0.0.1` | Solo 8090, en `127.0.0.1` |
+| Código | Carpeta del repositorio montada en los contenedores | Copiado dentro de las imágenes |
+| Usuario del servidor | `root` | `escompack`, sin privilegios |
+| Archivos PCAP | Carpeta `backend/captures` | Volumen de Docker |
+| Conexión con GNS3 | Formulario o archivo `.env` | Solo el formulario: el paquete no lleva `.env` |
+
+*Tabla 4.1.8. Diferencias entre el despliegue de desarrollo y el del paquete.*
+
+nginx cumple el papel que tenía el *proxy* de Vite: entrega la interfaz y
+reenvía `/api/` al servidor por la red interna de Docker, así que el
+navegador sigue hablando con un solo origen. Para los Server-Sent Events
+de la captura (sección 4.1.3) nginx no acumula la respuesta en un búfer:
+cada paquete llega al navegador en cuanto el servidor lo envía. Además,
+nginx agrega cabeceras que impiden que otra página incruste la aplicación
+o que el navegador adivine el tipo de un archivo.
+
+El servidor corre con un usuario sin privilegios porque no los necesita
+(no abre sockets *raw*; el tráfico lo captura GNS3). Si alguien
+aprovechara una falla de la API, no obtendría permisos de administrador
+dentro del contenedor.
+
+### Archivos del paquete
+
+| Archivo | Qué hace |
+|---|---|
+| `Instalar.bat` | Revisa los requisitos, construye las imágenes y abre la aplicación |
+| `Iniciar.bat` | Levanta los contenedores, espera a que la aplicación responda y abre el navegador |
+| `Detener.bat` | Detiene los contenedores; los datos se conservan |
+| `Inyector.bat` | Arranca el inyector del reenvío en WSL |
+| `Estado.bat` | Muestra qué está en marcha y si la aplicación alcanza al inyector |
+| `Exportar.bat` | Copia los archivos PCAP a una carpeta de Windows |
+| `Desinstalar.bat` | Quita contenedores e imágenes; borra los datos solo si el usuario escribe BORRAR |
+| `LEEME.txt` | Instrucciones de instalación, primer uso y problemas frecuentes |
+
+*Tabla 4.1.9. Archivos que ve el usuario.*
+
+Antes de iniciar, el script revisa que Docker Desktop esté abierto y que el
+puerto 8090 esté libre. Esta segunda revisión existe por un defecto
+encontrado en las pruebas: Docker Desktop no avisa cuando el puerto ya lo
+usa otro programa; los contenedores arrancan, pero la página nunca abre
+(sección 5.7). El puerto se lee del archivo `docker-compose.yml` del
+paquete, así que cambiarlo ahí basta.
+
+Los datos viven en tres volúmenes de Docker y no en la carpeta del
+paquete. Por eso se conservan al detener, al actualizar (se reemplaza la
+carpeta y se ejecuta `Instalar.bat` de nuevo) y al desinstalar, salvo que
+el usuario pida borrarlos.

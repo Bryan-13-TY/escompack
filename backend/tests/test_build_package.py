@@ -1,0 +1,82 @@
+"""Pruebas de ``deploy/build_package.py`` (paquete de instalación local).
+
+El script vive fuera de ``backend/``: dentro del contenedor de desarrollo
+(que solo monta ``backend/``) estas pruebas se saltan.
+"""
+
+import importlib.util
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "deploy" / "build_package.py"
+
+pytestmark = pytest.mark.skipif(
+    not SCRIPT.exists() or shutil.which("git") is None,
+    reason="necesita deploy/build_package.py y git (fuera del contenedor)",
+)
+
+
+@pytest.fixture(scope="module")
+def build():
+    """Carga el script como módulo, sin ejecutarlo."""
+    spec = importlib.util.spec_from_file_location("build_package", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    # @dataclass busca su módulo en sys.modules
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    yield module
+    sys.modules.pop(spec.name, None)
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("backend/app/main.py", True),
+        ("backend/scripts/injector.py", True),
+        ("backend/Dockerfile", True),
+        ("frontend/src/App.jsx", True),
+        ("frontend/nginx.conf", True),
+        ("backend/tests/test_injector.py", False),
+        ("backend/scripts/dump_multicast.py", False),
+        ("backend/.env", False),
+        ("backend/app/__pycache__/main.cpython-314.pyc", False),
+        ("frontend/Dockerfile", False),
+        ("docs/technical_report/README.md", False),
+        ("gns3.mk", False),
+    ],
+)
+def test_is_included(build, path, expected) -> None:
+    assert build.is_included(path) is expected
+
+
+def test_to_crlf_does_not_double_existing_crlf(build) -> None:
+    assert build.to_crlf(b"a\nb\r\nc") == b"a\r\nb\r\nc"
+
+
+def test_with_bom_adds_it_once(build) -> None:
+    once = build.with_bom("á".encode())
+    assert once.startswith(b"\xef\xbb\xbf")
+    assert build.with_bom(once) == once
+
+
+def test_package_contents(build, tmp_path) -> None:
+    destination = tmp_path / "paquete.zip"
+    build.write_zip(build.collect(build.ROOT), destination)
+    with zipfile.ZipFile(destination) as archive:
+        names = set(archive.namelist())
+        script = archive.read("ESCOMPack/scripts/escompack.ps1")
+        launcher = archive.read("ESCOMPack/Instalar.bat")
+    assert "ESCOMPack/docker-compose.yml" in names
+    assert "ESCOMPack/LEEME.txt" in names
+    assert "ESCOMPack/backend/app/main.py" in names
+    assert "ESCOMPack/frontend/package-lock.json" in names
+    assert all(not name.endswith((".env", ".pcap", ".pyc")) for name in names)
+    assert not any("/tests/" in name or "node_modules" in name for name in names)
+    # Windows PowerShell 5.1 necesita el BOM para leer los acentos
+    assert script.startswith(b"\xef\xbb\xbf")
+    assert b"\r\n" in launcher and launcher.isascii()
+    assert b"escompack.ps1\" instalar" in launcher

@@ -1,0 +1,132 @@
+ESCOMPack - paquete de instalación local
+=========================================
+
+Aplicación web para capturar, ver, editar y reenviar paquetes de red de
+topologías de GNS3, y para construir topologías. Trabajo Terminal
+2027-A020, ESCOM-IPN.
+
+Todo corre en tu computadora: la aplicación se abre en
+http://localhost:8090 y no queda visible para otros equipos de la red.
+
+
+1. Requisitos
+-------------
+
+- Windows 10 u 11 con WSL 2.
+- Docker Desktop, abierto (debe decir «Engine running»).
+- GNS3 2.2 con su servidor local y la GNS3 VM, como en el curso de Redes
+  de Computadoras. Para construir topologías, las plantillas «c7200»,
+  «Ethernet switch», «Ethernet hub» y «VPCS».
+- Solo para reenviar paquetes: Ubuntu en WSL con python3 (ya viene) y la
+  red de WSL en modo mirrored. Instalar.bat lo revisa y puede activarlo.
+- Internet, solo durante la instalación (unos minutos).
+
+
+2. Instalar
+-----------
+
+1. Descomprime el .zip en una carpeta que vayas a conservar, por ejemplo
+   C:\ESCOMPack. No lo ejecutes desde dentro del .zip.
+2. Abre Docker Desktop y espera a que termine de arrancar.
+3. Doble clic en Instalar.bat. Revisa los requisitos, construye la
+   aplicación (la primera vez tarda varios minutos) y la abre en el
+   navegador.
+
+Si Windows muestra «Windows protegió su PC», elige «Más información» y
+«Ejecutar de todas formas»: los .bat solo llaman a scripts\escompack.ps1,
+que puedes leer con el Bloc de notas.
+
+
+3. Primera vez: conectar con GNS3
+---------------------------------
+
+1. Abre GNS3.
+2. En Inicio de ESCOMPack, junto al indicador de GNS3, pulsa «Configurar».
+3. Escribe:
+   - URL: http://host.docker.internal:3080 (tu propia computadora vista
+     desde Docker).
+   - Usuario y contraseña: los de tu servidor de GNS3. Están en
+     %APPDATA%\GNS3\2.2\gns3_server.ini, sección [Server] (user y
+     password). Ábrelo con el Bloc de notas.
+4. Pulsa «Probar y guardar». Si GNS3 rechaza los datos, no se guarda nada.
+
+La contraseña se guarda cifrada (AES-256-GCM) en la base de datos; la
+clave se crea sola en un volumen de Docker y la contraseña nunca vuelve
+al navegador.
+
+
+4. Uso diario
+-------------
+
+  Iniciar.bat      Abre ESCOMPack (Docker Desktop debe estar abierto).
+  Detener.bat      Lo detiene. Tus capturas y la configuración se conservan.
+  Inyector.bat     Solo para reenviar paquetes a GNS3: deja su ventana
+                   abierta mientras reenvías.
+  Estado.bat       Dice qué está en marcha.
+  Exportar.bat     Copia todos los archivos .pcap a la carpeta
+                   capturas-exportadas (cada captura también se descarga
+                   desde Manipulación con «Descargar PCAP»).
+  Desinstalar.bat  Quita ESCOMPack. Pregunta si también borra los datos.
+
+Con Docker Desktop abierto, ESCOMPack se vuelve a iniciar solo al
+encender la computadora, salvo que lo hayas detenido con Detener.bat.
+
+
+5. Reenvío de paquetes
+----------------------
+
+El reenvío necesita el inyector, un programa pequeño que corre en WSL:
+
+1. Red de WSL en modo mirrored: el archivo %USERPROFILE%\.wslconfig debe
+   tener
+
+       [wsl2]
+       networkingMode=mirrored
+
+   Instalar.bat e Inyector.bat ofrecen agregarlo (guardan una copia del
+   archivo original). Después, cierra Docker Desktop, ejecuta
+   «wsl --shutdown» en una terminal y vuelve a abrir Docker Desktop.
+2. Doble clic en Inyector.bat y deja la ventana abierta.
+3. En Manipulación, abre una captura y pulsa «Reenviar a GNS3».
+
+Si Windows bloquea el tráfico hacia GNS3, agrega esta regla del firewall
+(PowerShell como administrador):
+
+    New-NetFirewallRule -DisplayName "ESCOMPack - uBridge UDP (GNS3)" `
+      -Direction Inbound -Action Allow -Protocol UDP `
+      -Program "C:\Program Files\GNS3\ubridge\ubridge.exe" -Profile Any
+
+
+6. Problemas frecuentes
+-----------------------
+
+- «Docker Desktop no está abierto»: ábrelo y espera a «Engine running».
+- «El puerto 8090 está ocupado»: cierra el programa que lo usa, o cambia
+  «127.0.0.1:8090:80» en docker-compose.yml por otro puerto libre (por
+  ejemplo «127.0.0.1:8095:80») y vuelve a ejecutar Iniciar.bat; los
+  scripts leen el puerto de ese archivo.
+- «GNS3 rechazó el usuario o la contraseña»: corrígelos con «Configurar».
+- GNS3 no responde: ábrelo y pulsa «Reintentar» en Inicio.
+- Wireshark se abre solo al capturar: en GNS3, Edit > Preferences >
+  Packet capture, desmarca «Automatically start the packet capture
+  application».
+- Ver los registros de la aplicación, en una terminal desde esta carpeta:
+
+      docker compose logs backend
+
+
+7. Dónde quedan tus datos
+-------------------------
+
+En tres volúmenes de Docker (no en esta carpeta):
+
+  escompack-local_mongo_data   base de datos (capturas, configuración)
+  escompack-local_captures     archivos .pcap
+  escompack-local_secrets      clave de cifrado de la contraseña de GNS3
+
+Se conservan al detener, al actualizar y al desinstalar, salvo que en
+Desinstalar.bat escribas BORRAR.
+
+Actualizar a una versión nueva: ejecuta Detener.bat, reemplaza esta
+carpeta por la del .zip nuevo y ejecuta Instalar.bat. Los datos siguen
+ahí.

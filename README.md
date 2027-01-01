@@ -70,6 +70,13 @@ flowchart LR
 
 ## 🚀 Instalación
 
+Hay dos formas:
+
+- **Paquete de instalación local (Windows)**, para usar la aplicación: un
+  `.zip` con archivos `.bat` de doble clic. Ver [abajo](#-paquete-de-instalación-local-windows).
+- **Desde el repositorio**, para desarrollar: los pasos de esta sección
+  (recarga del código al guardar).
+
 ### Requisitos
 
 - [Docker](https://www.docker.com/) con Docker Compose.
@@ -134,6 +141,39 @@ docker compose up -d --build
 Para detenerla, ejecuta `docker compose down`.
 
 Puedes abrir la aplicación en varias pestañas a la vez: por ejemplo, capturar en una mientras manipulas o reenvías en otra. Los límites los pone el servidor, no la pestaña: una sola captura por enlace, un reenvío a la vez y un despliegue de topología a la vez.
+
+### 📦 Paquete de instalación local (Windows)
+
+Quien desarrolla arma el `.zip` en **WSL**, desde la raíz del repositorio
+(PowerShell no trae `make`):
+
+```bash
+make paquete     # crea dist/ESCOMPack-1.0.0.zip; otra versión: VERSION=1.0.1 make paquete
+explorer.exe dist   # abre la carpeta en Windows para copiar el .zip
+```
+
+Quien lo instala no usa `make` ni abre una terminal: descomprime el `.zip`
+en Windows y hace doble clic en los `.bat`, que ejecutan PowerShell por
+debajo. WSL solo se usa para el reenvío, y `Inyector.bat` lo arranca solo.
+
+El `.zip` lleva el código, no imágenes: `Instalar.bat` las construye en el
+equipo la primera vez (internet unos minutos), sin cuentas ni registros de
+imágenes. Solo entran archivos que git conoce; `.env`, `gns3.mk`, capturas,
+pruebas y documentación se quedan fuera. Las instrucciones para quien lo
+instala están en [`deploy/paquete/LEEME.txt`](deploy/paquete/LEEME.txt).
+
+| Desarrollo (`docker-compose.yml`) | Paquete (`deploy/docker-compose.yml`) |
+|---|---|
+| Vite con recarga en `:5173`, API en `:8000`, MongoDB en `:27017` | nginx con la interfaz compilada en `127.0.0.1:8090`; la API y MongoDB no se publican |
+| El código se monta desde la carpeta | El código va dentro de las imágenes |
+| Backend como `root` | Backend con el usuario sin privilegios `escompack` |
+| Capturas en `backend/captures/` | Capturas, base de datos y clave en volúmenes de Docker (`escompack-local_*`) |
+
+`Instalar.bat`, `Iniciar.bat`, `Detener.bat`, `Inyector.bat`, `Estado.bat`,
+`Exportar.bat` y `Desinstalar.bat` llaman a
+[`deploy/paquete/windows/escompack.ps1`](deploy/paquete/windows/escompack.ps1),
+que revisa los requisitos (Docker Desktop, puerto libre, WSL con python3 y
+red en modo *mirrored*) y explica qué hacer si falta algo.
 
 ## 🖥️ Módulo de captura de paquetes
 
@@ -377,8 +417,9 @@ escompack/
 │       ├── pages/       # Vistas de la aplicación, cada una con sus components/ y hooks/
 │       ├── styles/      # Estilos globales y tokens CSS
 │       └── utils/       # Sonidos, recorridos guiados y utilidades
+├── deploy/              # Paquete de instalación local (compose, scripts de Windows, LEEME)
 ├── docs/                # Guías y documentación técnica
-└── docker-compose.yml   # Servicios: frontend, backend y MongoDB
+└── docker-compose.yml   # Servicios: frontend, backend y MongoDB (desarrollo)
 ```
 
 ## 🧪 Pruebas
