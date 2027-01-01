@@ -2,7 +2,8 @@
 
 ESCOMPack guarda dos cosas: los **paquetes** de cada captura y la
 **información para encontrarla** (protocolo, fecha, número de paquetes y
-de qué captura salió). Cada una va en un lugar distinto.
+de qué captura salió). Cada una va en un lugar distinto. Además guarda los
+datos de la **conexión con GNS3**, con la contraseña cifrada (sección 4.3.7).
 
 ## 4.3.1 Archivos PCAP e índice en MongoDB
 
@@ -41,7 +42,7 @@ motor de la base de datos.
 
 ## 4.3.2 El documento de una captura
 
-Hay una sola colección, `captures`. Este es el documento real de la captura
+Las capturas ocupan una sola colección, `captures`. Este es el documento real de la captura
 ICMP usada en las secciones 4.4 y 4.5:
 
 ```json
@@ -270,7 +271,65 @@ lo produce la aplicación. Solo ocurre si alguien borra archivos a mano, y
 aun así se resuelve desde la interfaz. Un archivo sin documento no estorba:
 no aparece en la lista y se puede abrir con Wireshark desde la carpeta.
 
-## 4.3.7 Limitaciones
+## 4.3.7 Datos de la conexión con GNS3
+
+La URL, el usuario y la contraseña del servidor de GNS3 se capturan en la
+interfaz (sección 4.1.5) y se guardan en una segunda colección,
+`settings`, con un solo documento. Esta es su estructura real; los bytes
+cifrados no se muestran:
+
+```json
+{
+  "_id": "gns3",
+  "url": "http://host.docker.internal:3080",
+  "user": "admin",
+  "password": {
+    "nonce": BinData(…),
+    "ciphertext": BinData(…)
+  },
+  "updated_at": ISODate("2027-01-01T02:56:37.516Z")
+}
+```
+
+| Campo | Contenido |
+|---|---|
+| `_id` | Siempre `"gns3"`: solo hay una conexión |
+| `url`, `user` | En claro: no son secretos y se muestran en el formulario |
+| `password.nonce` | 12 bytes aleatorios, distintos en cada guardado |
+| `password.ciphertext` | La contraseña cifrada, seguida de la etiqueta de autenticación de 16 bytes |
+| `password` | Todo el campo es `null` si GNS3 no pide usuario ni contraseña |
+| `updated_at` | Cuándo se guardó (UTC) |
+
+*Tabla 4.3.5. Documento de la conexión con GNS3.*
+
+**Cifrado: AES-256-GCM.** La contraseña se cifra con AES (*Advanced
+Encryption Standard*) de 256 bits en modo GCM (*Galois/Counter Mode*,
+NIST SP 800-38D). Es un cifrado **autenticado**: además de ocultar el
+texto, agrega una etiqueta de 16 bytes que delata cualquier cambio. Si
+alguien altera un solo bit del documento, la contraseña no se descifra en
+lugar de dar un valor equivocado. Tres detalles de la implementación:
+
+- **Un nonce nuevo en cada cifrado.** GCM exige no repetir nunca un nonce
+  con la misma clave; por eso se generan 12 bytes aleatorios cada vez que
+  se guarda. Guardar dos veces la misma contraseña produce textos cifrados
+  distintos.
+- **Datos asociados.** El cifrado se liga a la etiqueta
+  `escompack/gns3.password`, que no se cifra pero sí se autentica: el texto
+  cifrado no sirve si se copia a otro campo.
+- **La clave no está en MongoDB.** Son 32 bytes aleatorios que el servidor
+  genera la primera vez que se guarda la conexión, en un archivo con
+  permisos de lectura solo para su dueño (`0600`) dentro del volumen de
+  Docker `escompack_secrets`, fuera del repositorio y de la base de datos.
+  El usuario nunca la ve ni la escribe.
+
+**Al arrancar**, el servidor lee este documento y lo usa en lugar de las
+variables de entorno, que quedan solo como valor inicial para desarrollo.
+Si la contraseña no se puede descifrar (por ejemplo, porque se borró el
+volumen de la clave), el servidor arranca de todos modos, sigue con las
+variables de entorno o los valores por omisión y la interfaz avisa que hay
+que volver a escribir los datos.
+
+## 4.3.8 Limitaciones
 
 | Limitación | Motivo |
 |---|---|
@@ -278,6 +337,7 @@ no aparece en la lista y se puede abrir con Wireshark desde la carpeta.
 | Una búsqueda devuelve como máximo 100 capturas | Ninguna lista de la interfaz necesita más; las demás aparecen al afinar el filtro |
 | No hay una tarea que reconcilie archivos sin documento | Son raros, no estorban y se pueden abrir con Wireshark |
 | MongoDB 4.4 | Las versiones 5.0 y posteriores exigen instrucciones AVX del procesador, que la máquina virtual del primer entorno de desarrollo no exponía |
-| MongoDB no pide usuario ni contraseña | La aplicación se instala en un solo equipo para uso local; no debe exponerse a otra red |
+| MongoDB no pide usuario ni contraseña | La aplicación se instala en un solo equipo para uso local; su puerto solo se publica en `127.0.0.1` (sección 4.1.5) |
+| La clave de cifrado está en el mismo equipo que la base de datos | Protege la contraseña de quien lea o copie la base de datos, no de quien controle el equipo. Como referencia, GNS3 guarda esa misma contraseña en texto plano en su archivo de configuración |
 
-*Tabla 4.3.5. Limitaciones del modelo de datos.*
+*Tabla 4.3.6. Limitaciones del modelo de datos.*

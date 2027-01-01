@@ -194,9 +194,9 @@ Reemplazar la limitación 4:
 Agregar:
 
 > **6. Uso local.** La aplicación se instala en el equipo del usuario
-> junto con GNS3, para un solo usuario y sin cuentas ni contraseñas. No
-> está pensada para publicarse en un servidor ni para exponerse a otras
-> redes.
+> junto con GNS3, para un solo usuario y sin cuentas ni contraseñas. Solo
+> se abre desde el mismo equipo: no está pensada para publicarse en un
+> servidor ni para usarse desde otras computadoras.
 
 ## Capítulo II. Antecedentes
 
@@ -390,6 +390,7 @@ actuales:
 | Modelo. Análisis y edición de paquetes | Scapy | Python | 2.7.0 (fijada) |
 | Modelo. Comunicación con GNS3 | httpx (cliente HTTP asíncrono) | Python | 0.28.1 |
 | Modelo. Acceso a base de datos | PyMongo Async (AsyncMongoClient) | Python | 4.19.0 |
+| Modelo. Cifrado de la contraseña de GNS3 | cryptography (AES-256-GCM) | Python | 51.0.1 |
 | Despliegue | Docker Desktop y Docker Compose | YAML y Dockerfile | 29.10.2; imagen del frontend node:24.19-alpine |
 | Entorno de pruebas de red | GNS3 con su GNS3 VM en VirtualBox | — | 2.2.63 |
 
@@ -468,7 +469,12 @@ y su configuración inicial».
 > las pruebas del editor están escritas para pasar también con la 2.8.
 >
 > ➢ **Uso local.** La aplicación atiende a un solo usuario y no tiene
-> autenticación; no debe exponerse a otras redes.
+> cuentas. Sus puertos se publican solo en la dirección local del equipo
+> (`127.0.0.1`), así que no se abre desde otras computadoras.
+>
+> ➢ **Contraseña de GNS3.** Se guarda cifrada con AES-256-GCM; la clave
+> vive en el mismo equipo, en un volumen de Docker. Protege la contraseña
+> de quien copie la base de datos, no de quien controle el equipo.
 >
 > ➢ **Versiones.** MongoDB se mantiene en la 4.4 (sección 3.1.3).
 
@@ -522,6 +528,7 @@ Filas nuevas al final de la Tabla 16:
 | | **Gestión de capturas y proyectos** |
 | RF-32 | El sistema deberá permitir borrar una captura almacenada, conservando las capturas derivadas de ella |
 | RF-33 | El sistema deberá permitir abrir y cerrar proyectos de GNS3 desde el módulo de captura |
+| RF-34 | El sistema deberá permitir configurar la conexión con GNS3 (URL, usuario y contraseña) desde la interfaz, comprobándola antes de guardarla |
 
 Filas que cambian en la **Tabla 17**:
 
@@ -532,8 +539,12 @@ Filas que cambian en la **Tabla 17**:
 | RNF-10 | El sistema deberá impedir la construcción de paquetes con valores que no quepan en sus campos, y explicar las inconsistencias de los demás |
 | RNF-20 | El sistema deberá operar con la infraestructura de Windows, Docker Desktop, WSL 2 y GNS3 definida para el proyecto |
 
-Nota: la Tabla 17 salta de RNF-11 a RNF-13; conviene renumerar o agregar
-el RNF-12.
+La Tabla 17 salta de RNF-11 a RNF-13. Se propone ocupar el RNF-12 con el
+requerimiento de seguridad del diseño final:
+
+| ID | Requerimiento no funcional |
+|---|---|
+| RNF-12 | El sistema deberá guardar cifrada la contraseña de GNS3, no enviarla nunca al navegador y aceptar conexiones solo desde el equipo donde está instalado |
 
 ### 3.2.1.2 Recursos de software — Corregir
 
@@ -547,6 +558,7 @@ de software»):
 | Comunicación con GNS3 | httpx | En uso |
 | Interfaz de usuario | React, Vite, React Router, axios y React Joyride | En uso |
 | Persistencia | MongoDB 4.4 y PyMongo Async | En uso |
+| Cifrado de la contraseña de GNS3 | cryptography (AES-256-GCM) | En uso |
 | Contenedores y despliegue | Docker Desktop y Docker Compose | En uso |
 | Simulación de red | GNS3 y GNS3 VM | En uso |
 | Virtualización | VirtualBox (para la GNS3 VM) y WSL 2 | En uso |
@@ -602,6 +614,8 @@ Conservar el equipo anfitrión y reemplazar el resto por:
 | Un paquete editado de forma inconsistente puede corromper el PCAP | Motor de validación, recálculo y escritura sin alterar los bytes no editados | Resuelto |
 | El reenvío puede afectar la red | El reenvío solo se dirige a nodos de GNS3 | Resuelto |
 | Docker cambia el puerto de origen UDP del reenvío | Inyector en WSL 2 | Resuelto, con un paso manual |
+| La contraseña de GNS3 quedaba en texto plano en un archivo editado a mano | Formulario con prueba de conexión; contraseña cifrada con AES-256-GCM | Resuelto |
+| La aplicación y MongoDB (sin contraseña) se podían abrir desde otra computadora de la red | Puertos publicados solo en `127.0.0.1` | Resuelto |
 
 ### 3.2.1.7 Conclusión — Reemplazar
 
@@ -638,6 +652,8 @@ y agregar al final:
 - Cambiar «Reenviar paquete modificado» por «Reenviar captura».
 - Agregar «Construir topología» (módulo de construcción de topologías,
   CU-39 a CU-45) y «Borrar captura» (base de datos, CU-46).
+- Agregar «Configurar la conexión con GNS3» (interfaz inicial, CU-47),
+  que incluye probar la conexión; GNS3 participa como actor secundario.
 
 **3.3.2 Captura.** Reemplazar el segundo párrafo por:
 

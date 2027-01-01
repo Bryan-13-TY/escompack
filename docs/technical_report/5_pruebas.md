@@ -23,7 +23,7 @@ completo (arriba).*
 
 | Nivel | Qué se comprueba | Cómo | Cuándo |
 |---|---|---|---|
-| Unitarias, integración y API | Lógica, servicios y API | 583 pruebas automáticas con pytest | Con cada cambio |
+| Unitarias, integración y API | Lógica, servicios y API | 616 pruebas automáticas con pytest | Con cada cambio |
 | Interfaz | Cada vista y su comportamiento | Scripts que montan la vista en jsdom contra el servidor real | Al terminar cada vista |
 | Sistema | Que todo funcione con GNS3 | Capturas, reenvíos y despliegues reales | Al terminar cada módulo |
 | Aceptación | Que cumpla lo esperado | El autor usa cada función en el navegador antes de confirmarla | Antes de cada commit |
@@ -35,10 +35,10 @@ automáticas. Este es su resultado al cierre de este reporte:
 
 | Revisión | Herramienta | Resultado |
 |---|---|---|
-| Pruebas del servidor | pytest | 583 aprobadas, 0 fallidas, en 11.5 s |
+| Pruebas del servidor | pytest | 616 aprobadas, 0 fallidas, en 11.0 s |
 | Errores de programación en Python (nombres sin definir, importaciones sin uso) | pyflakes | Sin observaciones |
 | Reglas de React y JavaScript | ESLint | Sin observaciones |
-| Compilación de la interfaz | Vite | 307 módulos compilados en 9.3 s |
+| Compilación de la interfaz | Vite | 310 módulos compilados en 9.3 s |
 
 *Tabla 5.2. Revisiones automáticas al 31 de diciembre de 2026.*
 
@@ -53,7 +53,8 @@ automáticas. Este es su resultado al cierre de este reporte:
 | Manipulación | 267 | Cada tipo de campo, cada regla de advertencia, campos automáticos, opciones de IPv4 y TCP, IGMP, DVMRP, PIM y MSDP, fidelidad, guardado, descarga y borrado |
 | Reenvío | 64 | Selección, plan de tiempos, destinos, protocolo del inyector con sockets reales, cancelación y limpieza del Cloud |
 | Construcción de topologías | 165 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
-| **Total** | **583** | |
+| Conexión con GNS3 | 33 | Cifrado AES-256-GCM (ida y vuelta, nonce distinto en cada cifrado, datos alterados, otra clave), permisos de la clave, prueba de conexión (401, otro servicio, otra versión, sin respuesta), guardado, arranque con la clave perdida o sin MongoDB, y que la API nunca devuelva la contraseña |
+| **Total** | **616** | |
 
 *Tabla 5.3. Pruebas automáticas por módulo.*
 
@@ -67,7 +68,7 @@ ningún mensaje.
 **Dobles de prueba en lugar de servicios reales.** Cada servicio declara lo
 mínimo que necesita de GNS3, de MongoDB o del inyector. En las pruebas, esa
 necesidad la cubre un objeto falso en memoria que registra cada llamada y
-puede fallar a propósito en cualquier paso. Por eso las 583 pruebas corren
+puede fallar a propósito en cualquier paso. Por eso las 616 pruebas corren
 en segundos sin GNS3, sin MongoDB y sin red. Así se comprueban casos
 difíciles de provocar en la realidad, por ejemplo: «GNS3 falla al crear el
 tercer enlace de una topología; ¿se borra el proyecto incompleto?».
@@ -118,6 +119,7 @@ Esc) contra el servidor real con datos reales.
 | Vista de topologías | 37 | Análisis al escribir, ir a la línea de un problema, plantillas y un despliegue real hasta «Ir a Captura» |
 | Diagrama ampliado | 39 | Arrastrar equipos, zoom, mostrar IP, guardar posiciones y acomodo automático |
 | Recorrido guiado de topologías | 14 | Los ocho pasos, con texto vacío, con errores y sin errores |
+| Conexión con GNS3 | 25 | La ventana carga la conexión sin la contraseña; usuario falso, otro servicio y URL mal escrita se rechazan sin guardar nada; aviso si GNS3 no responde; cierre con Esc; indicador de credenciales rechazadas |
 
 *Tabla 5.4. Verificación de la interfaz en jsdom.*
 
@@ -205,7 +207,8 @@ el repositorio. En la construcción de topologías, por ejemplo, se probaron:
   errores;
 - «Cerrar proyecto» en la vista de captura, con una topología recién
   creada;
-- el borrado de capturas con derivadas.
+- el borrado de capturas con derivadas;
+- la conexión con GNS3 desde el formulario: el autor guardó sus datos, comprobó la conexión y borró el archivo `.env`.
 
 ## 5.6 Defectos encontrados y corregidos
 
@@ -223,12 +226,14 @@ Cada uno quedó corregido o documentado.
 | Las consolas de los routers pedían `enable` para cada comando de verificación | GNS3 real | La configuración generada entra directo en modo privilegiado |
 | Docker cambiaba el puerto de origen de los datagramas del reenvío | GNS3 real | Inyector fuera de Docker (sección 4.6.1) |
 | La vista de captura dejaba de mostrarse al elegir cierto proyecto | Navegador | Acceso seguro a datos que aún no habían llegado |
+| Los puertos de la aplicación y de MongoDB se publicaban en todas las interfaces de red | Revisión de seguridad al diseñar el formulario de conexión | Se publican solo en `127.0.0.1` |
+| Sin datos guardados ni `.env`, la URL por omisión (`localhost`) no llegaba a GNS3 desde Docker | Revisión con el autor | Por omisión, `http://host.docker.internal:3080` |
 
 *Tabla 5.8. Defectos encontrados por las pruebas.*
 
 ## 5.7 Conclusión de las pruebas
 
-- Las **583 pruebas automáticas** pasan y cubren cada regla de cada
+- Las **616 pruebas automáticas** pasan y cubren cada regla de cada
   protocolo, cada instrucción del lenguaje de topologías y los casos de
   falla de cada trabajo en segundo plano.
 - Los **ocho protocolos** se capturaron en GNS3 real y el 100 % de los 763

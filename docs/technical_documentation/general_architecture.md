@@ -90,25 +90,30 @@ Windows
 ├── WSL 2 (red «mirrored»: su 127.0.0.1 es el de Windows)
 │     └── inyector (make inyector, TCP 127.0.0.1:8765)
 └── Docker Desktop — red bridge ESCOMPack-network
-      ├── frontend  (Vite, :5173)  ──/api──▶ backend
-      ├── backend   (uvicorn, :8000) ──▶ mongodb:27017
+      ├── frontend  (Vite, 127.0.0.1:5173)  ──/api──▶ backend
+      ├── backend   (uvicorn, 127.0.0.1:8000, volumen escompack_secrets) ──▶ mongodb:27017
       │             ──▶ host.docker.internal:3080 (GNS3)
       │             ──▶ host.docker.internal:8765 (inyector)
-      └── mongodb   (mongo:4.4, :27017, volumen mongo_data)
+      └── mongodb   (mongo:4.4, 127.0.0.1:27017, volumen mongo_data)
 ```
 
 `docker compose up -d --build` levanta los tres contenedores. Los tres
 están en la misma red *bridge* y se llaman por su nombre de servicio
 (`backend`, `mongodb`); los puertos 5173, 8000 y 27017 también se publican
-en Windows. El código se monta como volumen (`./backend:/app`,
+en Windows, pero **solo en `127.0.0.1`**: la aplicación no tiene cuentas y
+MongoDB no pide contraseña, así que no debe verse desde otras redes. El código se monta como volumen (`./backend:/app`,
 `./frontend:/app`), así que uvicorn (`--reload`) y Vite recargan al
 guardar; las capturas quedan en `backend/captures/` del equipo.
 
 El backend no necesita permisos especiales de red: no abre sockets *raw*,
-porque el tráfico lo produce GNS3. La configuración va en `backend/.env`
-(fuera del repositorio): `GNS3_URL`, `GNS3_USER`, `GNS3_PASSWORD` y las
-variables `ESCOMPACK_*` (carpeta de capturas, URL de MongoDB, inyector,
-puertos del reenvío, servidores de GNS3 y límite de routers).
+porque el tráfico lo produce GNS3. La **conexión con GNS3** (URL, usuario y
+contraseña) se configura desde la interfaz («Configurar» en Inicio) y se
+guarda en MongoDB con la contraseña cifrada con AES-256-GCM; la clave vive
+en el volumen `escompack_secrets` (`/var/lib/escompack/secret.key`). Las
+variables `GNS3_*` del entorno o de `backend/.env` solo sirven de valor
+inicial (desarrollo). Las `ESCOMPACK_*` (carpeta de capturas, URL de
+MongoDB, archivo de la clave, inyector, puertos del reenvío, servidores de
+GNS3 y límite de routers) se leen del entorno o de `.env`, si existe.
 
 Los nodos de las topologías corren en la GNS3 VM; el Cloud del reenvío va
 en el servidor `local` de Windows, porque es el único que comparte
@@ -118,9 +123,13 @@ servidores.
 ## 5. Patrones comunes del backend
 
 - **Servicios creados una vez.** El *lifespan* de `main.py` crea un solo
-  `Gns3Client` y los servicios (`CaptureManager`, `TopologyService`,
-  `ManipulationService`, `ForwardingService`, `TopologyDeployService`,
-  `InjectorClient`), los guarda en `app.state` y los cierra al apagar. Los
+  `Gns3Client` y los servicios (`Gns3ConnectionService`, `CaptureManager`,
+  `TopologyService`, `ManipulationService`, `ForwardingService`,
+  `TopologyDeployService`, `InjectorClient`), los guarda en `app.state` y
+  los cierra al apagar. Antes de crear los demás, `Gns3ConnectionService`
+  carga la conexión guardada; al guardar una nueva,
+  `Gns3Client.reconfigure` cambia el cliente HTTP interno sin reiniciar
+  (todos los servicios comparten el mismo objeto). Los
   routers los reciben con dependencias de FastAPI
   (`api/v1/dependencies.py`: `TopologyDep`, `ManipulationDep`…).
 - **Dependencias como `Protocol`.** Cada servicio declara lo mínimo que
@@ -131,8 +140,10 @@ servidores.
   (`CaptureNotFoundError`, `ProjectClosedError`, `ForwardingBusyError`…)
   y `api/v1/error_handlers.py` las traduce a un código (404, 409, 422,
   500, 502, 503) con `{"detail": "mensaje en español"}`. Un fallo de
-  comunicación con GNS3 es 502 («Comprueba que esté abierto»); el inyector
-  apagado, 503.
+  comunicación con GNS3 es 502 («Comprueba que esté abierto»; si GNS3
+  respondió 401, «GNS3 rechazó el usuario o la contraseña…»); el inyector
+  apagado, 503. Una conexión rechazada al guardarla es 422, y un fallo al
+  guardarla (MongoDB o la clave), 503.
 - **Todo asíncrono.** Las peticiones a GNS3 y a MongoDB usan `await`; la
   E/S de archivos (leer o escribir un PCAP) va en un hilo con
   `asyncio.to_thread`, para no bloquear el *event loop*.
@@ -143,7 +154,8 @@ servidores.
   el Cloud o el proyecto incompleto) y solo después fijan el estado final.
 - **Configuración** con `pydantic-settings`: variables con prefijo
   (`ESCOMPACK_`, `GNS3_`) leídas del entorno o de `.env`; la contraseña de
-  GNS3 es un `SecretStr`.
+  GNS3 es un `SecretStr` y lo guardado desde la interfaz tiene prioridad
+  sobre `GNS3_*`.
 - **Fidelidad de los bytes.** Las capturas originales nunca se modifican;
   editar crea una captura derivada, y lo que el usuario no tocó conserva
   sus bytes exactos.

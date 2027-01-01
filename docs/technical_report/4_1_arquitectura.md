@@ -304,8 +304,8 @@ conexión.
 
 | Entre | Cómo | Para qué |
 |---|---|---|
-| Servidor ↔ GNS3 | HTTP con usuario y contraseña (API REST v2 de GNS3) | Proyectos, nodos, enlaces y configuraciones. El tráfico de una captura llega como un flujo PCAP continuo |
-| Servidor ↔ MongoDB | Protocolo de MongoDB | Índice de capturas |
+| Servidor ↔ GNS3 | HTTP con autenticación básica (API REST v2 de GNS3); el usuario y la contraseña se configuran desde la interfaz (sección 4.1.5) | Proyectos, nodos, enlaces y configuraciones. El tráfico de una captura llega como un flujo PCAP continuo |
+| Servidor ↔ MongoDB | Protocolo de MongoDB | Índice de capturas y datos de la conexión con GNS3 |
 | Servidor → inyector | TCP: cada trama precedida de su longitud | Tramas a reenviar |
 | Inyector → GNS3 | UDP hacia un nodo Cloud temporal | Las mismas tramas, que GNS3 entrega en el enlace |
 
@@ -326,7 +326,7 @@ servidores externos ni servicios en la nube.
 ```mermaid
 flowchart TB
     subgraph WIN["Equipo con Windows 11"]
-        NAV["Navegador<br/>localhost:5173"]
+        NAV["Navegador<br/>127.0.0.1:5173"]
         subgraph GNS["GNS3 2.2.63 (aplicación de escritorio)"]
             GL["Controlador y servidor «local»<br/>127.0.0.1:3080"]
             CL["Cloud temporal<br/>del reenvío"]
@@ -344,6 +344,7 @@ flowchart TB
         end
         VOL[/"Carpeta de capturas<br/>backend/captures"/]
         MV[("Volumen mongo_data")]
+        SV[("Volumen escompack_secrets<br/>clave de cifrado")]
     end
 
     NAV -->|"HTTP"| FE
@@ -351,6 +352,7 @@ flowchart TB
     BE -->|"mongodb:27017"| MG
     MG --- MV
     BE --- VOL
+    BE --- SV
     BE -->|"host.docker.internal:3080"| GL
     GL <-->|"controla"| NODOS
     BE -->|"host.docker.internal:8765"| INY
@@ -372,9 +374,9 @@ flowchart TB
 
 | Contenedor | Imagen | Software principal | Puerto | Datos persistentes |
 |---|---|---|---|---|
-| `frontend` | node:24.19-alpine | Node 24.19, React 19, Vite | 5173 | — |
-| `backend` | python:3.14.4-slim | Python 3.14.4, FastAPI 0.139, Scapy 2.7.0, PyMongo 4.19 | 8000 | Carpeta de capturas del proyecto |
-| `mongodb` | mongo:4.4 | MongoDB 4.4.30 | 27017 | Volumen `mongo_data` |
+| `frontend` | node:24.19-alpine | Node 24.19, React 19, Vite | 127.0.0.1:5173 | — |
+| `backend` | python:3.14.4-slim | Python 3.14.4, FastAPI 0.139, Scapy 2.7.0, PyMongo 4.19, cryptography 51 | 127.0.0.1:8000 | Carpeta de capturas del proyecto y volumen `escompack_secrets` |
+| `mongodb` | mongo:4.4 | MongoDB 4.4.30 | 127.0.0.1:27017 | Volumen `mongo_data` |
 
 *Tabla 4.1.5. Contenedores.*
 
@@ -383,13 +385,17 @@ sockets *raw*, porque el tráfico lo captura GNS3. Las capturas se escriben
 en una carpeta del equipo y la base de datos en un volumen de Docker, así
 que ambas sobreviven aunque se borren los contenedores.
 
+Los tres puertos se publican **solo en `127.0.0.1`**: la aplicación se abre
+desde el mismo equipo y no se ve desde otras redes (sección 4.1.5).
+
 ### Recorrido de una petición
 
 Para que el navegador llegue al servidor y el servidor llegue a GNS3 se
 combinan tres mecanismos de red de Docker:
 
 1. El navegador abre `http://localhost:5173`. Docker publica el puerto 5173
-   del contenedor `frontend` en Windows, así que la petición llega a Vite.
+   del contenedor `frontend` en la dirección `127.0.0.1` de Windows, así
+   que la petición llega a Vite, pero solo desde el mismo equipo.
 2. Todas las peticiones de la interfaz usan rutas relativas (`/api/...`).
    Vite actúa como *proxy* inverso: las reenvía a `http://backend:8000`.
    El nombre `backend` lo resuelve el DNS interno de la red
@@ -433,3 +439,76 @@ encarga de unir el enlace entre el Cloud (en Windows) y el nodo de destino
 > **Nota.** Esta es la arquitectura de desarrollo, con recarga automática
 > del código. La forma de instalarla en un equipo nuevo (paquete de
 > instalación local) se describe en el manual de instalación.
+
+## 4.1.5 Protección de la aplicación local
+
+ESCOMPack se instala en la computadora de cada estudiante o profesor, para
+un solo usuario y sin cuentas propias. Por eso su protección se basa en dos
+medidas: que no se pueda abrir desde otra computadora y que la contraseña
+de GNS3 no quede legible en el disco.
+
+**Solo desde el mismo equipo.** Docker publica los puertos de la interfaz
+(5173), de la API (8000) y de MongoDB (27017) únicamente en `127.0.0.1`.
+Otra computadora de la misma red no puede abrir la aplicación ni leer la
+base de datos, que no pide usuario ni contraseña. Entre contenedores, el
+tráfico va por la red interna de Docker y no usa esos puertos.
+
+**La conexión con GNS3 se configura desde la interfaz.** GNS3 protege su
+API con un usuario y una contraseña. En lugar de escribirlos en un archivo
+de configuración, el usuario los captura en la ventana «Conexión con GNS3»
+(botón **Configurar** de Inicio, sección 4.2). Al guardar:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant V as Interfaz
+    participant S as Servidor
+    participant G as GNS3
+    participant M as MongoDB
+
+    U->>V: URL, usuario y contraseña
+    V->>S: PUT /api/gns3/connection
+    S->>G: GET /v2/version con esos datos
+    alt GNS3 responde con su versión 2.2
+        S->>S: cifra la contraseña (AES-256-GCM)
+        S->>M: guarda URL, usuario y contraseña cifrada
+        S->>S: el cliente de GNS3 usa los datos nuevos
+        S-->>V: 200 · «Conectado a GNS3 2.2.63.»
+    else GNS3 no responde
+        S->>M: guarda igual (se puede configurar antes de abrir GNS3)
+        S-->>V: 200 · aviso «GNS3 no respondió en esa URL»
+    else 401, otro servicio o versión distinta
+        S-->>V: 422 · motivo (no se guarda nada)
+    end
+```
+
+*Figura 4.1.5. Guardar la conexión con GNS3.*
+
+Respuestas reales de los casos que no se guardan:
+
+| Caso | Respuesta (422) |
+|---|---|
+| Usuario o contraseña incorrectos | «GNS3 rechazó el usuario o la contraseña. Están en %APPDATA%\GNS3\2.2\gns3_server.ini, sección [Server] (user y password).» |
+| En la URL responde otro servicio | «En http://host.docker.internal:5173 responde otro servicio, no GNS3 (código 403).» |
+| URL mal escrita | «La URL debe empezar con http:// o https:// y tener servidor.» |
+
+*Tabla 4.1.7. Conexiones rechazadas.*
+
+La contraseña **nunca vuelve al navegador**. La consulta de la conexión
+responde así (respuesta real):
+
+```json
+{
+  "url": "http://host.docker.internal:3080",
+  "user": "admin",
+  "password_set": true,
+  "source": "saved",
+  "updated_at": "2027-01-01T02:56:37.516000",
+  "notice": null
+}
+```
+
+La ventana muestra «Contraseña guardada (cifrada)» con un botón para
+cambiarla. El cambio se aplica al momento, sin reiniciar el servidor. Cómo
+se cifra y dónde vive la clave se explica en la sección 4.3.7.

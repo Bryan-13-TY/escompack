@@ -28,14 +28,15 @@ backend/
 │   ├── main.py                  arranque (lifespan): crea los servicios y registra los routers
 │   ├── core/
 │   │   ├── config.py            AppSettings: variables ESCOMPACK_* (pydantic-settings)
-│   │   └── database.py          cliente de MongoDB y colección `captures`
+│   │   ├── database.py          cliente de MongoDB y colecciones `captures` y `settings`
+│   │   └── secret_box.py        cifrado AES-256-GCM y clave en el volumen de Docker
 │   ├── api/v1/
 │   │   ├── dependencies.py      servicios desde app.state (TopologyDep, ManipulationDep…)
 │   │   ├── error_handlers.py    errores de dominio → HTTP con {"detail": "..."}
 │   │   └── routers/
 │   │       ├── captures.py          /api/capture: iniciar, flujo SSE, detener, estado
 │   │       ├── captures_index.py    /api/captures: listar y filtrar capturas guardadas
-│   │       ├── topology.py          /api/gns3: estado, proyectos (abrir y cerrar), enlaces
+│   │       ├── topology.py          /api/gns3: estado, conexión (GET/PUT), proyectos (abrir y cerrar), enlaces
 │   │       ├── manipulation.py      /api/manipulation: paquetes, vista previa, guardar, descargar, borrar
 │   │       ├── forwarding.py        /api/forwarding: destinos, inyector, reenvíos
 │   │       ├── topology_builder.py  /api/topology-builder: catálogo, análisis, despliegues
@@ -45,12 +46,14 @@ backend/
 │   │   ├── capture_response.py      CaptureStarted, CaptureSessionStatus
 │   │   ├── capture_index.py         CaptureIndex (documento) y CaptureIndexResponse (listado)
 │   │   ├── packet_summary.py        fila de la tabla de paquetes
+│   │   ├── gns3_connection.py       conexión con GNS3 (sin contraseña) y validación de la URL
 │   │   ├── topology.py              proyectos, enlaces y estado de GNS3
 │   │   ├── manipulation.py          paquetes, cambios, captura derivada y borrada
 │   │   ├── forwarding.py            peticiones y estado de un reenvío
 │   │   └── topology_builder.py      análisis, posiciones y estado de un despliegue
 │   └── services/                lógica, sin nada de HTTP
-│       ├── gns3_client.py           cliente asíncrono de la API v2 de GNS3
+│       ├── gns3_client.py           cliente asíncrono de la API v2 de GNS3 (reconfigure)
+│       ├── gns3_connection.py       prueba, guarda (cifrada) y aplica la conexión con GNS3
 │       ├── topology.py              proyectos y enlaces legibles; ¿se puede capturar?
 │       ├── capture_manager.py       sesiones de captura (una por enlace)
 │       ├── capture_session.py       una captura: GNS3 → paquetes → filtro → eventos → guardado
@@ -71,7 +74,7 @@ backend/
 │   └── data/                    captura real de GNS3 usada por las pruebas
 ├── captures/                    los PCAP (no se versionan)
 ├── Dockerfile, requirements.txt (Scapy fijado en 2.7.0)
-└── .env                         configuración local (no se versiona)
+└── .env                         opcional: valores iniciales para desarrollo (no se versiona)
 ```
 
 ### 2.1 `services/packet_editor/`
@@ -111,7 +114,7 @@ frontend/
 │   ├── constants.js           protocolos, tarjetas, topologías de captura, roles de botones, desarrolladores
 │   ├── components/            componentes compartidos (Header, Button, CapturePanel, DotGrid,
 │   │                          TopologyModal, TourTooltip…); sounds/ es código de React Bits
-│   ├── hooks/                 useGns3Status, useModalBehavior
+│   ├── hooks/                 useGns3Status, useGns3Connection, useModalBehavior
 │   ├── utils/                 sonidos, recorridos guiados (opciones y «ya visto»), formato de fechas y horas
 │   ├── styles/                base.css, fonts.css (Kode Mono), tokens/ (colores, medidas y tipografía)
 │   ├── assets/                iconos de protocolos e imágenes

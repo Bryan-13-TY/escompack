@@ -7,7 +7,8 @@ MongoDB que lo describe.
 **Estado:** terminado. Lo usan Captura (crea capturas), Manipulación
 (lista, abre, crea capturas derivadas, descarga y borra) e Inicio (las 5
 más recientes). Conservar el PCAP si falla MongoDB y el borrado de capturas
-entraron el 30 de diciembre de 2026 (`39c13a5`).
+entraron el 30 de diciembre de 2026 (`39c13a5`). La colección `settings` (conexión con GNS3, contraseña
+cifrada) entró el 31 de diciembre de 2026 (`9e3c806`).
 
 ## 1. Decisiones de diseño
 
@@ -18,6 +19,7 @@ entraron el 30 de diciembre de 2026 (`39c13a5`).
 | 3 | La estructura se valida en la aplicación con **Pydantic**, no en el motor. |
 | 4 | Se usa el driver **asíncrono oficial** (`AsyncMongoClient` de PyMongo 4.19): una consulta no bloquea el *event loop* de FastAPI. |
 | 5 | Primero se escribe el archivo y después el documento: un documento nunca apunta a un archivo que no existe. Al borrar, el orden es el inverso (§6.5). |
+| 6 | Una segunda colección, `settings`, guarda la conexión con GNS3 con la contraseña **cifrada** con AES-256-GCM; la clave no está en MongoDB (§8). |
 
 ¿Por qué MongoDB y no una base relacional? El índice es pequeño y cabría
 en cualquiera, pero un documento admite campos que solo tienen algunas
@@ -29,7 +31,7 @@ comprometido en la propuesta del TT.
 | Relacional | MongoDB | En ESCOMPack |
 |---|---|---|
 | Base de datos | Base de datos | `escompack` |
-| Tabla | Colección | `captures` |
+| Tabla | Colección | `captures` (y `settings`, §8) |
 | Fila | Documento (tipo JSON, BSON en disco) | Una captura |
 | Columna | Campo | `filename`, `protocol`… |
 | Llave primaria | `_id` (`ObjectId`) | El ID de la captura |
@@ -50,6 +52,7 @@ from app.core.config import get_app_settings
 client = AsyncMongoClient(get_app_settings().mongo_url)
 database = client["escompack"]
 capture_collection = database["captures"]
+settings_collection = database["settings"]  # conexión con GNS3 (§8)
 ```
 
 El cliente se crea una vez, al importar el módulo, y todo el backend
@@ -66,7 +69,7 @@ omisión `mongodb://mongodb:27017`: en la red *bridge* de Docker Compose,
 ```yaml
 mongodb:
   image: mongo:4.4
-  ports: ["27017:27017"]
+  ports: ["127.0.0.1:27017:27017"]   # solo desde este equipo: MongoDB no pide contraseña
   volumes: [mongo_data:/data/db]   # los documentos sobreviven a recrear el contenedor
 ```
 
@@ -222,7 +225,42 @@ de empezar.
 No hay una tarea que reconcilie archivos sin documento: son raros, no
 estorban y se pueden abrir con Wireshark desde `backend/captures/`.
 
-## 8. Pruebas
+## 8. La colección `settings`: conexión con GNS3
+
+Un solo documento, escrito por `Gns3ConnectionService`
+(`services/gns3_connection.py`) al guardar desde la ventana «Conexión con
+GNS3» y leído al arrancar (`load_saved`):
+
+```json
+{
+  "_id": "gns3",
+  "url": "http://host.docker.internal:3080",
+  "user": "admin",
+  "password": {"nonce": BinData(…), "ciphertext": BinData(…)},
+  "updated_at": ISODate("2027-01-01T02:56:37.516Z")
+}
+```
+
+- `password` es `null` si GNS3 no pide autenticación (usuario vacío).
+- Cifrado **AES-256-GCM** (`core/secret_box.py`, biblioteca
+  `cryptography`): `nonce` de 12 bytes aleatorios en **cada** cifrado
+  (repetirlo con la misma clave rompe GCM); `ciphertext` incluye la
+  etiqueta de 16 bytes; datos asociados `escompack/gns3.password`, así que
+  el texto cifrado no se descifra en otro campo.
+- La clave (32 bytes) se crea la primera vez que hace falta, con
+  `O_CREAT | O_EXCL` y permisos `0600`, en `ESCOMPACK_SECRET_KEY_FILE`
+  (por omisión `/var/lib/escompack/secret.key`, volumen
+  `escompack_secrets`). Fuera del repositorio y de la base de datos.
+- Se escribe con `replace_one(..., upsert=True)` solo **después** de que
+  `GET /v2/version` respondiera (o de que GNS3 no respondiera en absoluto):
+  un 401, otro servicio o una versión distinta de 2.2 no guardan nada.
+- Si al arrancar la contraseña no se descifra (`InvalidTag`: otra clave o
+  datos alterados) o MongoDB no responde, se sigue con `GNS3_*` y
+  `GET /api/gns3/connection` lo avisa en `notice`.
+- La API nunca devuelve la contraseña: `Gns3ConnectionOut` solo trae
+  `password_set`.
+
+## 9. Pruebas
 
 | Archivo (`backend/tests/`) | Qué prueba |
 |---|---|

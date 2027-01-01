@@ -87,7 +87,9 @@ abajo tiene:
 - **Portada.** El nombre, una frase sobre el propósito, los botones
   «Capturar» y «Manipular», y un indicador de la conexión con GNS3
   (se consulta cada 30 segundos y se puede reintentar). Si GNS3 no
-  responde, el usuario lo sabe antes de entrar a capturar.
+  responde, o rechaza el usuario o la contraseña, el usuario lo sabe antes
+  de entrar a capturar. Junto al indicador, **Configurar** abre la ventana
+  «Conexión con GNS3» (URL, usuario y contraseña; sección 4.1.5).
 - **Operaciones.** Tres tarjetas: Capturar paquetes, Manipular paquetes y
   Construir topología.
 - **Protocolos.** Una tarjeta por cada uno de los ocho protocolos, con su
@@ -232,7 +234,8 @@ vistas son:
 | Bloque de comandos | Texto en monoespaciada con botón «Copiar»: configuraciones de IOS y el comando del inyector |
 | Tarjeta de operación y de protocolo | Accesos y descripción de los protocolos en Inicio |
 | Ventana de topología | Topología sugerida de cada protocolo |
-| Estado de GNS3 | Si el servidor se comunica con GNS3, con «Reintentar» |
+| Estado de GNS3 | Si el servidor se comunica con GNS3 o si GNS3 rechazó el usuario o la contraseña, con «Reintentar» y «Configurar» |
+| Ventana de conexión con GNS3 | URL, usuario y contraseña, con «Probar y guardar». La contraseña guardada no se muestra: aparece «Contraseña guardada (cifrada)» con «Cambiar» |
 | Ventana del recorrido guiado | Título, texto, avance y botones de cada paso |
 | Botón para cerrar | La X de todas las ventanas, que recibe el foco al abrirlas |
 
@@ -248,6 +251,8 @@ que «Error 409».
 | Situación | Respuesta de la interfaz |
 |---|---|
 | GNS3 no responde | Indicador en Inicio; en Captura, el mensaje de error del servidor |
+| GNS3 rechaza el usuario o la contraseña | El indicador lo dice y **Configurar** lleva a la ventana de conexión |
+| Guardar la conexión con GNS3 | «Conectado a GNS3 2.2.63.»; si GNS3 no responde, se guarda con aviso; si rechaza los datos, el motivo y «No se guardó nada.» |
 | El proyecto está cerrado | Aviso con el botón «Abrir proyecto» |
 | Captura en curso | La tabla crece con cada paquete y la barra avanza; suena un aviso al iniciar |
 | Captura terminada o detenida | El indicador cambia a «Terminada» o «Detenida» y suena un aviso |

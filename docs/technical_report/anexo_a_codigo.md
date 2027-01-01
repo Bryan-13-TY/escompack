@@ -9,9 +9,9 @@ detalle de clases y funciones, está en `docs/technical_documentation/`.
 
 | Parte | Lenguaje | Líneas |
 |---|---|---|
-| Servidor (`backend/app` y `backend/scripts`) | Python | 10 010 |
-| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 262 |
-| Pruebas automáticas (`backend/tests`) | Python | 5 832 |
+| Servidor (`backend/app` y `backend/scripts`) | Python | 10 720 |
+| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 616 |
+| Pruebas automáticas (`backend/tests`) | Python | 6 243 |
 
 *Tabla A.1. Tamaño del código al 31 de diciembre de 2026 (líneas totales,
 con comentarios y documentación).*
@@ -36,7 +36,7 @@ flowchart LR
 | Carpeta (`backend/app/`) | Contenido |
 |---|---|
 | `main.py` | Arranque: crea el cliente de GNS3 y los servicios una sola vez y los cierra al apagar |
-| `core/` | Configuración (variables de entorno) y conexión a MongoDB |
+| `core/` | Configuración (variables de entorno), conexión a MongoDB y cifrado AES-256-GCM |
 | `schemas/` | Esquemas de Pydantic: la forma de cada petición y respuesta de la API |
 | `api/v1/routers/` | Un archivo por área de la API; cada ruta valida, llama a un servicio y responde |
 | `api/v1/dependencies.py` | Entrega a cada ruta el servicio que necesita |
@@ -61,11 +61,22 @@ flowchart LR
 | `backend/app/services/packet_analysis.py` | Identificación del protocolo y resumen de cada paquete |
 | `frontend/src/pages/PackageCapture/` | Vista: formulario, selector de topología, avance, tabla y recorrido guiado |
 
+### Conexión con GNS3 (secciones 4.1.5 y 4.3.7)
+
+| Archivo | Qué hace |
+|---|---|
+| `backend/app/services/gns3_connection.py` | Prueba, guarda y aplica la conexión; la lee al arrancar |
+| `backend/app/core/secret_box.py` | Cifrado AES-256-GCM y la clave en el volumen de Docker |
+| `backend/app/schemas/gns3_connection.py` | Forma de la conexión en la API (sin contraseña) y validación de la URL |
+| `frontend/src/components/Gns3ConnectionDialog.jsx` | Ventana «Conexión con GNS3» |
+| `frontend/src/hooks/useGns3Connection.js` | Leer y guardar la conexión desde la interfaz |
+| `docker-compose.yml` | Puertos en `127.0.0.1` y volumen `escompack_secrets` |
+
 ### Almacenamiento (sección 4.3)
 
 | Archivo | Qué hace |
 |---|---|
-| `backend/app/core/database.py` | Conexión a MongoDB y colección `captures` |
+| `backend/app/core/database.py` | Conexión a MongoDB y colecciones `captures` y `settings` |
 | `backend/app/services/capture_storage.py` | Escribe el PCAP de una captura nueva y su documento |
 | `backend/app/api/v1/routers/captures_index.py` | Listado y filtro de capturas |
 | `backend/app/schemas/capture_index.py` | Documento de una captura y su forma en la API |
@@ -131,6 +142,7 @@ flowchart LR
 | Manipulación | `test_packet_editor.py`, `test_packet_editor_arp_udp.py`, `test_packet_editor_messages.py`, `test_packet_editor_options.py`, `test_manipulation.py` |
 | Reenvío | `test_forwarding.py`, `test_injector.py`, `test_gns3_client_additions.py` |
 | Topologías | `test_topology_builder.py`, `test_topology_deploy.py`, `test_topology_note.py` |
+| Conexión con GNS3 | `test_gns3_connection.py` |
 
 *Tabla A.3. Archivos de prueba.* La captura real de GNS3 que usan las
 pruebas de fidelidad está en `backend/tests/data/captura_gns3.pcap`.

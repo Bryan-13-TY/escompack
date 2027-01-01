@@ -20,6 +20,7 @@ en sus puntos centrales (Tabla 4.8.1).
 | Estado de la captura | Un objeto compartido en memoria: una sola captura a la vez | Una sesión por captura, con su identificador | Varias capturas a la vez, una por enlace |
 | Selección de captura en la manipulación | Pendiente; se proponía no exponer rutas | Se elige por identificador; la ruta nunca sale del servidor | Seguridad: el usuario no puede pedir un archivo arbitrario |
 | Construcción de topologías | No existía | Módulo nuevo (sección 4.7) | Las topologías multicast eran el paso más lento de cada práctica |
+| Datos de la conexión con GNS3 | En el archivo `backend/.env`, escrito a mano | Formulario en la interfaz, con prueba de conexión; contraseña cifrada en MongoDB | Editar archivos era propenso a erratas y dejaba la contraseña en texto plano; la observación vino de un compañero del autor |
 
 *Tabla 4.8.1. Del diseño anterior al actual.*
 
@@ -38,6 +39,7 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 | Validar todo **antes** de responder 202 | Responder de inmediato y reportar los errores durante el trabajo | El usuario recibe el error al instante y no se crea nada en GNS3 si el pedido no es válido | Algunas revisiones se repiten al inicio del trabajo, porque GNS3 pudo cambiar |
 | Limpiar **antes** de publicar el estado final | Publicar el estado y limpiar después | Cuando la interfaz dice «Cancelado; no quedó nada en GNS3», es cierto, y un reenvío nuevo nunca choca con el Cloud anterior | Cancelar tarda lo que tarda el borrado |
 | Todo asíncrono; el disco en hilos aparte | Servidor con un hilo por petición | Una captura que espera paquetes no bloquea el resto de la API | El código asíncrono exige cuidado al cancelar tareas |
+| Puertos publicados solo en `127.0.0.1` | Publicarlos en todas las interfaces de red | MongoDB no pide contraseña y la aplicación no tiene cuentas | Solo se abre desde el mismo equipo (sección 4.1.5) |
 
 *Tabla 4.8.2. Decisiones de arquitectura.*
 
@@ -49,6 +51,7 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 | La captura original nunca se modifica; cada guardado crea una derivada | Sobrescribir la captura | Se conserva la evidencia de lo que pasó por la red, y se puede comparar | Las capturas forman un árbol que puede crecer |
 | Orden de escritura: archivo y después documento; borrado en orden inverso | Sin un orden definido | Ningún documento apunta a un archivo inexistente | Puede quedar un archivo sin documento, que no estorba |
 | Si falla MongoDB, la captura nueva conserva su archivo | Borrar el archivo para dejar todo limpio | Esos paquetes no se pueden volver a capturar | La captura no aparece en la lista; se abre con Wireshark |
+| Contraseña de GNS3 cifrada con AES-256-GCM; la clave, en un volumen de Docker que se crea solo | Texto plano en `.env`; clave escrita por el usuario o por el instalador | Cifrado autenticado: detecta alteraciones. El usuario nunca maneja la clave | Si se borra el volumen de la clave, hay que volver a escribir la contraseña (sección 4.3.7) |
 
 *Tabla 4.8.3. Decisiones sobre los datos.*
 
@@ -74,6 +77,7 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 | Topologías descritas con un lenguaje | Editor visual; IA que crea directamente | Lo difícil es la configuración, no el dibujo; el texto se valida antes de crear nada | Hay que aprender un lenguaje pequeño (con plantillas y referencia en pantalla) |
 | Cada despliegue crea un proyecto nuevo | Modificar un proyecto existente | Nunca se pierde el trabajo del usuario en GNS3 | Proyectos acumulados que el usuario borra en GNS3 |
 | La IA escribirá el mismo lenguaje y nunca desplegará | Que la IA cree la topología | Todo pasa por la misma validación y el usuario revisa | Fase pendiente (sección 4.7.10) |
+| Al guardar la conexión, rechazar si GNS3 responde 401, pero guardar si no responde | Guardar siempre, o nunca sin conexión | Un 401 es un error seguro; GNS3 cerrado no lo es, y se puede configurar antes de abrirlo | El usuario ve un aviso y pulsa «Reintentar» al abrir GNS3 |
 
 *Tabla 4.8.5. Decisiones de la integración con GNS3.*
 
@@ -81,7 +85,8 @@ consecuencia, es decir, lo que se gana y lo que se paga.
 
 | Limitación | Consecuencia | Sección |
 |---|---|---|
-| Aplicación local para un solo usuario, sin cuentas ni contraseñas | No debe exponerse a otra red; cada estudiante la instala en su equipo | 4.1.4 |
+| Aplicación local para un solo usuario, sin cuentas ni contraseñas | Solo se abre desde el mismo equipo (puertos en `127.0.0.1`); cada estudiante la instala en el suyo | 4.1.5 |
+| La clave de cifrado vive en el mismo equipo que la base de datos | El cifrado protege la contraseña de GNS3 de quien copie la base de datos, no de quien controle el equipo | 4.3.7 |
 | Depende de GNS3 2.2 con su GNS3 VM, de Docker Desktop y de WSL 2 | Está pensada para Windows, el entorno del laboratorio | 4.1.4 |
 | El reenvío requiere arrancar el inyector a mano | Un paso más antes de reenviar | 4.6 |
 | Captura de 5 a 100 paquetes, solo en enlaces Ethernet | Suficiente para revisar paquete por paquete | 4.4.9 |

@@ -245,12 +245,15 @@ Vite las manda al backend, así que el navegador nunca conoce su dirección.
 
 ## 10. Configuración
 
-En `backend/.env` (nunca en el repositorio):
+La conexión con GNS3 se configura desde la interfaz («Configurar» en
+Inicio) y se guarda en MongoDB con la contraseña cifrada
+(`database_module.md` §8). Las variables de entorno (o `backend/.env`, si
+existe; nunca en el repositorio) quedan como valor inicial:
 
 | Variable | Para qué |
 |---|---|
-| `GNS3_URL` | Servidor de GNS3 (el cliente usa su API v2) |
-| `GNS3_USER`, `GNS3_PASSWORD` | Autenticación básica, si GNS3 la pide |
+| `GNS3_URL` | Servidor de GNS3 (el cliente usa su API v2); por omisión `http://host.docker.internal:3080` |
+| `GNS3_USER`, `GNS3_PASSWORD` | Autenticación básica, si GNS3 la pide (lo guardado desde la interfaz tiene prioridad) |
 | `ESCOMPACK_CAPTURES_DIR` | Carpeta de los PCAP (por omisión `captures`, dentro de `backend/`) |
 | `ESCOMPACK_MONGO_URL` | Conexión a MongoDB (por omisión `mongodb://mongodb:27017`) |
 
