@@ -11,13 +11,18 @@ FROM python:3.14.4-slim
 # dentro de esta carpeta
 WORKDIR /app
 
-# ====== Intalación de libpcap ======
-# Instalamos libpcap para capturar y filtrar
-# paquetes dentro del contenedor del backend.
-# Scapy la necesita para compilar filtros BPF.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpcap-dev \
-    && rm -rf /var/lib/apt/lists/*
+# ====== Usuario sin privilegios ======
+# La API no necesita permisos de root: no abre sockets raw
+# (el tráfico lo captura GNS3) ni necesita libpcap. Se crea
+# el usuario "escompack" y las carpetas donde escribe:
+# - /app/captures: los archivos PCAP
+# - /var/lib/escompack: la clave de cifrado (volumen de Docker)
+# Un volumen nuevo copia el dueño y los permisos de estas
+# carpetas, así que el usuario puede escribir en ellos.
+RUN useradd --system --uid 10001 --no-create-home escompack \
+    && mkdir -p /app/captures /var/lib/escompack \
+    && chown escompack /app/captures /var/lib/escompack \
+    && chmod 700 /var/lib/escompack
 
 # ====== Copia de manifiestos ======
 # Copia el archivo de depencias con la lista
@@ -41,6 +46,9 @@ COPY app/ ./app/
 # La API (backend) dentro del contenedor escuchará en el
 # puerto 8000
 EXPOSE 8000
+
+# ====== Usuario de ejecución ======
+USER escompack
 
 # ====== Comando de inicio ======
 

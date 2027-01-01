@@ -148,7 +148,7 @@ paquetes.
 | Selección: solo números y rangos | `1, dos` | 422 ««dos» no es un número de paquete ni un rango como «1-3».» |
 | Puerto libre | SW1 Ethernet1 | 409 «SW1 Ethernet1 ya tiene un enlace. Elige un puerto libre.» |
 | Nodo encendido | R1 FastEthernet1/1 | 409 «Inicia «R1» en GNS3.» |
-| Inyector en marcha | — | 503 «El inyector no está en ejecución. Arráncalo en WSL con «make inyector» y vuelve a intentarlo.» |
+| Inyector en marcha | — | 503 «El inyector no está en ejecución. Arráncalo con «Inyector.bat» (paquete de instalación) o con «make inyector» en WSL y vuelve a intentarlo.» |
 | Un reenvío a la vez | — | 409 «Ya hay un reenvío en curso. Espera a que termine o cancélalo.» |
 
 *Tabla 4.6.2. Revisiones previas con sus mensajes reales.*

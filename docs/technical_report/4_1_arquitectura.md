@@ -171,7 +171,7 @@ significa cada código.
 | 409 | La petición es válida, pero el estado actual lo impide | «Ya hay un reenvío en curso. Espera a que termine o cancélalo.» |
 | 422 | Los datos no tienen sentido | Un rango de paquetes inválido o una topología con errores |
 | 502 | GNS3 no responde | «No se pudo comunicar con GNS3. Comprueba que esté abierto.» |
-| 503 | El inyector no está en marcha (solo en el reenvío) | «El inyector no está en ejecución. Arráncalo en WSL con «make inyector» y vuelve a intentarlo.» |
+| 503 | El inyector no está en marcha (solo en el reenvío) | «El inyector no está en ejecución. Arráncalo con «Inyector.bat» (paquete de instalación) o con «make inyector» en WSL y vuelve a intentarlo.» |
 
 *Tabla 4.1.2. Códigos de error de la API.*
 

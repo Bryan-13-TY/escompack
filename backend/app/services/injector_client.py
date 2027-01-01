@@ -18,13 +18,17 @@ LENGTH = struct.Struct("!I")
 MAX_MESSAGE = 65_535
 PROTOCOL_VERSION = 1
 
+#: Cómo se arranca el inyector: con el paquete de instalación local
+#: (``Inyector.bat``) o desde el repositorio (``make inyector`` en WSL).
+START_HINT = "con «Inyector.bat» (paquete de instalación) o con «make inyector» en WSL"
+
 
 class InjectorError(Exception):
     """El inyector no está disponible o rechazó el envío; ``str`` va al usuario."""
 
 
 class InjectorUnavailableError(InjectorError):
-    """No hay inyector escuchando (no se arrancó con ``make inyector``)."""
+    """No hay inyector escuchando (no se arrancó con ``Inyector.bat`` ni ``make inyector``)."""
 
 
 class InjectorSession:
@@ -100,8 +104,7 @@ class InjectorClient:
             )
         except (OSError, TimeoutError) as error:
             raise InjectorUnavailableError(
-                "El inyector no está en ejecución. Arráncalo en WSL con "
-                "«make inyector» y vuelve a intentarlo."
+                f"El inyector no está en ejecución. Arráncalo {START_HINT} y vuelve a intentarlo."
             ) from error
         try:
             payload = json.dumps(request).encode()
@@ -112,7 +115,7 @@ class InjectorClient:
             writer.close()
             if isinstance(error, (ConnectionError, asyncio.IncompleteReadError, TimeoutError)):
                 raise InjectorUnavailableError(
-                    "El inyector no respondió. Reinícialo con «make inyector»."
+                    f"El inyector no respondió. Reinícialo {START_HINT}."
                 ) from error
             raise
         return reader, writer, reply
@@ -127,7 +130,7 @@ class InjectorClient:
         writer.close()
         if reply.get("version") != PROTOCOL_VERSION:
             raise InjectorError(
-                "El inyector es de otra versión de ESCOMPack. Reinícialo con «make inyector»."
+                f"El inyector es de otra versión de ESCOMPack. Reinícialo {START_HINT}."
             )
 
     @asynccontextmanager

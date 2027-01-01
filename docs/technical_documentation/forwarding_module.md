@@ -67,7 +67,8 @@ longitud en 4 bytes *big-endian*.
 `services/injector_client.py` es su cliente: `ping()` comprueba la versión
 del protocolo y `session()` abre un envío como *context manager*. Si no se
 puede conectar lanza `InjectorUnavailableError` («El inyector no está en
-ejecución. Arráncalo en WSL con «make inyector»…»).
+ejecución. Arráncalo con «Inyector.bat» (paquete de instalación) o con
+«make inyector» en WSL…»; la indicación es la constante `START_HINT`).
 
 ## 4. Servicio (`services/forwarding.py`)
 

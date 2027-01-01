@@ -203,8 +203,10 @@ function InjectorStatus({ injector }) {
                 <FontAwesomeIcon icon={faTriangleExclamation} /> {injector.error}
             </p>
             <p className='forward-dialog__help'>
-                El inyector manda los paquetes a GNS3 desde WSL. Ejecútalo en una
-                terminal de WSL, en la carpeta del proyecto, y déjalo abierto:
+                El inyector manda los paquetes a GNS3 desde WSL. Si instalaste el
+                paquete, abre <strong>Inyector.bat</strong> en la carpeta de ESCOMPack y
+                deja su ventana abierta. Desde el repositorio, ejecútalo en una
+                terminal de WSL, en la carpeta del proyecto:
             </p>
             <CommandBlock code='make inyector' label='WSL' />
             <div>
