@@ -19,6 +19,9 @@ import './FilterResults.css';
  * @param {number} props.packet_count - Número de paquetes capturados.
  * @param {string} props.captured_at - Fecha en la que se hizo la captura.
  * @param {function} props.onSelect - Recibe el ID de la captura al pulsar "Manipular".
+ * @param {function} props.onDelete - Se llama al pulsar "Borrar" (la ventana pide confirmación).
+ * @param {boolean} [props.isDeleting] - Si esta captura se está borrando.
+ * @param {boolean} [props.disableDelete] - Deshabilita "Borrar" (otra captura se está borrando).
  * @returns {React.JSX.Element}
  */
 function FilterResults({
@@ -28,6 +31,9 @@ function FilterResults({
     packet_count,
     captured_at,
     onSelect,
+    onDelete,
+    isDeleting = false,
+    disableDelete = false,
 }) {
     const protocolInfo = PROTOCOLS.find((item) => item.id === protocol.toLowerCase());
 
@@ -54,14 +60,26 @@ function FilterResults({
                     </div>
                 </dl>
             </div>
-            <Button
-                buttonText='Manipular'
-                type='button'
-                rol='load_capture'
-                position='before'
-                background_color='elevated'
-                onClick={() => onSelect(id)}
-            />
+            <div className='manipulation-results__actions'>
+                <Button
+                    buttonText='Manipular'
+                    type='button'
+                    rol='load_capture'
+                    position='before'
+                    background_color='elevated'
+                    onClick={() => onSelect(id)}
+                    disable={isDeleting}
+                />
+                <Button
+                    buttonText={isDeleting ? 'Borrando…' : 'Borrar'}
+                    type='button'
+                    rol='delete_capture'
+                    position='before'
+                    background_color='elevated'
+                    onClick={onDelete}
+                    disable={isDeleting || disableDelete}
+                />
+            </div>
         </article>
     );
 }
@@ -84,6 +102,15 @@ FilterResults.propTypes = {
 
     /** Recibe el ID de la captura al pulsar "Manipular" */
     onSelect: PropTypes.func.isRequired,
+
+    /** Se llama al pulsar "Borrar" (la ventana pide confirmación) */
+    onDelete: PropTypes.func.isRequired,
+
+    /** Si esta captura se está borrando */
+    isDeleting: PropTypes.bool,
+
+    /** Deshabilita "Borrar" (otra captura se está borrando) */
+    disableDelete: PropTypes.bool,
 };
 
 export default FilterResults;

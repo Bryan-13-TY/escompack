@@ -41,7 +41,7 @@ Se desarrolla como Trabajo Terminal No. 2027-A020.
 |---|---|---|
 | Captura en tiempo real | Captura de 5 a 100 paquetes de un enlace de GNS3, filtrados por protocolo. El proyecto y el enlace se eligen en listas, e incluye un recorrido guiado | ✅ Disponible |
 | Almacenamiento de capturas | Guarda cada captura en un archivo `.pcap`, que también se puede abrir en Wireshark | ✅ Disponible |
-| Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, y las filtra por protocolo y fecha | ✅ Disponible |
+| Búsqueda de capturas | Muestra las capturas guardadas, de la más reciente a la más antigua, las filtra por protocolo y fecha, y permite borrarlas | ✅ Disponible |
 | Manipulación de paquetes | Muestra cada paquete por capas, permite modificar sus campos con vista previa y validación, y guarda los cambios en una captura nueva. Incluye un recorrido guiado | ✅ Disponible |
 | Exportación | Descarga el archivo `.pcap` de la captura abierta en Manipulación, para abrirlo en Wireshark | ✅ Disponible |
 | Reenvío | Reenvía los paquetes de una captura (toda o una selección) a un puerto libre de un nodo de GNS3, con sus tiempos originales o a intervalo fijo | ✅ Disponible |
@@ -84,29 +84,40 @@ cd escompack
 
 ### 2. Configurar la conexión con GNS3
 
-Crea el archivo `backend/.env` con los datos de tu servidor:
+La conexión se configura **desde la aplicación**, después de levantarla
+(paso 3): en Inicio, junto al indicador de GNS3, presiona **Configurar** y
+escribe la URL, el usuario y la contraseña del servidor de GNS3.
 
-```env
-GNS3_URL=http://host.docker.internal:3080
-GNS3_USER=tu_usuario
-GNS3_PASSWORD=tu_contraseña
-```
-
-`host.docker.internal` es tu propia computadora vista desde Docker Desktop. Si usas Docker Engine en Linux o GNS3 está en otro equipo, escribe en su lugar la IP del servidor de GNS3.
+- URL: `http://host.docker.internal:3080`. `host.docker.internal` es tu
+  propia computadora vista desde Docker Desktop. Si usas Docker Engine en
+  Linux o GNS3 está en otro equipo, escribe en su lugar la IP del servidor.
+- Al guardar, ESCOMPack prueba la conexión. Si GNS3 rechaza el usuario o la
+  contraseña, no se guarda nada; si GNS3 está cerrado, se guarda y te avisa.
+- La contraseña se guarda **cifrada** (AES-256-GCM) en MongoDB. La clave de
+  cifrado se crea sola en el volumen de Docker `escompack_secrets`, fuera
+  del repositorio. La contraseña nunca vuelve al navegador.
+- No hace falta reiniciar nada: el cambio se aplica al momento.
 
 **¿Dónde encuentro el usuario y la contraseña?**
 
 GNS3 protege su servidor con un usuario y una contraseña, que la aplicación de escritorio llena sola. GNS3 no los muestra en su interfaz; están en su archivo de configuración:
 
 - En Windows: `%APPDATA%\GNS3\2.2\gns3_server.ini`, en la sección `[Server]`, como `user` y `password`.
-- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después actualiza `backend/.env` (y `gns3.mk`, si usas `make`) y reinicia el backend con `docker compose restart backend`.
+- Para cambiarlos, edita esos dos valores con GNS3 cerrado y vuelve a abrirlo. Después escríbelos en **Configurar** (y en `gns3.mk`, si usas `make`).
 
-El archivo guarda la contraseña en texto plano: no lo compartas ni lo copies al repositorio.
+Si el usuario o la contraseña son incorrectos, el indicador de Inicio muestra "GNS3 rechazó el usuario o la contraseña".
 
-Si el usuario o la contraseña son incorrectos, la aplicación muestra "No se pudo comunicar con GNS3".
+**Alternativa para desarrollo:** el archivo `backend/.env` (variables
+`GNS3_URL`, `GNS3_USER` y `GNS3_PASSWORD`) sigue funcionando como valor
+inicial. Lo guardado desde **Configurar** tiene prioridad sobre él.
 
 > [!WARNING]
 > Git ignora el archivo `.env`. No escribas contraseñas ni tokens en el README, el `Makefile` ni en ningún otro archivo que se suba al repositorio.
+
+> [!NOTE]
+> Los puertos de la aplicación (5173, 8000 y 27017) se publican solo en
+> `127.0.0.1`: ESCOMPack se abre desde la misma computadora y no se ve
+> desde otras redes.
 
 ### 3. Levantar la aplicación
 
@@ -156,13 +167,14 @@ Si capturaste antes en un enlace con Wireshark, detén esa captura en GNS3 (clic
 - **Proceso de captura:** el estado (Sin captura, Capturando, Detenida o Terminada), el avance en porcentaje, los paquetes reunidos, el protocolo y el enlace.
 - **Tabla de paquetes:** cada paquete llega en tiempo real con su número, longitud, protocolo, origen, destino y un resumen.
 
-La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Detener captura**. En los dos casos se guarda y aparece en la vista de manipulación. Si sales de la página a mitad de una captura, se detiene.
+La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Detener captura**. En los dos casos se guarda y aparece en la vista de manipulación. Si sales de la página a mitad de una captura, se detiene. Si MongoDB falla al registrarla, el archivo `.pcap` se conserva y el error dice su nombre, para abrirlo en Wireshark.
 
 ### Problemas frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
-| No se pudo comunicar con GNS3 | Comprueba que GNS3 esté abierto y que `GNS3_URL`, `GNS3_USER` y `GNS3_PASSWORD` sean correctos en `backend/.env`. Después reinicia el backend con `docker compose restart backend`. |
+| No se pudo comunicar con GNS3 | Comprueba que GNS3 esté abierto y que la URL sea correcta en **Configurar** (Inicio). |
+| GNS3 rechazó el usuario o la contraseña | Escribe los de `gns3_server.ini` en **Configurar** (Inicio). |
 | Inicia los nodos en GNS3: … | Enciende en GNS3 los nodos que indica el mensaje y presiona ↻ junto a la lista de enlaces. |
 | El enlace ya tiene una captura activa | Detén en GNS3 la captura de ese enlace, o elige otro enlace. |
 | Este proyecto está cerrado | Presiona **Abrir proyecto**. |
@@ -173,6 +185,7 @@ La captura termina sola al reunir los paquetes pedidos, o cuando presionas **Det
 |---|---|---|
 | `GET` | `/api/gns3/projects` | Lista los proyectos de GNS3 |
 | `POST` | `/api/gns3/projects/{project_id}/open` | Abre un proyecto cerrado |
+| `POST` | `/api/gns3/projects/{project_id}/close` | Detiene los nodos y cierra un proyecto (409 si hay una captura activa) |
 | `GET` | `/api/gns3/projects/{project_id}/links` | Lista los enlaces e indica si se pueden capturar |
 | `POST` | `/api/capture/start` | Inicia una captura y devuelve su `session_id` |
 | `GET` | `/api/capture/{session_id}/stream` | Envía los paquetes en vivo (SSE) |
@@ -192,6 +205,8 @@ Los errores responden `{"detail": "<mensaje>"}`: 404 si el proyecto o el enlace 
 
 1. Abre http://localhost:5173/manipulation. Se abre el filtro de capturas guardadas, de la más reciente a la más antigua; puedes filtrarlas por protocolo y fecha.
 2. Presiona **Manipular** en una captura. Su ID queda en la dirección (`/manipulation?capture=<id>`), así que puedes recargar la página o guardar el enlace.
+
+   **Borrar**, junto a **Manipular**, borra la captura y su archivo `.pcap`, después de confirmar. Las capturas editadas a partir de ella se conservan. Si era la captura abierta, la vista se cierra. El filtro muestra las 100 capturas más recientes que coincidan; las más antiguas siguen guardadas y aparecen al filtrar por protocolo o fecha.
 3. Elige un paquete en la lista de la izquierda y una capa en las pestañas: **Enlace**, **Internet**, **Transporte** o **Aplicación**.
 4. Cambia los campos que quieras. Al dejar de escribir aparece la vista previa: los campos automáticos recalculados y los problemas que el cambio provoca.
 5. Repite con otros paquetes y presiona **Guardar cambios**. Se crea una captura nueva con todos los paquetes; la original no cambia.
@@ -223,7 +238,7 @@ Si tienes cambios sin guardar y cierras o recargas la pestaña, eliges otra capt
 
 - Contiene **todos** los paquetes de la original, con sus marcas de tiempo; solo cambian los que modificaste. Los demás conservan sus bytes exactos.
 - Se llama como la original más `_edit_AAAAMMDD_HHMMSS_xxxx.pcap` y aparece primero en el filtro.
-- Su registro en MongoDB guarda de qué captura viene (`source_capture_id`) y qué paquetes cambiaron (`modified_packets`).
+- Su registro en MongoDB guarda de qué captura viene (`source_capture_id`) y qué paquetes cambiaron (`modified_packets`). Si se borra la original, `source_capture_id` queda vacío y `source_filename` guarda el nombre de la original.
 - También se puede abrir y modificar; cada guardado crea otra captura.
 
 Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, porque Scapy no tiene capas para DVMRP ni MSDP y altera IGMP al reconstruirlo. Por eso no se pueden agregar ni quitar opciones, interfaces o mensajes, aunque sí se pueden forzar sus contadores y longitudes. La [documentación del módulo](docs/technical_documentation/manipulation_module.md) explica las reglas de cada protocolo.
@@ -237,6 +252,7 @@ Los paquetes de IGMP, DVMRP, PIM y MSDP se editan directamente sobre sus bytes, 
 | `POST` | `/api/manipulation/captures/{id}/packets/{n}/preview` | Aplica cambios sin guardar y devuelve el resultado |
 | `POST` | `/api/manipulation/captures/{id}/save` | Crea la captura nueva (201) |
 | `GET` | `/api/manipulation/captures/{id}/download` | Descarga el archivo `.pcap` de la captura |
+| `DELETE` | `/api/manipulation/captures/{id}` | Borra la captura: su registro en MongoDB y su archivo `.pcap` |
 
 Los paquetes se numeran desde 1. Un cambio es `{"header": "ipv4", "field": "ttl", "value": 5, "manual": false}`. Errores: 404 si la captura o el paquete no existen, 422 si algún cambio es inválido (con los errores de cada paquete; no se guarda nada) y 500 si el archivo de la captura está dañado.
 

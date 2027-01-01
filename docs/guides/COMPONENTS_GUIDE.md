@@ -129,7 +129,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 | Componente | Archivo | Uso | Se usa en |
 |---|---|---|---|
 | `Button` | `components/Button.jsx` | Botón de la aplicación. `rol` elige el icono y el estilo (roles en `ROLE_CONFIGS` de `constants.js`); también `position`, `animation`, `disable`, `background_color` | Casi todas las vistas (más de 20 archivos) |
-| `ModalCloseButton` | `components/ModalCloseButton.jsx` | Botón X para cerrar una ventana modal; acepta `ref` para darle el foco | `TopologyModal`, `FilterModalHeader`, `ForwardDialog` |
+| `ModalCloseButton` | `components/ModalCloseButton.jsx` | Botón X para cerrar una ventana modal; acepta `ref` para darle el foco | `TopologyModal`, `FilterModalHeader`, `ForwardDialog`, `Gns3ConnectionDialog` |
 | `ProtocolInput` | `components/ProtocolInput.jsx` | Opción seleccionable con el icono de un protocolo (`isSelected`, `onSelect`) | `CaptureForm`, `FilterForm` |
 | `CommandBlock` | `components/CommandBlock.jsx` | Bloque de comandos con botón «Copiar» (`code`, `label`) | `TopologyModal`, `ForwardForm`, `DeviceConfigs` |
 
@@ -139,7 +139,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 |---|---|---|---|
 | `OperationCard` | `components/OperationCard.jsx` | Tarjeta de una función principal (`icon`, `title`, `description`, `pageLink`, `note`; `comingSoon` la desactiva) | `HomeOperationCards` |
 | `ProtocolCard` | `components/ProtocolCard.jsx` | Tarjeta de un protocolo: acrónimo, capa, descripción y botón «Topología» | `HomeProtocolCards` |
-| `TopologyModal` | `components/TopologyModal.jsx` | Ventana con la topología de ejemplo de un protocolo: diagrama, configuración y comando que genera el tráfico | `HomeProtocolCards` |
+| `TopologyModal` | `components/TopologyModal.jsx` | Ventana con la topología de ejemplo de un protocolo: diagrama, configuración, comando que genera el tráfico y su código de ESCOMPack con «Crear con ESCOMPack» (abre Construir topología con la plantilla) | `HomeProtocolCards` |
 | `TopologyDiagram` | `components/TopologyDiagram.jsx` | Dibuja los dos equipos de la topología de ejemplo y resalta el enlace a capturar | `TopologyModal` |
 | `DeveloperCard` | `components/DeveloperCard.jsx` | Tarjeta de un desarrollador (foto o icono, rol, redes) | `HomeDevelopers` |
 | `SocialLinks` | `components/SocialLinks.jsx` | Iconos de correo, LinkedIn y GitHub; solo muestra los que recibe | `Footer`, `DeveloperCard` |
@@ -149,7 +149,8 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 
 | Componente | Archivo | Uso | Se usa en |
 |---|---|---|---|
-| `Gns3Status` | `components/Gns3Status.jsx` | Indica si el backend se comunica con GNS3 y ofrece reintentar (hook `useGns3Status`) | `HomeHeader` |
+| `Gns3Status` | `components/Gns3Status.jsx` | Indica si el backend se comunica con GNS3 (o si GNS3 rechazó el usuario o la contraseña), ofrece reintentar y «Configurar» (hook `useGns3Status`) | `HomeHeader` |
+| `Gns3ConnectionDialog` | `components/Gns3ConnectionDialog.jsx` | Ventana «Conexión con GNS3»: URL, usuario y contraseña; «Probar y guardar». La contraseña nunca vuelve del backend: se muestra «Contraseña guardada» con «Cambiar» (hook `useGns3Connection`) | `Gns3Status` |
 | `TourTooltip` | `components/TourTooltip.jsx` | Ventana de cada paso de los recorridos guiados (Joyride le pasa sus botones) | `CaptureTour`, `ManipulationTour`, `TopologyTour` |
 
 > `components/sounds/` no tiene componentes: son los sonidos de React Bits
@@ -177,7 +178,7 @@ Se colocan en un contenedor `position: fixed` detrás del contenido.
 | `PackageCapture` | `PackageCapture.jsx` | Vista de Captura. Lee `?project=<id>` para dejar elegido un proyecto (lo usa «Ir a Captura» de Topologías) |
 | `CaptureHeader` | `components/CaptureHeader.jsx` | «Módulo de Captura de paquetes» y el botón «Recorrido guiado» |
 | `CaptureForm` | `components/CaptureForm.jsx` | Formulario: proyecto y enlace (`TopologySelector`), protocolo (`ProtocolInput`), cantidad, iniciar y detener |
-| `TopologySelector` | `components/TopologySelector.jsx` | Selectores de proyecto y enlace de GNS3 con sus avisos; su estado viene de `useTopology` |
+| `TopologySelector` | `components/TopologySelector.jsx` | Selectores de proyecto y enlace de GNS3 con sus avisos: «Abrir proyecto» si está cerrado y «Cerrar proyecto» (con confirmación) si está abierto; su estado viene de `useTopology` |
 | `CaptureProgress` | `components/CaptureProgress.jsx` | Estado de la captura y barra de avance |
 | `PacketsTable` | `components/PacketsTable.jsx` | Tabla de los paquetes que llegan en tiempo real |
 | `CaptureTour` | `components/CaptureTour.jsx` | Recorrido guiado de la vista (Joyride) |
@@ -207,7 +208,7 @@ La vista también contiene la **exportación** («Descargar PCAP») y el
 | `FilterModalHeader` | `components/FilterModalHeader.jsx` | Título de la ventana y `ModalCloseButton` |
 | `FilterForm` | `components/FilterForm.jsx` | Protocolo (`ProtocolInput`) y fecha |
 | `FilterLabel` | `components/FilterLabel.jsx` | Resumen del resultado: cuántas capturas, de qué protocolo y fecha |
-| `FilterResults` | `components/FilterResults.jsx` | Una captura encontrada, con el botón «Manipular» |
+| `FilterResults` | `components/FilterResults.jsx` | Una captura encontrada, con «Manipular» y «Borrar» |
 | `FilterNoResults` | `components/FilterNoResults.jsx` | Aviso cuando nada coincide o aún no hay capturas |
 | `FilterModalFooter` | `components/FilterModalFooter.jsx` | Botón «Cerrar» |
 
@@ -294,7 +295,8 @@ Están dentro del archivo de otro componente porque solo él los usa.
 
 | Archivo | Para qué |
 |---|---|
-| `hooks/useGns3Status.js` | `GET /api/gns3/status` al montarse, cada 30 s y con `recheck` |
+| `hooks/useGns3Status.js` | `GET /api/gns3/status` al montarse, cada 30 s y con `recheck`; `rejected` si GNS3 rechazó el usuario o la contraseña |
+| `hooks/useGns3Connection.js` | `GET`/`PUT /api/gns3/connection`: conexión actual (sin contraseña) y guardar con prueba |
 | `hooks/useModalBehavior.js` | Ventanas modales: bloquea el scroll, maneja el foco (Tab no sale de la ventana) y cierra con Esc |
 | `components/Header/hooks/useHamburguerMenu.js` | Abre y cierra el menú hamburguesa |
 | `utils/sounds.js` | `playAppSound(...)` y el silencio guardado en `localStorage` |
@@ -307,10 +309,10 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Vista | Archivo | Para qué |
 |---|---|---|
 | Inicio | `pages/Home/hooks/useRecentCaptures.js` | Las 5 capturas más recientes |
-| Captura | `pages/PackageCapture/hooks/useTopology.js` | Proyectos y enlaces de GNS3; acepta un proyecto inicial |
+| Captura | `pages/PackageCapture/hooks/useTopology.js` | Proyectos y enlaces de GNS3; abre y cierra el proyecto elegido; acepta un proyecto inicial |
 | Captura | `pages/PackageCapture/hooks/usePackageCapture.js` | Inicia la captura y recibe los paquetes por SSE |
 | Captura | `pages/PackageCapture/hooks/useCaptureTour.js` | Recorrido guiado de Captura |
-| Manipulación | `hooks/usePackageManipulation.js` | Filtro de capturas guardadas |
+| Manipulación | `hooks/usePackageManipulation.js` | Filtro de capturas guardadas; borra una captura y la quita de la lista |
 | Manipulación | `hooks/useApiGet.js` | GET cancelable y `describeApiError` |
 | Manipulación | `hooks/usePacketEdits.js` | Cambios por paquete, altas y bajas de opciones |
 | Manipulación | `hooks/usePacketPreview.js` | Vista previa con *debounce* de 300 ms |
@@ -326,7 +328,7 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Topologías | `diagramGeometry.js` | Medidas de la píldora, `viewBox` y paso de la pantalla al lienzo |
 | Topologías | `hooks/useDeployJob.js` | Despliegue en GNS3: en curso, avance, cancelar |
 | Topologías | `hooks/useTopologyTour.js` | Recorrido guiado; al empezar avisa a la vista, que carga una plantilla si el texto está vacío |
-| Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` carga una plantilla como borrador |
+| Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` (lo usa `TopologyModal`) carga una plantilla como borrador |
 | Topologías | `templates.js`, `issues.js` | Plantillas (`findTemplate`, `isReplaceable`) y conteo de problemas |
 
 (Las rutas de Manipulación y Topologías son relativas a la carpeta de su

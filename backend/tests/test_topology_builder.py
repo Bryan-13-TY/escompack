@@ -375,6 +375,40 @@ def test_pc_without_ip_warns() -> None:
     assert _has(warnings, 1, "«PC1» no tiene IP")
 
 
+def test_pc_without_ip_suggests_free_address_of_its_network() -> None:
+    text = (
+        "router R1\npc PC1 PC2\nswitch SW1\nR1 f0/0 -- SW1\nPC1 -- SW1\nPC2 -- SW1\n"
+        "ip R1 f0/0 10.0.1.1/24\nip PC2 10.0.1.2/24"
+    )
+    warnings = _messages(text, Severity.WARNING)
+    assert _has(warnings, 2, "agrégala con «ip PC1 10.0.1.3/24 gw 10.0.1.1».")
+
+
+def test_segment_without_ip_gets_free_network_and_router_address() -> None:
+    text = (
+        "router R1\npc PC1 PC2\nR1 f0/0 -- PC1\nR1 f1/0 -- PC2\n"
+        "ip R1 f1/0 192.168.1.1/24\nip PC2 192.168.1.2/24 gw 192.168.1.1"
+    )
+    warnings = _messages(text, Severity.WARNING)
+    assert _has(
+        warnings, 2,
+        "«ip PC1 192.168.2.2/24 gw 192.168.2.1» (y al router, «ip R1 f0/0 192.168.2.1/24»)",
+    )
+
+
+def test_suggestions_do_not_repeat_addresses() -> None:
+    warnings = _messages("pc PC1 PC2\nPC1 -- PC2", Severity.WARNING)
+    assert _has(warnings, 1, "«ip PC1 192.168.1.1/24».")
+    assert _has(warnings, 1, "«ip PC2 192.168.1.2/24».")
+
+
+def test_suggested_address_is_valid() -> None:
+    text = "router R1\npc PC1\nswitch SW1\nR1 f0/0 -- SW1\nPC1 -- SW1"
+    fixed = text + "\nip R1 f0/0 192.168.1.1/24\nip PC1 192.168.1.2/24 gw 192.168.1.1"
+    assert _has(_messages(text, Severity.WARNING), 2, "«ip PC1 192.168.1.2/24 gw 192.168.1.1»")
+    assert not [m for m in _messages(fixed) if "no tiene IP" in m[1]]
+
+
 def test_router_port_without_ip_is_info() -> None:
     infos = _messages("router R1\npc PC1\nR1 -- PC1\nip PC1 10.0.0.1/24", Severity.INFO)
     assert _has(infos, 3, "R1 f0/0 está conectado pero no tiene IP")

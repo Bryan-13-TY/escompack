@@ -35,7 +35,9 @@ class Gns3Settings(BaseSettings):
         env_prefix="GNS3_", env_file=".env", extra="ignore"
     )
 
-    url: str = "http://localhost:3080"
+    #: GNS3 en la misma computadora, visto desde el contenedor del backend
+    #: (Docker Desktop). Fuera de Docker (venv, ``make``) se usa ``GNS3_URL``.
+    url: str = "http://host.docker.internal:3080"
     user: str | None = None
     password: SecretStr | None = None
     compute_id: str = "local"
@@ -49,25 +51,55 @@ def get_gns3_settings() -> Gns3Settings:
 
 
 class Gns3Client:
-    """Cliente de la API v2 de GNS3 centrado en la captura de enlaces."""
+    """Cliente de la API v2 de GNS3 centrado en la captura de enlaces.
+
+    Todos los servicios comparten una sola instancia. Para cambiar de URL,
+    usuario o contraseña sin reiniciar el backend se usa
+    :meth:`reconfigure`, que cambia el cliente HTTP interno.
+    """
 
     def __init__(
         self,
         settings: Gns3Settings,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
+        self._transport = transport
+        self._timeout = settings.request_timeout
+        self._settings = settings
+        self._client = self._build(settings)
+        # Clientes reemplazados: se cierran al apagar, no al cambiar, porque
+        # una captura en curso puede seguir leyendo su flujo PCAP con ellos.
+        self._retired: list[httpx.AsyncClient] = []
+
+    def _build(self, settings: Gns3Settings) -> httpx.AsyncClient:
         auth = (
             httpx.BasicAuth(settings.user, settings.password.get_secret_value())
             if settings.user and settings.password
             else None
         )
-        self._timeout = settings.request_timeout
-        self._client = httpx.AsyncClient(
+        return httpx.AsyncClient(
             base_url=f"{settings.url}/v2",
             auth=auth,
-            timeout=self._timeout,
-            transport=transport,
+            timeout=settings.request_timeout,
+            transport=self._transport,
         )
+
+    @property
+    def settings(self) -> Gns3Settings:
+        """La configuración con la que se hacen las peticiones."""
+        return self._settings
+
+    def reconfigure(self, settings: Gns3Settings) -> None:
+        """Usa otra URL, usuario o contraseña desde la siguiente petición.
+
+        Las peticiones ya iniciadas terminan con el cliente anterior.
+
+        :param settings: La configuración nueva.
+        """
+        self._retired.append(self._client)
+        self._client = self._build(settings)
+        self._settings = settings
+        self._timeout = settings.request_timeout
 
     async def __aenter__(self) -> Self:
         return self
@@ -76,8 +108,10 @@ class Gns3Client:
         await self.aclose()
 
     async def aclose(self) -> None:
-        """Cierra las conexiones abiertas."""
-        await self._client.aclose()
+        """Cierra las conexiones abiertas, también las de clientes anteriores."""
+        for client in (*self._retired, self._client):
+            await client.aclose()
+        self._retired.clear()
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         """Envía una petición y traduce los errores a `Gns3Error`."""

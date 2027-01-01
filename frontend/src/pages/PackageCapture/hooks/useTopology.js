@@ -22,7 +22,9 @@ function getErrorMessage(error) {
  *
  * Carga los proyectos al montarse. Al elegir uno abierto carga sus
  * enlaces; si está cerrado, expone `openSelectedProject` para que el
- * usuario lo abra con un botón (nunca se abre solo).
+ * usuario lo abra con un botón (nunca se abre solo). `closeSelectedProject`
+ * lo cierra (detiene sus nodos): sirve cuando GNS3 lo deja abierto aunque
+ * el usuario ya lo cerró en su interfaz.
  *
  * @param {string|null} [initialProjectId] - Proyecto que se elige solo al
  *     cargar la lista, si existe (p. ej. el que acaba de crear el
@@ -38,6 +40,7 @@ export function useTopology(initialProjectId = null) {
     const [loadingProjects, setLoadingProjects] = useState(true);
     const [loadingLinks, setLoadingLinks] = useState(false);
     const [opening, setOpening] = useState(false);
+    const [closing, setClosing] = useState(false);
     const [error, setError] = useState(null);
 
     // Descarta respuestas de enlaces de un proyecto que ya no está elegido.
@@ -51,6 +54,7 @@ export function useTopology(initialProjectId = null) {
     const selectedProject = projects.find((project) => project.project_id === projectId);
     const selectedLink = links.find((link) => link.link_id === linkId);
     const projectIsClosed = selectedProject?.status === 'closed';
+    const projectIsOpened = selectedProject?.status === 'opened';
 
     /**
      * Carga los enlaces de un proyecto abierto.
@@ -145,6 +149,30 @@ export function useTopology(initialProjectId = null) {
         }
     }, [projectId, loadLinks]);
 
+    /** Detiene los nodos del proyecto elegido y lo cierra en GNS3. */
+    const closeSelectedProject = useCallback(async () => {
+        if (!projectId) return;
+        setClosing(true);
+        setError(null);
+
+        try {
+            const { data } = await axios.post(`${GNS3_API}/projects/${projectId}/close`);
+            setProjects((current) => current.map((project) => (
+                project.project_id === data.project_id ? data : project
+            )));
+            if (projectIdRef.current === projectId) {
+                linksRequestRef.current++; // descarta una carga de enlaces en curso
+                setLinks([]);
+                setLinkId('');
+                setLoadingLinks(false);
+            }
+        } catch (err) {
+            if (projectIdRef.current === projectId) setError(getErrorMessage(err));
+        } finally {
+            setClosing(false);
+        }
+    }, [projectId]);
+
     return {
         projects,
         links,
@@ -153,13 +181,16 @@ export function useTopology(initialProjectId = null) {
         selectedProject,
         selectedLink,
         projectIsClosed,
+        projectIsOpened,
         loadingProjects,
         loadingLinks,
         opening,
+        closing,
         error,
         selectProject,
         selectLink: setLinkId,
         openSelectedProject,
+        closeSelectedProject,
         refreshLinks,
         reloadProjects,
         // `true` si el enlace elegido se puede capturar ahora mismo

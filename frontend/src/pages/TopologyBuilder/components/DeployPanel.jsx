@@ -101,6 +101,7 @@ function DeployPanel({ analysis, isCurrent, deploy, onDeploy, onGoToCapture }) {
                         position='before'
                         disable={isCancelling}
                         onClick={cancel}
+                        background_color='elevated'
                     />
                 )}
                 {job.state === 'finished' && job.project_id && (
@@ -109,6 +110,7 @@ function DeployPanel({ analysis, isCurrent, deploy, onDeploy, onGoToCapture }) {
                         rol='link'
                         animation='right'
                         onClick={() => onGoToCapture(job.project_id)}
+                        background_color='elevated'
                     />
                 )}
                 {!isActive && (
@@ -117,6 +119,7 @@ function DeployPanel({ analysis, isCurrent, deploy, onDeploy, onGoToCapture }) {
                         rol='reset_filter'
                         position='before'
                         onClick={dismiss}
+                        background_color='elevated'
                     />
                 )}
             </div>

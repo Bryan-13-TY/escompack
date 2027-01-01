@@ -108,14 +108,26 @@
     user-select: text; /* permite copiarlo */
 }
 
-/* en pantallas chicas el botón baja y ocupa todo el ancho */
+/* «Manipular» arriba y «Borrar» abajo, del mismo ancho */
+.manipulation-results__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+/* en pantallas chicas los botones bajan, uno junto al otro, a todo el ancho */
 @media (max-width: 700px) {
     .manipulation-results__item {
         grid-template-columns: auto minmax(0, 1fr);
         gap: var(--space-md) var(--space-lg);
     }
 
-    .manipulation-results__item .custom-btn {
+    .manipulation-results__actions {
         grid-column: 1 / -1;
+        flex-direction: row;
+    }
+
+    .manipulation-results__actions .custom-btn {
+        flex: 1;
     }
 }

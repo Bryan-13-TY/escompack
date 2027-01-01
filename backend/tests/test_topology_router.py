@@ -101,7 +101,7 @@ async def test_status_returns_502_when_gns3_does_not_answer() -> None:
     source = build_sample_source()
 
     async def broken() -> str:
-        raise Gns3Error("GNS3 respondió 401: credenciales inválidas", status_code=401)
+        raise Gns3Error("No se pudo contactar con GNS3: conexión rechazada")
 
     source.get_version = broken
     async with _client(source) as client:
@@ -111,3 +111,20 @@ async def test_status_returns_502_when_gns3_does_not_answer() -> None:
     assert response.json()["detail"] == (
         "No se pudo comunicar con GNS3. Comprueba que esté abierto."
     )
+
+
+async def test_close_project() -> None:
+    source = build_sample_source()
+    async with _client(source) as client:
+        response = await client.post(f"/api/gns3/projects/{SAMPLE_PROJECT_ID}/close")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "closed"
+
+
+async def test_close_project_with_capture_returns_409() -> None:
+    async with _client(build_sample_source(capturing=True)) as client:
+        response = await client.post(f"/api/gns3/projects/{SAMPLE_PROJECT_ID}/close")
+
+    assert response.status_code == 409
+    assert "captura activa" in response.json()["detail"]

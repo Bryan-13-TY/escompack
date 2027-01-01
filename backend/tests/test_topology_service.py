@@ -8,6 +8,7 @@ from app.services.topology import (
     LinkCapturingError,
     LinkNotFoundError,
     NodesNotStartedError,
+    ProjectBusyError,
     ProjectClosedError,
     ProjectNotFoundError,
     TopologyService,
@@ -121,3 +122,36 @@ async def test_ensure_capturable_unknown_project() -> None:
 
     with pytest.raises(ProjectNotFoundError):
         await service.ensure_capturable(uuid4(), uuid4())
+
+
+async def test_close_project_stops_nodes_then_closes() -> None:
+    source = build_sample_source()
+    service = TopologyService(source)
+
+    project = await service.close_project(PROJECT)
+
+    assert project.status == "closed"
+    assert source.calls == [("stop_nodes", SAMPLE_PROJECT_ID), ("close", SAMPLE_PROJECT_ID)]
+
+
+async def test_close_closed_project_does_nothing() -> None:
+    source = build_sample_source(status="closed")
+
+    project = await TopologyService(source).close_project(PROJECT)
+
+    assert project.status == "closed"
+    assert source.calls == []
+
+
+async def test_close_project_with_active_capture_is_refused() -> None:
+    source = build_sample_source(capturing=True)
+
+    with pytest.raises(ProjectBusyError, match="captura activa"):
+        await TopologyService(source).close_project(PROJECT)
+    assert source.calls == []
+    assert source.projects[SAMPLE_PROJECT_ID]["status"] == "opened"
+
+
+async def test_close_unknown_project() -> None:
+    with pytest.raises(ProjectNotFoundError):
+        await TopologyService(build_sample_source()).close_project(uuid4())

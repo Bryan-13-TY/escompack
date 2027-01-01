@@ -66,6 +66,20 @@ class SaveRequest(BaseModel):
         return self
 
 
+class DeletedCaptureResponse(BaseModel):
+    """Captura recién borrada.
+
+    :ivar id: ID que tenía la captura.
+    :ivar filename: Nombre de su archivo, ya borrado.
+    :ivar derived_updated: Capturas derivadas de ella que se conservan y
+        ya no apuntan a la original.
+    """
+
+    id: str
+    filename: str
+    derived_updated: int
+
+
 class DerivedCaptureResponse(BaseModel):
     """PCAP derivado recién creado.
 

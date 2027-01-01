@@ -24,6 +24,7 @@ Pasos, en este orden porque cada uno usa lo anterior:
 
 from collections import deque
 from collections.abc import Hashable
+from dataclasses import dataclass
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
 
 from .catalog import CATALOG, DeviceKind
@@ -50,6 +51,8 @@ MAX_PREFIX = 30
 MULTICAST_RANGE = IPv4Network("224.0.0.0/4")
 #: 224.0.0.0/24 es de los protocolos de la red local (RFC 5771).
 LOCAL_MULTICAST = IPv4Network("224.0.0.0/24")
+#: Prefijo de la red que se sugiere a un segmento sin IP (192.168.<n>.0/24).
+SUGGESTED_PREFIX = 24
 _RESERVED = (IPv4Network("0.0.0.0/8"), IPv4Network("127.0.0.0/8"), IPv4Network("240.0.0.0/4"))
 
 
@@ -398,6 +401,8 @@ class _Checker:
         return True
 
     def _check_segments(self) -> None:
+        # Primero la red de todos los segmentos: la sugerencia para una PC
+        # sin IP debe evitar las redes de los demás.
         for segment in self.topology.segments:
             addressed: list[tuple[int, Device, Interface]] = []
             for end in segment.members:
@@ -405,17 +410,6 @@ class _Checker:
                 iface = device.interfaces[end.port]
                 if iface.address is not None and iface.address_line is not None:
                     addressed.append((iface.address_line, device, iface))
-                elif device.kind is DeviceKind.PC:
-                    self._warning(
-                        f"«{device.name}» no tiene IP; agrégala con «ip {device.name} "
-                        "192.168.1.1/24 gw …».",
-                        device.line,
-                    )
-                elif iface.link is not None:
-                    self._info(
-                        f"{self._where(device, iface)} está conectado pero no tiene IP.",
-                        iface.link.line,
-                    )
             addressed.sort(key=lambda item: item[0])
             if not addressed:
                 continue
@@ -430,6 +424,25 @@ class _Checker:
                         f"con {self._where(first_device, first)} ({first.address}) pero "
                         f"está en otra red. Usa una IP de {segment.network}.",
                         line,
+                    )
+
+        suggestions = _Suggestions(self.topology)
+        for segment in self.topology.segments:
+            for end in segment.members:
+                device = self.topology.devices[end.device]
+                iface = device.interfaces[end.port]
+                if iface.address is not None:
+                    continue
+                if device.kind is DeviceKind.PC:
+                    self._warning(
+                        f"«{device.name}» no tiene IP; agrégala con "
+                        f"{suggestions.for_pc(device, segment)}.",
+                        device.line,
+                    )
+                elif iface.link is not None:
+                    self._info(
+                        f"{self._where(device, iface)} está conectado pero no tiene IP.",
+                        iface.link.line,
                     )
 
     def _check_overlaps(self) -> None:
@@ -724,6 +737,111 @@ def _reachable(start: str, neighbours: dict[str, set[str]]) -> set[str]:
                 seen.add(nxt)
                 queue.append(nxt)
     return seen
+
+
+@dataclass(slots=True)
+class _SegmentPlan:
+    """Lo que se propone para un segmento con alguna PC sin IP.
+
+    :ivar network: Red del segmento, o ``None`` si no quedó ninguna libre.
+    :ivar gateway: IP del router del segmento, si lo hay.
+    :ivar router_hint: Texto que propone la IP del router, si este tampoco
+        la tiene (p. ej. «R1 f0/0 192.168.1.1/24»).
+    """
+
+    network: IPv4Network | None
+    gateway: IPv4Address | None = None
+    router_hint: str | None = None
+
+
+class _Suggestions:
+    """Propone direcciones libres a las PC que no tienen IP.
+
+    Para cada segmento usa su red, la de su primera interfaz con IP; si
+    ninguna tiene, la primera ``192.168.<n>.0/24`` que no se encime con las
+    redes de la topología. Dentro de la red toma la primera dirección de
+    equipo que nadie usa, en orden. Si el segmento tiene un router, la
+    puerta de enlace es su IP; si el router tampoco tiene, se le propone
+    primero la suya (la ``.1`` de una red nueva) para que la PC la use como
+    puerta de enlace. Lo propuesto se reserva: dos PC no reciben la misma
+    dirección ni dos segmentos la misma red.
+
+    :param topology: Topología con las direcciones ya asignadas.
+    """
+
+    def __init__(self, topology: Topology) -> None:
+        self._topology = topology
+        self._taken: set[IPv4Address] = set()
+        self._networks: list[IPv4Network] = []
+        for device in topology.devices.values():
+            for iface in device.addressed():
+                assert iface.address is not None
+                self._taken.add(iface.address.ip)
+                self._networks.append(iface.address.network)
+        self._plans: dict[int, _SegmentPlan] = {}
+
+    def for_pc(self, device: Device, segment: Segment) -> str:
+        """Instrucción ``ip`` sugerida para ``device``, entre comillas.
+
+        :param device: PC sin IP.
+        :param segment: Segmento al que está conectada.
+        :returns: Por ejemplo «ip PC1 192.168.1.2/24 gw 192.168.1.1», más la
+            IP que le falta al router, si es el caso.
+        """
+        plan = self._plan(segment)
+        host = self._reserve(plan.network) if plan.network is not None else None
+        if plan.network is None or host is None:
+            return f"«ip {device.name} <IP>/<prefijo>»"
+        text = f"«ip {device.name} {host}/{plan.network.prefixlen}"
+        if plan.gateway is not None:
+            text += f" gw {plan.gateway}"
+        text += "»"
+        if plan.router_hint is not None:
+            text += f" (y al router, «ip {plan.router_hint}»)"
+        return text
+
+    def _plan(self, segment: Segment) -> _SegmentPlan:
+        plan = self._plans.get(id(segment))
+        if plan is not None:
+            return plan
+        network = segment.network or self._free_network()
+        plan = self._plans[id(segment)] = _SegmentPlan(network)
+        if network is None:
+            return plan
+        routers = [
+            (end, self._topology.devices[end.device].interfaces[end.port])
+            for end in segment.members
+            if self._topology.devices[end.device].kind is DeviceKind.ROUTER
+        ]
+        with_ip = [iface for _, iface in routers if iface.address is not None]
+        if with_ip:
+            assert with_ip[0].address is not None
+            plan.gateway = with_ip[0].address.ip
+        elif routers:
+            end, _ = routers[0]
+            plan.gateway = self._reserve(network)
+            if plan.gateway is not None:
+                plan.router_hint = (
+                    f"{end.device} {end.port} {plan.gateway}/{network.prefixlen}"
+                )
+        return plan
+
+    def _reserve(self, network: IPv4Network) -> IPv4Address | None:
+        """Primera dirección de equipo libre de ``network``, ya reservada."""
+        for host in network.hosts():
+            if host not in self._taken:
+                self._taken.add(host)
+                return host
+        return None
+
+    def _free_network(self) -> IPv4Network | None:
+        """Primera ``192.168.<n>.0/24`` que no se encima con otra, ya reservada."""
+        for third in range(1, 256):
+            candidate = IPv4Network(f"192.168.{third}.0/{SUGGESTED_PREFIX}")
+            if not any(candidate.overlaps(used) for used in self._networks):
+                self._networks.append(candidate)
+                return candidate
+        return None
 
 
 def _names(segment: Segment) -> str:

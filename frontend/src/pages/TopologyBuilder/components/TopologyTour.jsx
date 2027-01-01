@@ -30,7 +30,7 @@ const TOUR_STEPS = [
     {
         target: '[data-tour="topology-issues"]',
         title: 'Revisa los problemas',
-        content: 'Mientras escribes, aquí aparecen los errores, las advertencias y la información de cada línea. Haz clic en uno para ir a su línea.',
+        content: 'Mientras escribes, aquí aparecen los errores, las advertencias y la información de cada línea. Haz clic en uno para ir a su línea. A una PC sin IP se le sugiere una libre de la red de su segmento; si nadie en el segmento tiene IP todavía, se le propone una red nueva.',
     },
     {
         target: '[data-tour="topology-preview"]',

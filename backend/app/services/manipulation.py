@@ -9,9 +9,15 @@ La captura original nunca se modifica. Guardar crea un **PCAP derivado**:
 una captura nueva con todos los paquetes de la original, en la que los
 editados llevan los bytes nuevos y el resto, los bytes y la marca de
 tiempo originales.
+
+Borrar una captura quita su documento y su archivo. Las capturas derivadas
+de ella se conservan: su documento deja de apuntar a la original
+(``source_capture_id`` pasa a ``None``) y guarda su nombre en
+``source_filename``.
 """
 
 import asyncio
+import logging
 import re
 import uuid
 from collections.abc import Callable, Sequence
@@ -25,6 +31,7 @@ from bson.errors import InvalidId
 
 from app.schemas import Protocols
 from app.schemas.manipulation import (
+    DeletedCaptureResponse,
     DerivedCaptureResponse,
     PacketDetail,
     PacketEdit,
@@ -36,6 +43,8 @@ from .packet_editor import FieldChange, PacketEditor, PreviewResult, Severity
 from .packet_editor.model import Issue
 from .pcap_file import build_pcap, parse_pcap, with_data
 from .pcap_stream import PcapFormatError, PcapHeader, RawPacket
+
+logger = logging.getLogger(__name__)
 
 NS_PER_SECOND = 1_000_000_000
 # Sufijo que se agrega al nombre al guardar; se quita antes de agregar otro
@@ -83,6 +92,10 @@ class CaptureCollection(Protocol):
     async def find_one(self, query: dict[str, Any]) -> dict[str, Any] | None: ...
 
     async def insert_one(self, document: dict[str, Any]) -> Any: ...
+
+    async def delete_one(self, query: dict[str, Any]) -> Any: ...
+
+    async def update_many(self, query: dict[str, Any], update: dict[str, Any]) -> Any: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +226,42 @@ class ManipulationService:
             filename=Path(capture.document["filename"]).name,
             link_type=capture.header.link_type,
             packets=capture.packets,
+        )
+
+    # --- Borrado ------------------------------------------------------
+
+    async def delete(self, capture_id: str) -> DeletedCaptureResponse:
+        """Borra una captura: su documento en MongoDB y su archivo PCAP.
+
+        El orden evita dejar un documento que apunte a un archivo borrado:
+
+        1. se quita el documento (la captura deja de aparecer en la lista);
+        2. las capturas derivadas de ella se actualizan: ``source_capture_id``
+           pasa a ``None`` y ``source_filename`` guarda el nombre de la
+           original, para saber de dónde salieron;
+        3. se borra el archivo. Si ya no existía, no pasa nada; si no se
+           puede borrar, queda en la carpeta y solo se registra en el log.
+
+        Un reenvío en curso no se ve afectado: carga los paquetes en
+        memoria antes de empezar.
+
+        :param capture_id: ID del documento de la captura.
+        :returns: La captura borrada y cuántas derivadas se actualizaron.
+        :raises CaptureNotFoundError: Si la captura no existe.
+        """
+        document, path = await self._locate(capture_id)
+        filename = Path(document["filename"]).name
+        await self._collection.delete_one({"_id": document["_id"]})
+        updated = await self._collection.update_many(
+            {"source_capture_id": capture_id},
+            {"$set": {"source_capture_id": None, "source_filename": filename}},
+        )
+        try:
+            await asyncio.to_thread(path.unlink, missing_ok=True)
+        except OSError:
+            logger.warning("No se pudo borrar el archivo %s.", path, exc_info=True)
+        return DeletedCaptureResponse(
+            id=capture_id, filename=filename, derived_updated=updated.modified_count
         )
 
     # --- Guardado -----------------------------------------------------

@@ -146,3 +146,21 @@ async def test_limit_out_of_range_returns_422(
     response = await _get_captures({"limit": limit})
 
     assert response.status_code == 422
+
+
+async def test_derived_capture_whose_original_was_deleted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    derived = _capture(datetime(2026, 12, 14, 8, 13)) | {
+        "source_capture_id": None,
+        "source_filename": "Capture_icmp_20261207_013000.pcap",
+        "modified_packets": [1, 3],
+    }
+    monkeypatch.setattr(captures_index, "capture_collection", FakeCollection([derived]))
+
+    response = await _get_captures()
+
+    [capture] = response.json()
+    assert capture["source_capture_id"] is None
+    assert capture["source_filename"] == "Capture_icmp_20261207_013000.pcap"
+    assert capture["modified_packets"] == [1, 3]

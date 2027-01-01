@@ -3,9 +3,11 @@ services:
     # usamos la imagen oficial de MongoDB en vez de crear una propia 
     image: mongo:4.4
     container_name: ESCOMPack-mongodb
-    # mapea el puerto 27017 local al 27017 del contenedor
+    # publica el 27017 solo en este equipo (127.0.0.1): MongoDB no pide
+    # usuario ni contraseña, así que no debe verse desde otra red. El
+    # backend lo alcanza por la red interna de Docker (mongodb:27017)
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     # mapea el volumen local mongodb_data al contenedor
     # para persistir los datos de la base de datos
     volumes:
@@ -19,11 +21,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: ESCOMPack-backend
-    # mapea el puerto 8000 local al 8000 del contenedor
+    # publica la API solo en este equipo (127.0.0.1)
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
+      # clave de AES-256-GCM de la contraseña de GNS3; fuera del
+      # repositorio, se crea sola la primera vez
+      - escompack_secrets:/var/lib/escompack
     # evita que Python guarde en búfer las salidas de texto
     # haciendo que los print() y logs aparezcan de inmediato
     # en la terminal
@@ -42,9 +47,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: ESCOMPack-frontend
-    # mapea el puerto 5173 local al 5173 del contenedor
+    # publica la interfaz solo en este equipo (127.0.0.1)
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend:/app # soporte de recarga en vivo
       - /app/node_modules # evita que se sobreescriba
@@ -62,3 +67,4 @@ networks:
 
 volumes:
   mongo_data:
+  escompack_secrets:

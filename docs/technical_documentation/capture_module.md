@@ -1,205 +1,282 @@
-# Documentación técnica - Módulo de captura de paquetes
+# Módulo de captura de paquetes
 
-**Proyecto:** ESCOMPack - Aplicación web para la manipulación de paquetes
-de red aplicada a la unidad de aprendizaje de Redes de Computadoras en
-ESCOM
-**Trabajo Terminal No.:** 2027-A020
-**Módulo documentado:** Captura de paquetes (Iteraciones 1 y 2)
+Especificación del módulo que captura el tráfico de un enlace de una
+topología de GNS3, lo filtra por protocolo, lo muestra en vivo en el
+navegador y lo guarda como archivo PCAP con su registro en MongoDB.
 
----
+**Estado:** terminado y probado contra GNS3 real con los ocho protocolos
+(ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP y UDP). El diseño actual (API de
+GNS3 + Server-Sent Events) entró el 6 de diciembre de 2026 (`df98ed6`,
+`1202d7d`); el WebSocket y la captura con `sniff()` se quitaron el 19 de
+diciembre (`d9fde1f`). El guardado y el índice se describen en
+[database_module.md](database_module.md).
 
-## 1. Propósito del módulo
+## 1. Decisiones de diseño
 
-El módulo de captura de paquetes permite al usuario (estudiante o profesor)
-ininiciar una captura de tráfico de red en tiempo real, filtrada por
-protocolo (ARP, ICMP, IGMP, DVMRP, PIM, MSDP, TCP, UDP), visualizar los
-paquetes conforme llegan en una tabla, y detener la captura manualmente
-antes de alcanzar el número de paquetes solicitado.
+| # | Decisión |
+|---|---|
+| 1 | Se captura con la **API de GNS3** (`start_capture` y el flujo `GET .../pcap` de un enlace), no con Scapy sobre una interfaz de red. Así se escucha cualquier enlace de la topología, sin máquinas virtuales ni permisos de red en el contenedor. |
+| 2 | Los paquetes llegan al navegador por **Server-Sent Events** (SSE): el servidor solo empuja datos y el cliente solo pide iniciar o detener, que va por HTTP normal. |
+| 3 | El **filtro por protocolo** se aplica en el backend, paquete por paquete, después de disecarlo con Scapy (no con BPF). |
+| 4 | Cada captura es una **sesión** con su propio ID: puede haber varias a la vez, pero **una sola por enlace**. |
+| 5 | La captura pide de **5 a 100 paquetes** del protocolo elegido; termina sola al reunirlos o cuando el usuario la detiene. |
+| 6 | Al terminar con al menos un paquete, se guarda el **PCAP** y su **documento en MongoDB**. Si MongoDB falla, el PCAP se conserva (§8). |
 
-## 2. Arquitectura general del módulo
+## 2. Arquitectura
 
-El módulo combina dos mecanismos de comunicación complementarios entre
-frontend y backend:
-
-| Canal | Protocolo | Propósito |
-|---|---|---|
-| `POST /api/capture/start` | HTTP REST | Configura los parámetros de la captura (número de paquetes, protocolo objetivo) e inicializa el estado compartido |
-| `POST /api/capture/stop` | HTTP REST | Solicita la detención anticipada de una captura en curso |
-| `WS /ws/capture/` | WebSocket | Transmite cada paquete capturado al frontend en tiempo real, conforme Scapy los va procesando |
-
-Se decidió usar dos canales distintos en vez de uno solo porque cumplen roles
-fundamentales diferentes: el REST es una interacción de "solicitud única con
-respuesta única" (ideal para configurar o interrumpir), mientras que el
-WebSocket permite que el servidor empuje datos de forma continua al cliente,
-algo que un POST tradicional no puede hacer.
-
-## 3. Estado compartido: `CaptureState`
-
-```python
-@dataclass(slots=True)
-class CaptureState:
-    packets_to_capture: int = 0
-    protocol: str = ""
-    is_active: bool = False
-    stop_requested: bool = False
-    iface: str = "enp0s8"
-
-capture_state = CaptureState()
+```
+Navegador ──POST /api/capture/start──────────────► FastAPI ──► TopologyService.ensure_capturable
+    │                                                 │            (proyecto abierto, enlace libre,
+    │◄──────────────── 201 {session_id} ──────────────┤             nodos iniciados)
+    │                                                 │
+    ├──GET /api/capture/{id}/stream (EventSource)───► │ CaptureManager ──► CaptureSession.run()
+    │◄──── event: packet ×N, capture_finished ────────┤                        │
+    │                                                 │      Gns3Client ◄──────┤ start_capture
+    └──POST /api/capture/{id}/stop──────────────────► │      (API v2)          │ stream_pcap (bytes)
+                                                      │                        │ PcapStreamParser
+                                                      │                        │ dissect + filtro
+                                                      │      CaptureStorage ◄──┘ .pcap + MongoDB
 ```
 
-Este objeto, instanciado una sola vez y compartido entre los routers de
-captura y de WebSocket, actúa como el puente entre le petición REST que
-configura la captura y el WebSocket que la ejecuta. Sin este estado
-compartido, ambos endpoints estarían aislados entre sí y no habría forma de
-comunicar, por ejemplo, cuántos paquetes debe capturar Scapy.
+| Archivo (`backend/app/`) | Para qué |
+|---|---|
+| `api/v1/routers/captures.py` | Endpoints `/api/capture/...` y el flujo SSE (§3) |
+| `api/v1/routers/topology.py`, `services/topology.py` | Proyectos y enlaces de GNS3 para elegir dónde capturar; `ensure_capturable` (§4) |
+| `services/capture_manager.py` | `CaptureManager`: crea, registra, detiene y apaga sesiones |
+| `services/capture_session.py` | `CaptureSession`: una captura de principio a fin (§5) |
+| `services/gns3_client.py` | `Gns3Client`: `start_capture`, `stop_capture`, `stream_pcap` |
+| `services/pcap_stream.py` | `PcapStreamParser`: separa el flujo PCAP en paquetes (§6) |
+| `services/packet_analysis.py` | Disecciona, filtra por protocolo y resume cada paquete (§7) |
+| `services/capture_storage.py` | `CaptureStorage`: escribe el PCAP y su documento (§8) |
+| `schemas/capture_request.py`, `capture_response.py`, `packet_summary.py` | `CaptureRequest`, `Protocols`, `CaptureStarted`, `CaptureSessionStatus`, `PacketSummary` |
 
-## 4. Flujo completo de una captura
+`main.py` crea, al arrancar (*lifespan*), un solo `Gns3Client`, el
+`CaptureStorage` y el `CaptureManager`; al apagar, `manager.shutdown()`
+detiene las sesiones activas (les da 5 s y luego cancela sus tareas).
 
-1. El usuario llena el formulario (número de paquetes, protocolo) y da clic en "Capturar".
-2. El frontend envía `POST /api/capture/start` con los datos validados por el esquema Pydantic `CaptureRequest`.
-3. El backend guarda esos valores en `capture_state` y responde `200 OK` de inmediato.
-4. El frontend abre una conexión `WebSocket` hacia `/ws/capture/`.
-5. Al aceptarse la conexión, el backend reinicia `capture_state.stop_requested = False` (para que capturas anteriores detenidas no afecten a la nueva) y lanza `sniff()` de Scapy en un hilo secundario.
-6. Por cada paquete capturado, Scapy invoca una función callback (`_packet_process`) que arma un resumen del paquete (número, origen, destino, protocolo, longitud, resumen) y lo envía al frontend a través del WebSocket.
-7. La captura se detiene cuando ocurre la primera de estas dos condiciones: se alcanza el número de paquetes solicitado, o el usuario solicitó detenerla manualmente (`stop_filter`).
-8. Al finalizar, el backend envía un mensaje de control `{"event": "capture_finished"}`, distinto de los mensajes de paquetes, para que el frontend sepa que la captura terminó y pueda actualizar la interfaz (deshabilitar el botón "Detener", por ejemplo).
+## 3. API
 
-## 5. El reto técnico central: código bloqueante dentro de un servidor asíncrono
+| Método y ruta | Qué hace |
+|---|---|
+| `POST /api/capture/start` | Valida y crea la sesión (201 `{session_id}`). Cuerpo: `{project_id, link_id, packets, protocol}` |
+| `GET /api/capture/{session_id}/stream` | Flujo SSE de la sesión (`text/event-stream`) |
+| `POST /api/capture/{session_id}/stop` | Pide detenerla (202 `{"status": "stopping"}`); el cierre llega por el flujo |
+| `GET /api/capture/{session_id}/status` | `{session_id, status, packet_count}`; `status` es `pending`, `running`, `finished` o `failed` |
+| `GET /api/gns3/status` | Si GNS3 responde y su versión |
+| `GET /api/gns3/projects` | Proyectos, ordenados por nombre |
+| `POST /api/gns3/projects/{id}/open` / `close` | Abre o cierra un proyecto (cerrar detiene sus nodos; 409 con una captura activa) |
+| `GET /api/gns3/projects/{id}/links` | Enlaces con su etiqueta legible («PC1 e0 ↔ SW1 e1»), `capturable` y `blocked_reason` |
 
-FastAPI funciona sobre un *event loop* de `asyncio`: un solo hilo que atiende múltiples peticiones de forma cooperativa, cediendo el control constantemente mediante `await`. `sniff()` de Scapy, en cambio, es una función síncrona y bloqueante — una vez llamada, no libera el control hasta terminar.
- 
-Ejecutar `sniff()` directamente dentro de una función `async def` congelaría todo el servidor, impidiendo procesar cualquier otra petición mientras dura la captura. La solución adoptada fue delegar `sniff()` a un hilo del sistema operativo mediante `loop.run_in_executor()`, dejando el *event loop* libre para seguir atendiendo otras conexiones mientras la captura ocurre en paralelo.
- 
-```python
-await loop.run_in_executor(
-    None,
-    lambda: sniff(
-        prn=_packet_process,
-        count=capture_state.packets_to_capture,
-        filter=bpf_filter,
-        stop_filter=_stop_filter,
-        iface=capture_state.iface,
-    ),
-)
+`CaptureRequest` valida con Pydantic: `project_id` y `link_id` son UUID,
+`packets` va de 5 a 100 y `protocol` es uno de los ocho valores de
+`Protocols` (`arp`, `icmp`, `igmp`, `dvmrp`, `pim`, `msdp`, `tcp`, `udp`).
+
+Errores: 404 si el proyecto, el enlace o la sesión no existen; 409 si el
+proyecto está cerrado, algún nodo del enlace está detenido, el enlace ya
+captura en GNS3 o ya tiene una sesión de ESCOMPack (`LinkBusyError`); 422
+si el cuerpo es inválido; 502 si GNS3 no responde. Los errores posteriores
+al 201 llegan por el flujo como `capture_error`.
+
+### 3.1 Eventos del flujo
+
+```
+event: packet
+data: {"number": 1, "source": "192.168.1.1", "destination": "192.168.2.1",
+       "protocol": "icmp", "length": 98, "summary": "Ether / IP / ICMP ..."}
+
+event: capture_finished
+data: {"session_id": "...", "packet_count": 20, "filename": "Capture_icmp_..._1a2b3c4d.pcap"}
+
+event: capture_error
+data: {"message": "..."}
 ```
 
-Como consecuencia, el callback `_packet_process` se ejecuta en ese hilo secundario, no en el *event loop*. Para poder enviar cada paquete de vuelta al cliente WebSocket (una operación que solo puede ejecutarse dentro del *event loop*), se utiliza `asyncio.run_coroutine_threadsafe()`, que actúa como puente seguro entre ambos hilos:
- 
-```python
-asyncio.run_coroutine_threadsafe(websocket.send_json(summary), loop)
-```
+`capture_finished` y `capture_error` son terminales: después el servidor
+cierra el flujo. Cada 15 s sin eventos se manda un comentario SSE
+(`: keep-alive`) para que ningún intermediario corte la conexión. Si el
+cliente se desconecta antes del evento final (cierra la pestaña o sale de
+la vista), el generador del flujo termina y **detiene la captura**: no
+queda ninguna corriendo sin nadie que la reciba.
 
-### 5.1 Cómo trabajan en conjunto ambos hilos
- 
-A partir de este punto conviven, de forma simultánea, dos hilos de ejecución completamente distintos, con responsabilidades y reglas propias:
- 
-- **Hilo principal (el *event loop* de `asyncio`, gestionado por FastAPI/uvicorn):** es el único hilo capaz de ejecutar código `async` — como `websocket.send_json()`, o cualquier otra petición HTTP que llegue mientras tanto (por ejemplo, el `POST /api/capture/stop`). Nunca ejecuta código bloqueante directamente; en vez de eso, delega ese trabajo a otros hilos y sigue atendiendo lo que le corresponde.
-- **Hilo secundario (creado por `run_in_executor`):** es un hilo de sistema operativo normal y síncrono, sin ninguna noción de `async`/`await`. Aquí es donde vive `sniff()` durante todo el tiempo que dura la captura, bloqueado esperando paquetes de la interfaz de red.
+## 4. Antes de iniciar: `ensure_capturable`
 
-El punto de contacto entre ambos ocurre en cada paquete capturado, siguiendo esta secuencia:
+`POST /start` primero pregunta a GNS3 por el proyecto, sus nodos y sus
+enlaces, y rechaza con un mensaje claro:
 
-1. Scapy captura un paquete en la interfaz de red y, **dentro del hilo secundario**, invoca `_packet_process(pkt)`.
-2. `_packet_process` arma el diccionario `summary` con los datos del paquete — esto es trabajo síncrono normal, no involucra a `asyncio` todavía.
-3. Al llegar a `asyncio.run_coroutine_threadsafe(websocket.send_json(summary), loop)`, el hilo secundario no envía nada por sí mismo — en vez de eso, **programa** esa tarea (`websocket.send_json(...)`) en la cola de pendientes del `loop` (el *event loop* del hilo principal), y continúa de inmediato con el siguiente paquete, sin esperar a que el envío realmente ocurra.
-4. En algún momento posterior, el *event loop*, dentro del hilo principal, toma esa tarea de su cola cuando le corresponde su turno, y ejecuta el envío real por el WebSocket.
+- proyecto inexistente (404) o cerrado (409, «Ábrelo para continuar»);
+- enlace inexistente (404);
+- enlace que ya captura en GNS3 (409; p. ej. una captura iniciada desde la
+  interfaz gráfica);
+- algún nodo del enlace detenido o suspendido (409, «Inicia los nodos en
+  GNS3: R1, PC1»).
 
-Es importante notar que estos dos hilos **nunca ejecutan código al mismo tiempo sobre el mismo dato** — no hay necesidad de candados (*locks*) ni mecanismos de sincronización adicionales, porque `run_coroutine_threadsafe` ya se encarga de que el cruce entre hilos ocurra de forma segura. El hilo secundario solo "deja el mensaje en el buzón" del *event loop*; nunca toca directamente el socket del WebSocket.
+Las mismas reglas dan `capturable` y `blocked_reason` en la lista de
+enlaces, de modo que la vista explica por qué un enlace no está disponible
+antes de intentarlo. Después, `CaptureManager.start` rechaza un segundo
+inicio en el mismo enlace mientras haya una sesión activa en él.
 
-Esta misma separación es la razón por la que, mientras `sniff()` sigue bloqueado capturando paquetes en el hilo secundario, el backend sigue siendo capaz de responder de inmediato a un `POST /api/capture/stop` en el hilo principal — ambos hilos avanzan de forma independiente, y solo se comunican brevemente a través de `capture_state` (una simple lectura de variable, sin necesidad de sincronización) y de `run_coroutine_threadsafe` (para el envío de datos).
+## 5. Una sesión: `CaptureSession.run`
 
-## 6. Filtrado por protocolo (BPF)
+1. Estado `running`; se anota la hora (`captured_at`, UTC).
+2. `Gns3Client.start_capture` (`data_link_type: DLT_EN10MB`, Ethernet).
+3. Dos tareas compiten con `asyncio.wait(FIRST_COMPLETED)`:
+   - **consumidor**: lee `stream_pcap` (respuesta HTTP en *streaming*, sin
+     límite de tiempo de lectura), separa los paquetes y procesa cada uno;
+     termina al reunir los pedidos o si GNS3 cierra el flujo;
+   - **parada**: espera el `asyncio.Event` que pone `request_stop()`
+     (botón «Detener captura», desconexión del cliente o apagado).
 
-El filtrado de tráfico se implementa mediante el parámetro `filter` de `sniff()`, que acepta sintaxis BPF (Berkeley Packet Filter), la misma que usa `tcpdump`.
+   La que pierde se cancela. Así la parada es **inmediata**, aunque no
+   llegue ningún paquete más (con `sniff()` había que esperar al siguiente).
+4. `stop_capture` en GNS3, siempre que la captura llegó a iniciarse
+   (`finally`). Si falla, solo se registra en el log para no ocultar el
+   error original.
+5. Si hubo paquetes, `CaptureStorage.save` (§8).
+6. Evento final: `capture_finished` con el nombre del archivo (o `null` si
+   no hubo paquetes), o `capture_error` con el mensaje de cualquier
+   excepción (estado `failed`).
 
-| Protocolo | Filtro BPF | Observación |
-|---|---|---|
-| ARP | `arp` | Palabra clave directa |
-| ICMP | `icmp` | Palabra clave directa |
-| IGMP | `igmp` | Palabra clave directa |
-| TCP | `tcp` | Palabra clave directa |
-| UDP | `udp` | Palabra clave directa |
-| PIM | `ip proto 103` | No tiene palabra clave BPF propia; se filtra por número de protocolo IP |
-| DVMRP | `igmp and igmp[0] = 0x13` | Viaja encapsulado dentro de mensajes IGMP, distinguido por el campo de tipo |
-| MSDP | `tcp port 639` | No es protocolo de capa 3/4 propio; corre sobre TCP en el puerto 639 |
+Cada paquete aceptado se guarda en memoria (a lo sumo 100) y se publica de
+inmediato como evento `packet` en una `asyncio.Queue` de la sesión, que el
+flujo SSE va vaciando. Todo corre en el *event loop*: no hay hilos ni
+bloqueos, porque leer de GNS3 es E/S asíncrona con `httpx`.
 
-La validación del protocolo solicitado se refuerza en el esquema de entrada mediante un `Enum` de Pydantic (`Protocols(str, Enum)`), lo que impide que la API acepte protocolos fuera de los ocho soportados y mejora la documentación automática generada por FastAPI (`/docs`).
+`CaptureManager` guarda las sesiones por ID para el flujo, la parada y el
+estado; conserva las 20 terminadas más recientes y descarta las demás.
 
-**Nota de prueba:** dado que PIM, DVMRP y MSDP no circulan de forma natural en redes convencionales, su validación funcional requiere generarlos explícitamente (por ejemplo, mediante una topología con routers multicast configurados en GNS3) en vez de depender de tráfico orgánico.
+## 6. Separar el flujo en paquetes: `PcapStreamParser`
 
-## 7. Detención anticipada de la captura
+GNS3 entrega el PCAP como un flujo de bytes en fragmentos de tamaño
+arbitrario: un paquete puede llegar partido en dos fragmentos, o varios en
+uno. El formato PCAP clásico permite delimitarlos sin conocer el final:
 
-Se implementó mediante el parámetro `stop_filter` de Scapy, una función evaluada después de cada paquete capturado. Si devuelve `True`, Scapy detiene la captura de inmediato, sin esperar a alcanzar el `count` solicitado:
+- **encabezado global** de 24 bytes: número mágico, versión, *snaplen* y
+  tipo de enlace;
+- cada **registro**: encabezado de 16 bytes (segundos, fracción, longitud
+  capturada, longitud original) seguido de los bytes del paquete.
 
-```python
-def _stop_filter(pkt):
-    return capture_state.stop_requested
-```
+`PcapStreamParser.feed(chunk)` implementa esto como una máquina de estados
+con búfer de acumulación (*length-prefixed framing*): agrega el fragmento
+al búfer, lee el encabezado global una vez, y luego extrae registros
+mientras el búfer contenga uno completo; lo que sobra espera al siguiente
+fragmento. El número mágico decide el orden de bytes (`0xA1B2C3D4` o
+invertido) y la precisión de las marcas de tiempo (microsegundos, o
+nanosegundos con `0xA1B23C4D`). Un registro de más de 256 KiB se rechaza
+(`PcapFormatError`): ninguna trama legítima mide eso y protege la memoria
+de un flujo corrupto. Cada paquete sale como `RawPacket`
+(`timestamp_ns`, longitudes y `data`).
 
-El endpoint `POST /api/capture/stop` únicamente cambia esa bandera a `True`; es el propio hilo de captura, en su siguiente iteración, quien realmente detiene el proceso al revisarla. Esto implica una limitación relevante: si no hay tráfico nuevo llegando por la interfaz capturada, la detención no ocurre de inmediato, sino hasta que llega el siguiente paquete que dispare la evaluación del filtro.
+## 7. Filtro por protocolo y resumen
 
-## 8. Infraestructura de red para captura real
+`dissect_packet` convierte cada `RawPacket` en un paquete de Scapy
+(`Ether(data)`; solo se acepta el tipo de enlace Ethernet).
+`matches_protocol` decide si pertenece al protocolo elegido:
 
-La captura de tráfico físico desde un contenedor Docker presentó una limitación de plataforma: en Docker Desktop (Windows/Mac), los contenedores corren dentro de una máquina virtual Linux oculta, sin acceso directo al hardware de red del equipo anfitrión, incluso usando `network_mode: host`.
+| Protocolo | Criterio |
+|---|---|
+| ARP | Capa `ARP` |
+| ICMP | Capa `ICMP` |
+| IGMP | IPv4 con protocolo 2 (incluye DVMRP) |
+| DVMRP | IGMP cuyo primer byte (tipo) es `0x13` |
+| PIM | IPv4 con protocolo 103 |
+| MSDP | TCP con puerto de origen o destino 639 |
+| TCP | Capa `TCP` (incluye MSDP) |
+| UDP | Capa `UDP` |
 
-La solución adoptada fue correr el backend en un contenedor Docker nativo dentro de una máquina virtual Linux (VirtualBox), donde `network_mode: host` sí otorga acceso directo a las interfaces de red reales de la VM:
+Como en los filtros BPF del diseño anterior, elegir TCP también acepta
+MSDP y elegir IGMP también acepta DVMRP. Para la columna «Protocolo» de la
+tabla, `identify_protocol` prueba del más específico al más general (MSDP
+antes que TCP, DVMRP antes que IGMP), así que cada fila dice el protocolo
+real.
 
-```yaml
-backend:
-  network_mode: host
-  cap_add:
-    - NET_ADMIN
-    - NET_RAW
-```
+`summarize_packet` arma la fila (`PacketSummary`): número (desde 1, solo
+los aceptados), origen y destino (de IPv4, IPv6, ARP o Ethernet, el primero
+que tenga), protocolo, longitud original y el resumen de Scapy.
 
-La VM se configuró con dos adaptadores de red:
+PIM, DVMRP y MSDP no aparecen solos: hacen falta routers con multicast.
+La [guía de topologías](../guides/CAPTURE_TOPOLOGIES_GUIDE.md) explica cómo
+generar el tráfico de cada protocolo, y el constructor de topologías crea
+esas topologías ya configuradas.
 
-- **`enp0s3`** — modo NAT (posteriormente conectado a un nodo NAT dentro de la propia topología de GNS3), utilizado para acceso a internet durante el desarrollo (`apt`, `pip`, `npm`, etc.).
-- **`enp0s8`** — modo "Solo anfitrión", conectado como nodo Cloud dentro de la topología de GNS3, y asignado con una IP dentro del segmento de red simulado. Esta es la interfaz que Scapy utiliza para capturar tráfico real generado por los dispositivos de la topología (`capture_state.iface`).
+## 8. Guardado
 
-### 8.1 Por qué el frontend deja de encontrar al backend por su nombre
+`CaptureStorage.save` escribe el archivo con `wrpcap` de Scapy (en un hilo,
+`asyncio.to_thread`, porque es E/S de disco bloqueante) y después inserta
+su documento en MongoDB. Nombre:
+`Capture_<protocolo>_<AAAAMMDD>_<HHMMSS>_<8 hex del ID de sesión>.pcap`.
 
-En una configuración normal de Docker Compose, todos los contenedores de un mismo proyecto (`backend`, `frontend`) se conectan a una **red bridge**: una red virtual privada que crea Docker, donde cada contenedor puede llamar a los demás usando su nombre de servicio como si fuera un dominio (por ejemplo, `http://backend:8000`). Es Docker quien traduce internamente ese nombre a la dirección correspondiente, de forma similar a como un DNS traduce un dominio a una IP.
+Si MongoDB rechaza el documento, el PCAP **se conserva** y se lanza
+`CaptureIndexError`, cuyo mensaje nombra el archivo: los paquetes de una
+captura no se pueden volver a capturar, y así al menos se abren en
+Wireshark. La sesión lo reporta como `capture_error`. El documento, el
+listado y el borrado están en [database_module.md](database_module.md).
 
-El problema es que `network_mode: host` es, por definición, incompatible con pertenecer a esa red bridge: le dice al contenedor "no uses ninguna red virtual de Docker, usa directamente la red de la máquina que te contiene". Al quitar al backend de la red bridge, el nombre `backend` deja de significar algo para el `frontend` — ya no hay una traducción de nombre a dirección para ese contenedor.
+## 9. Frontend (`frontend/src/pages/PackageCapture/`)
 
-### 8.2 El camino completo de una repetición del frontend al backend
+| Archivo | Qué hace |
+|---|---|
+| `PackageCapture.jsx` | La vista: formulario, avance y tabla; acepta `?project=<id>` (lo usa «Ir a Captura» de Topologías) |
+| `components/CaptureForm.jsx` | Proyecto y enlace (`TopologySelector`), protocolo (`ProtocolInput`), cantidad, iniciar y detener |
+| `components/TopologySelector.jsx` | Selectores de proyecto y enlace con sus avisos: «Abrir proyecto», «Cerrar proyecto», motivo de un enlace bloqueado |
+| `components/CaptureProgress.jsx`, `PacketsTable.jsx` | Barra de avance y tabla en vivo |
+| `components/CaptureTour.jsx` | Recorrido guiado (Joyride) |
+| `hooks/useTopology.js` | `/api/gns3/...`: proyectos, enlaces, abrir y cerrar |
+| `hooks/usePackageCapture.js` | Inicia la captura, abre el `EventSource` y la detiene |
 
-Para resolver esto, se aprovechó que Docker sigue creando su red bridge normalmente para los contenedores que sí participan en ella (como `frontend`), y que esa red bridge tiene una **puerta de enlace** (*gateway*) que apunta de regreso hacia el sistema que la contiene — en este caso, la VM de Linux. Esa puerta de enlace es la IP `172.17.0.1`, obtenida con `ip addr show docker0` dentro de la VM.
+`usePackageCapture`:
 
-El recorrido completo de una petición, por ejemplo desde el formulario de captura, queda así:
+1. `POST /start`; con el `session_id` abre
+   `new EventSource('/api/capture/{id}/stream')`.
+2. Cada `packet` agrega una fila. `capture_finished` deja el estado en
+   `finished` (si se reunieron todos) o `stopped`; `capture_error` muestra
+   el mensaje. Los dos cierran el `EventSource`.
+3. Un error de conexión del `EventSource` también lo cierra (si no,
+   reintentaría solo) y se muestra como error.
+4. «Detener captura» manda `POST /stop`; el cierre llega por el flujo. Si
+   el `stop` falla, se cierra el flujo, lo que también detiene la captura
+   en el backend.
+5. Al salir de la vista se cierra el flujo, y con él la captura. Si se sale
+   antes de que responda `/start`, se manda `stop` a la sesión recién
+   creada.
 
-1. El navegador (cargado desde `localhost:5173`) hace una petición a una ruta relativa, como `/api/capture/start` o `/ws/capture/` — sin conocer ninguna IP interna.
-2. Vite, corriendo dentro del contenedor `frontend`, intercepta esa ruta gracias a su configuración de proxy, y la reenvía hacia `172.17.0.1:8000`.
-3. Esa petición sale del contenedor `frontend`, cruza la red bridge de Docker, y llega a la puerta de enlace (`172.17.0.1`) — que es, en la práctica, la propia VM de Linux.
-4. Dentro de la VM, el backend (en `network_mode: host`) está escuchando directamente en el puerto 8000, sin ningún mapeo de puertos de por medio — la petición llega a `uvicorn` como si este corriera nativamente en la VM.
+Suenan `captureStarted`, `captureFinished` y `error`, siempre junto a un
+mensaje visible. El frontend usa rutas relativas (`/api/...`): el proxy de
+Vite las manda al backend, así que el navegador nunca conoce su dirección.
 
-En resumen: **`frontend` (dentro de la red bridge) → `172.17.0.1` (la puerta de salida hacia la VM) → puerto 8000 (donde el backend, en modo host, escucha directo en la VM)**. Gracias al proxy de Vite, el navegador nunca necesita conocer esta IP intermedia — sigue usando siempre rutas relativas (`/api/...`, `/ws/...`).
+## 10. Configuración
 
-### 8.3 Por qué el backend necesita permisos elevados (`cap_add`) y `libpcap-dev`
+La conexión con GNS3 se configura desde la interfaz («Configurar» en
+Inicio) y se guarda en MongoDB con la contraseña cifrada
+(`database_module.md` §8). Las variables de entorno (o `backend/.env`, si
+existe; nunca en el repositorio) quedan como valor inicial:
 
-Capturar tráfico de red directamente desde una interfaz (lo que hace Scapy con `sniff()`) no es una operación que cualquier proceso pueda realizar por defecto — a nivel de sistema operativo, requiere abrir un **socket raw**, un tipo especial de socket que da acceso a las tramas de red tal como llegan, antes de que el sistema operativo las procese normalmente. Por razones de seguridad, Linux reserva esta capacidad únicamente a procesos con privilegios elevados.
+| Variable | Para qué |
+|---|---|
+| `GNS3_URL` | Servidor de GNS3 (el cliente usa su API v2); por omisión `http://host.docker.internal:3080` |
+| `GNS3_USER`, `GNS3_PASSWORD` | Autenticación básica, si GNS3 la pide (lo guardado desde la interfaz tiene prioridad) |
+| `ESCOMPACK_CAPTURES_DIR` | Carpeta de los PCAP (por omisión `captures`, dentro de `backend/`) |
+| `ESCOMPACK_MONGO_URL` | Conexión a MongoDB (por omisión `mongodb://mongodb:27017`) |
 
-Dentro de un contenedor Docker, incluso corriendo en modo host, el proceso **no hereda automáticamente** privilegios de administrador sobre la red — Docker aísla las capacidades del contenedor por defecto, aunque comparta el espacio de red con el sistema. Por eso es necesario otorgar explícitamente dos capacidades (*capabilities*) de Linux al contenedor del backend:
+El backend corre en la red *bridge* de Docker Compose, sin permisos
+especiales: no abre sockets *raw* ni necesita `libpcap`, porque los bytes
+los produce GNS3.
 
-```yaml
-cap_add:
-  - NET_ADMIN
-  - NET_RAW
-```
+En GNS3 conviene desmarcar *Edit > Preferences > Packet capture >
+Automatically start the packet capture application*: si no, GNS3 abre
+Wireshark cada vez que ESCOMPack inicia una captura (ver el README).
 
-- **`NET_RAW`** — permite crear sockets raw, el mecanismo de bajo nivel que Scapy necesita para leer tramas de red directamente.
-- **`NET_ADMIN`** — permite operaciones administrativas de red más amplias (como configurar interfaces en modo promiscuo), necesarias para que la captura vea tráfico que no va dirigido específicamente a la VM.
+## 11. Pruebas
 
-Se optó deliberadamente por otorgar solo estas dos capacidades puntuales, en vez de usar `privileged: true` (que le daría al contenedor acceso completo a todo el hardware del sistema, un riesgo de seguridad innecesario para lo que realmente se necesita).
+| Archivo (`backend/tests/`) | Qué prueba |
+|---|---|
+| `test_pcap_stream.py` | Flujo completo, el mismo flujo entregado byte a byte, número mágico desconocido y registro demasiado grande |
+| `test_pcap_real.py` | Una captura real de GNS3 (`tests/data/captura_gns3.pcap`) |
+| `test_capture_session.py` | Con una fuente simulada: se detiene al reunir los pedidos y filtra por protocolo; la parada corta un flujo sin tráfico; un flujo que termina sin coincidencias no guarda nada; fallas al iniciar y un flujo corrupto publican `capture_error` y aun así detienen la captura en GNS3 |
+| `test_capture_manager.py` | Una sesión por enlace (y el enlace se libera al terminar), parada de una sesión desconocida, descarte de las terminadas más antiguas, apagado |
+| `test_capture_router.py` | Flujo completo por HTTP y SSE, 409 por enlace ocupado o proyecto cerrado, 422 y 404 |
+| `test_capture_storage.py` | PCAP y documento; sin paquetes no escribe nada; si MongoDB falla, el PCAP se conserva |
+| `test_topology_service.py`, `test_topology_router.py` | Proyectos, enlaces, `ensure_capturable`, abrir y cerrar |
+| `test_packet_analysis.py` | Criterio de cada protocolo (TCP incluye MSDP, IGMP incluye DVMRP; TCP normal no es MSDP), extremos por capa, resumen de ARP con relleno, tipo de enlace no Ethernet |
 
-`libpcap-dev`, por su parte, resuelve un problema distinto y complementario: `NET_ADMIN`/`NET_RAW` le dan al contenedor **permiso** para capturar tráfico, pero Scapy además necesita una **herramienta** capaz de compilar los filtros BPF (como `tcp` o `arp`) a instrucciones que el kernel pueda ejecutar eficientemente — esa herramienta es la librería de sistema `libpcap`. Sin ella instalada en la imagen del contenedor, Scapy puede capturar tráfico sin filtro, pero falla en cuanto se le pide aplicar un filtro (`filter=...`), como ocurrió durante el desarrollo de este módulo (ver sección 9). En resumen: los permisos (`cap_add`) autorizan *qué* puede hacer el contenedor, mientras que `libpcap-dev` provee *con qué herramienta* Scapy cumple esa tarea de filtrado.
-
-## 9. Manejo de errores conocidos
-
-- **`WebSocketDisconnect`** — se captura explícitamente para distinguir una desconexión normal del cliente (usuario cierra la pestaña o navega a otra vista) de un error real, evitando tracebacks innecesarios en los logs del servidor.
-- **`ImportError: libpcap is not available`** — error identificado durante el desarrollo, causado por la ausencia de la librería de sistema `libpcap-dev` en la imagen base del contenedor backend. Se resolvió agregando su instalación explícita en el `Dockerfile` mediante `apt-get install libpcap-dev`, dependencia necesaria para que Scapy compile filtros BPF.
-- **`WARNING: No supported WebSocket library detected`** — causado por instalar `uvicorn` sin el extra `[standard]`, que incluye las librerías necesarias para el protocolo WebSocket. Se resolvió ajustando `requirements.txt` a `uvicorn[standard]`.
-
----
-
-*Documento en desarrollo — pendiente de complementar con capturas de pantalla de la interfaz y resultados de pruebas funcionales por protocolo.*
+Contra GNS3 real: los ocho protocolos con las topologías de la guía de
+captura, y el recorrido guiado de la vista en jsdom.

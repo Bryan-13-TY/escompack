@@ -228,3 +228,6 @@ gns3.mk
 
 # El PCAP de las pruebas sí se versiona
 !backend/tests/data/*.pcap
+
+# Referencias
+docs/references

@@ -290,6 +290,7 @@ sintéticos.
 | `POST /api/manipulation/captures/{id}/packets/{n}/preview` | Aplica `changes` sin guardar |
 | `POST /api/manipulation/captures/{id}/save` | Escribe el PCAP derivado (201) |
 | `GET /api/manipulation/captures/{id}/download` | El archivo PCAP de la captura, byte por byte (`application/vnd.tcpdump.pcap`, `Content-Disposition: attachment`) |
+| `DELETE /api/manipulation/captures/{id}` | Borra la captura (§6.3): `{id, filename, derived_updated}`; 404 si no existe |
 
 Los paquetes se numeran **desde 1**, como en la tabla; `offset` cuenta desde
 0 y la página es de 20 por omisión (máximo 100). Cuerpos:
@@ -339,7 +340,7 @@ editor no puede abrir. El nombre es el del índice sin directorios.
 Documento en MongoDB con los mismos campos que una captura, más:
 
 - `source_capture_id`: ID de la captura de la que se partió (si se edita un
-  derivado, es ese derivado). Nunca se modifica.
+  derivado, es ese derivado). Solo cambia si se borra esa captura (§6.3).
 - `modified_packets`: números (desde 1) de los paquetes que cambiaron en
   este guardado. Un paquete cuyo resultado queda idéntico no cuenta.
 
@@ -354,7 +355,33 @@ El archivo conserva el encabezado PCAP de la original (tipo de enlace,
 precisión de las marcas de tiempo) y los bytes y la marca de tiempo de
 cada paquete que no se editó; si no se edita nada, reescribir el PCAP da
 el mismo archivo bit a bit. Si falla el índice, se borra el archivo
-nuevo.
+nuevo: la original sigue intacta y basta con volver a guardar. (Una
+captura nueva hace lo contrario: `CaptureStorage` conserva el PCAP si
+falla MongoDB, porque esos paquetes no se pueden volver a capturar, y el
+error nombra el archivo.)
+
+### 6.3 Borrado
+
+«Borrar», junto a «Manipular» en el filtro, pide confirmación y llama a
+`ManipulationService.delete`, en este orden:
+
+1. Borra el documento: la captura deja de aparecer en la lista.
+2. Actualiza las capturas derivadas de ella, que se conservan:
+   `source_capture_id` pasa a `null` y `source_filename` guarda el nombre
+   de la original (el listado lo devuelve).
+3. Borra el archivo. Si ya no existía, no pasa nada; si no se puede
+   borrar, queda en la carpeta y se registra en el log.
+
+Así nunca queda un documento que apunte a un archivo borrado. Igual que
+las demás operaciones, solo borra archivos de la carpeta de capturas. Un
+reenvío en curso no se ve afectado: carga los paquetes en memoria antes
+de empezar.
+
+En la vista, la captura borrada sale de la lista sin volver a buscar y un
+mensaje dice cuántas derivadas se conservan; un 404 (ya borrada, p. ej. en
+otra pestaña) también la quita. Si era la captura abierta, la vista vuelve
+a «Ninguna captura seleccionada» (la pregunta lo avisa, y también si tenía
+cambios sin guardar).
 
 ## 7. Motor de edición
 
