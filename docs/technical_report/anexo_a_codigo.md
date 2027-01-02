@@ -9,10 +9,10 @@ detalle de clases y funciones, está en `docs/technical_documentation/`.
 
 | Parte | Lenguaje | Líneas |
 |---|---|---|
-| Servidor (`backend/app` y `backend/scripts`) | Python | 10 723 |
-| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 618 |
-| Pruebas automáticas (`backend/tests`) | Python | 6 325 |
-| Paquete de instalación (`deploy/`, `frontend/nginx.conf`) | Python, PowerShell, YAML y configuración de nginx | 619 |
+| Servidor (`backend/app` y `backend/scripts`) | Python | 10 860 |
+| Interfaz (`frontend/src`, sin hojas de estilo ni los componentes de terceros de `components/sounds`) | JavaScript (React) | 13 816 |
+| Pruebas automáticas (`backend/tests`) | Python | 6 469 |
+| Paquete de instalación (`deploy/`, `frontend/nginx.conf`) | Python, PowerShell, YAML y configuración de nginx | 649 |
 
 *Tabla A.1. Tamaño del código al 1 de enero de 2027 (líneas totales,
 con comentarios y documentación).*
@@ -120,7 +120,8 @@ flowchart LR
 | `backend/app/services/topology_builder/configs.py` | Configuraciones de IOS y VPCS |
 | `backend/app/services/topology_builder/layout.py` | Posiciones (Fruchterman-Reingold) |
 | `backend/app/services/topology_builder/note.py` | Nota de direcciones IP para GNS3 |
-| `backend/app/services/topology_deploy.py` | Despliegue en GNS3 y limpieza ante fallas |
+| `backend/app/services/topology_deploy.py` | Despliegue en GNS3 y limpieza ante fallas; plantillas que le faltan a GNS3 |
+| `backend/app/services/router_image.py` | Busca la imagen de IOS del c7200 que se ofrece para descargar (`backend/descargas/`, fuera de git) |
 | `backend/app/api/v1/routers/topology_builder.py` | API del constructor |
 | `frontend/src/pages/TopologyBuilder/` | Vista: editor, problemas, diagrama, despliegue, configuraciones, plantillas y recorrido guiado |
 
@@ -153,7 +154,7 @@ flowchart LR
 | Almacenamiento | `test_capture_storage.py`, `test_captures_index_router.py` |
 | Manipulación | `test_packet_editor.py`, `test_packet_editor_arp_udp.py`, `test_packet_editor_messages.py`, `test_packet_editor_options.py`, `test_manipulation.py` |
 | Reenvío | `test_forwarding.py`, `test_injector.py`, `test_gns3_client_additions.py` |
-| Topologías | `test_topology_builder.py`, `test_topology_deploy.py`, `test_topology_note.py` |
+| Topologías | `test_topology_builder.py`, `test_topology_deploy.py`, `test_topology_note.py`, `test_router_image.py` |
 | Conexión con GNS3 | `test_gns3_connection.py` |
 | Paquete de instalación | `test_build_package.py` |
 

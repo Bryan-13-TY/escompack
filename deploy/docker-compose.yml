@@ -39,6 +39,8 @@ services:
       - captures:/app/captures
       # clave de AES-256-GCM de la contraseña de GNS3 (se crea sola)
       - secrets:/var/lib/escompack
+      # imagen de IOS del c7200 que ofrece la vista de topologías
+      - ./backend/descargas:/app/descargas:ro
     depends_on:
       mongodb:
         condition: service_healthy

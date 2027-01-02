@@ -467,7 +467,26 @@ vista con la plantilla ya cargada.
 El texto se guarda en el navegador mientras se escribe, así que no se
 pierde al cambiar de vista o recargar. Al terminar un despliegue, **«Ir a
 Captura»** abre la vista de captura con el proyecto nuevo ya elegido y
-sus enlaces listados. Un recorrido guiado de ocho pasos explica la vista la primera vez.
+sus enlaces listados. Un recorrido guiado de nueve pasos explica la vista la primera vez.
+
+**El router c7200.** GNS3 no trae el router Cisco 7200: cada usuario crea
+su plantilla con una imagen de IOS. Como la imagen es software de Cisco,
+no se publica en el repositorio; el paquete de instalación local la lleva
+y la vista la ofrece en el botón **«Router c7200»**, junto al selector de
+plantillas. Mientras GNS3 no tenga la plantilla `c7200`, cada topología
+con routers muestra este error en Problemas y no se puede crear:
+
+> No cuentas con el router c7200 en GNS3: descárgalo con el botón junto al
+> selector de plantillas y agrégalo en GNS3 (Edit > Preferences > Dynamips
+> > IOS routers) con el nombre c7200. Este error se quita solo al
+> agregarlo.
+
+El análisis del texto no consulta GNS3, porque se repite en cada pausa al
+escribir. La vista pregunta aparte qué plantillas faltan (al abrirse, al
+volver a la ventana y cada 5 s mientras falte alguna) y suma el error a
+los del texto. Así, en cuanto el usuario agrega el router, el error
+desaparece sin recargar. El botón sigue disponible después, por si se
+pierde la imagen.
 
 ## 4.7.10 Fase siguiente: asistente con IA
 

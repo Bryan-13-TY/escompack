@@ -249,7 +249,7 @@ La vista también contiene la **exportación** («Descargar PCAP») y el
 | Componente | Archivo | Uso |
 |---|---|---|
 | `TopologyBuilder` | `TopologyBuilder.jsx` | Vista de Topologías: dos columnas de `CapturePanel` (Texto, Problemas, Referencia │ Diagrama, Crear en GNS3, Configuración) |
-| `TopologyHeader` | `components/TopologyHeader.jsx` | «Módulo de Construcción de topologías», el selector de plantillas y el botón «Recorrido guiado» |
+| `TopologyHeader` | `components/TopologyHeader.jsx` | «Módulo de Construcción de topologías», el selector de plantillas, «Router c7200» (descarga la imagen de IOS; deshabilitado si la instalación no la trae) y el botón «Recorrido guiado» |
 | `TopologyEditor` | `components/TopologyEditor.jsx` | Área de texto con números de línea y marcas por gravedad; expone `focusLine(n)` por `ref` |
 | `BuilderIssues` | `components/BuilderIssues.jsx` | Problemas del texto; cada uno con línea lleva a ella en el editor |
 | `LanguageHelp` | `components/LanguageHelp.jsx` | Referencia del lenguaje (instrucciones y equipos), plegable con `<details>` |
@@ -258,7 +258,7 @@ La vista también contiene la **exportación** («Descargar PCAP») y el
 | `TopologyDiagramModal` | `components/TopologyDiagramModal.jsx` | Ventana ampliada: arrastrar equipos (ratón, dedo o flechas), zoom, casilla de IP, «Acomodo automático» y «Guardar»; pregunta antes de descartar cambios |
 | `DeployPanel` | `components/DeployPanel.jsx` | «Crear en GNS3»: arrancar nodos, avance, «Cancelar», «Ir a Captura» y «Preparar otra» |
 | `DeviceConfigs` | `components/DeviceConfigs.jsx` | Configuración de cada equipo (IOS o VPCS) con `CommandBlock`; solo si no hay errores |
-| `TopologyTour` | `components/TopologyTour.jsx` | Recorrido guiado de la vista (Joyride, 8 pasos; sin el de configuración si el texto tiene errores) |
+| `TopologyTour` | `components/TopologyTour.jsx` | Recorrido guiado de la vista (Joyride, 9 pasos; sin el de configuración si el texto tiene errores) |
 
 Cómo se comunican: `TopologyBuilder` guarda una `ref` al editor y pasa
 `focusLine` como `onSelectLine` a `BuilderIssues` y `TopologyPreview`.
@@ -330,6 +330,7 @@ Están dentro del archivo de otro componente porque solo él los usa.
 | Topologías | `hooks/useTopologyTour.js` | Recorrido guiado; al empezar avisa a la vista, que carga una plantilla si el texto está vacío |
 | Topologías | `draft.js` | Lee y escribe el borrador y las posiciones; `loadTemplateAsDraft` (lo usa `TopologyModal`) carga una plantilla como borrador |
 | Topologías | `templates.js`, `issues.js` | Plantillas (`findTemplate`, `isReplaceable`) y conteo de problemas |
+| Topologías | `hooks/useBuilderRequirements.js`, `requirements.js` | Plantillas que le faltan a GNS3 (se vuelve a preguntar cada 5 s mientras falte una) e imagen del c7200; `withMissingTemplates` agrega el error a Problemas |
 
 (Las rutas de Manipulación y Topologías son relativas a la carpeta de su
 vista.)

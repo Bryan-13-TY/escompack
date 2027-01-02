@@ -42,6 +42,10 @@ class AppSettings(BaseSettings):
     #: Servidor de GNS3 para switches, hubs y VPCS (las plantillas integradas
     #: no fijan uno). El c7200 usa el de su plantilla.
     topology_compute_id: str = "vm"
+    #: Carpeta con la imagen de IOS del router c7200 que se ofrece para
+    #: descargar (``backend/descargas/`` en el repositorio; fuera de git por
+    #: la licencia de Cisco). Ver ``app.services.router_image``.
+    router_image_dir: Path = Path("descargas")
 
 
 @cache

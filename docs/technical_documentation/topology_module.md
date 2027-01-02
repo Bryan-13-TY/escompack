@@ -180,6 +180,19 @@ Los nombres que no existen se ignoran.
 |---|---|
 | `POST /parse` | Analiza `{"text": "...", "positions": {"R1": {"x": 0, "y": 0}}}` (texto de hasta 20 000 caracteres; `positions` es opcional: hasta 100 equipos, coordenadas de ±20 000). No toca GNS3 |
 | `GET /catalog` | Equipos que se pueden declarar, sus puertos y `max_routers` |
+| `GET /requirements` | `missing_templates`: plantillas del catálogo que GNS3 no tiene (`TopologyDeployService.missing_templates`; `null` si GNS3 no responde) y `router_image`: `{filename, size}` de la imagen del c7200, o `null` |
+| `GET /router-image` | Descarga la imagen de IOS del c7200 (`FileResponse`); 404 si la instalación no la trae |
+
+**Router c7200 (2027-01-01).** GNS3 no trae el c7200: el usuario crea su
+plantilla (*Dynamips > IOS routers*) con una imagen de IOS y el nombre
+`c7200`. `services/router_image.py` busca esa imagen en
+`ESCOMPACK_ROUTER_IMAGE_DIR` (`descargas`, es decir `backend/descargas/`):
+el primer archivo cuyo nombre empieza con `c7200`. La imagen es software de
+Cisco: la carpeta está en `.gitignore` (salvo su `LEEME.md`) y
+`deploy/build_package.py` la agrega al `.zip` a propósito; el compose del
+paquete la monta de solo lectura en `/app/descargas`. `/parse` sigue sin
+tocar GNS3: el frontend combina su análisis con `/requirements`
+(`requirements.js`).
 
 La respuesta de `parse` (`AnalysisOut`) incluye:
 - `name` y `ok`;
@@ -273,7 +286,7 @@ y 2 PC):
 
 ```
 TopologyBuilder            las dos columnas de paneles (CapturePanel: header con icono y título)
- ├─ TopologyHeader         «Módulo de Construcción de topologías», plantillas y «Recorrido guiado»
+ ├─ TopologyHeader         «Módulo de Construcción de topologías», plantillas, «Router c7200» y «Recorrido guiado»
  ├─ TopologyEditor         texto con números de línea y marcas por gravedad
  ├─ BuilderIssues          problemas; cada uno lleva a su línea
  ├─ LanguageHelp           referencia del lenguaje, plegada
@@ -295,6 +308,8 @@ TopologyBuilder            las dos columnas de paneles (CapturePanel: header con
 | `useDeployJob` | Igual que `useForwardJob`: retoma el despliegue en curso (`/deployments/current`), sondea cada 500 ms con una petición a la vez, lanza y cancela; suena al terminar o fallar |
 | `templates.js` | Cinco plantillas: las dos topologías de la guía de captura ya configuradas, dos LAN con OSPF, tres PC en un hub y rutas estáticas. `isReplaceable` decide si reemplazar un texto pide confirmación (no la pide si está vacío o es una plantilla sin cambios) |
 | `issues.js` | Cuenta los problemas por gravedad para el resumen |
+| `useBuilderRequirements` | `GET /requirements` al montarse, al volver a la ventana y cada 5 s mientras falte una plantilla o GNS3 no responda; con todo en orden deja de preguntar |
+| `requirements.js` | `withMissingTemplates(analysis, missing)`: agrega un error por cada plantilla que falta y que el texto usa (en la línea del primer equipo que la usa) y pone `ok: false`, así «Crear en GNS3» se bloquea. La configuración de cada equipo se sigue mostrando con el análisis del texto |
 
 - **Editor:** área de texto sin dependencias. Las líneas no se ajustan
   (`wrap='off'`) para que cada número quede a la altura de su línea, y el

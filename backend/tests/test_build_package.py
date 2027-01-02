@@ -38,6 +38,7 @@ def build():
         ("backend/app/main.py", True),
         ("backend/scripts/injector.py", True),
         ("backend/Dockerfile", True),
+        ("backend/descargas/LEEME.md", True),
         ("frontend/src/App.jsx", True),
         ("frontend/nginx.conf", True),
         ("backend/tests/test_injector.py", False),
@@ -51,6 +52,16 @@ def build():
 )
 def test_is_included(build, path, expected) -> None:
     assert build.is_included(path) is expected
+
+
+def test_untracked_router_image_is_found(build, tmp_path) -> None:
+    folder = tmp_path / "backend" / "descargas"
+    folder.mkdir(parents=True)
+    (folder / "c7200-adventerprisek9.image").write_bytes(b"ios")
+    (folder / "otra.image").write_bytes(b"no")
+
+    assert build.untracked_extras(tmp_path) == ["backend/descargas/c7200-adventerprisek9.image"]
+    assert build.untracked_extras(tmp_path / "vacio") == []
 
 
 def test_to_crlf_does_not_double_existing_crlf(build) -> None:

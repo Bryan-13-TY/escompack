@@ -25,6 +25,8 @@ import { useTopologyPositions } from '@pages/TopologyBuilder/hooks/useTopologyPo
 import { useTopologyAnalysis } from '@pages/TopologyBuilder/hooks/useTopologyAnalysis';
 import { useDeployJob } from '@pages/TopologyBuilder/hooks/useDeployJob';
 import { useTopologyTour } from '@pages/TopologyBuilder/hooks/useTopologyTour';
+import { useBuilderRequirements } from '@pages/TopologyBuilder/hooks/useBuilderRequirements';
+import { withMissingTemplates } from '@pages/TopologyBuilder/requirements';
 import { DEFAULT_TEMPLATE, REPLACE_QUESTION, findTemplate, isReplaceable } from '@pages/TopologyBuilder/templates';
 import { countIssues } from '@pages/TopologyBuilder/issues';
 import { NO_POSITIONS } from '@pages/TopologyBuilder/draft';
@@ -60,6 +62,11 @@ function describeCounts(analysis) {
  * que recibirá cada equipo. Sin errores, «Crear en GNS3» la despliega en
  * un proyecto nuevo y, al terminar, lleva a Captura con ese proyecto.
  *
+ * Si GNS3 no tiene una plantilla que el texto usa (el c7200 no viene con
+ * GNS3), se agrega un error en Problemas y no se puede crear hasta que el
+ * usuario la agregue (`useBuilderRequirements` vuelve a preguntar solo).
+ * La configuración de cada equipo se sigue mostrando: es válida.
+ *
  * El texto se guarda en el navegador (`useTopologyDraft`), así que no se
  * pierde al recargar ni al salir de la vista; también las posiciones de
  * los equipos acomodados en el diagrama ampliado (`useTopologyPositions`),
@@ -76,7 +83,10 @@ function TopologyBuilder() {
     const [diagramOpen, setDiagramOpen] = useState(false);
     // la casilla de la ventana ampliada; vale también para el panel
     const [showAddresses, setShowAddresses] = useState(false);
-    const { analysis, error, isCurrent } = useTopologyAnalysis(text, positions);
+    const { analysis: textAnalysis, error, isCurrent } = useTopologyAnalysis(text, positions);
+    const requirements = useBuilderRequirements();
+    // el análisis del texto, más un error por cada plantilla que le falta a GNS3
+    const analysis = withMissingTemplates(textAnalysis, requirements.missingTemplates);
     const deploy = useDeployJob();
 
     const focusLine = (line) => editorRef.current?.focusLine(line);
@@ -131,6 +141,7 @@ function TopologyBuilder() {
             <main className='topology-builder__workspace'>
                 <TopologyHeader
                     onLoadTemplate={loadTemplate}
+                    routerImage={requirements.routerImage}
                     onStartTour={tour.startTour}
                     disableTour={tour.run}
                 />
@@ -189,9 +200,9 @@ function TopologyBuilder() {
                                 onGoToCapture={goToCapture}
                             />
                         </CapturePanel>
-                        {analysis?.ok && (
+                        {textAnalysis?.ok && (
                             <CapturePanel title='Configuración de cada equipo' icon={faTerminal}>
-                                <DeviceConfigs devices={analysis.devices} />
+                                <DeviceConfigs devices={textAnalysis.devices} />
                             </CapturePanel>
                         )}
                     </div>
@@ -211,7 +222,7 @@ function TopologyBuilder() {
             <TopologyTour
                 key={tour.tourKey}
                 run={tour.run && !diagramOpen}
-                showsConfigs={Boolean(analysis?.ok)}
+                showsConfigs={Boolean(textAnalysis?.ok)}
                 onEvent={tour.handleTourEvent}
             />
         </div>

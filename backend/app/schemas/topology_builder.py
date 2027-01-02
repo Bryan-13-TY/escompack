@@ -288,3 +288,26 @@ class DeployJobInfo(BaseModel):
     warning: str | None
     created_at: datetime
     finished_at: datetime | None
+
+
+class RouterImageOut(BaseModel):
+    """Imagen del c7200 que se puede descargar.
+
+    :ivar filename: Nombre del archivo.
+    :ivar size: Tamaño en bytes.
+    """
+
+    filename: str
+    size: int
+
+
+class RequirementsOut(BaseModel):
+    """Lo que necesita GNS3 para crear las topologías, y cómo conseguirlo.
+
+    :ivar missing_templates: Plantillas del catálogo que GNS3 no tiene
+        (p. ej. ``["c7200"]``); ``None`` si GNS3 no respondió y no se sabe.
+    :ivar router_image: Imagen del c7200 de esta instalación, o ``None``.
+    """
+
+    missing_templates: list[str] | None
+    router_image: RouterImageOut | None

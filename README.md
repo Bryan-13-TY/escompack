@@ -367,6 +367,14 @@ La ventana muestra el avance y permite cancelar. Cerrarla o recargar la página 
 
 Describe la topología con una instrucción por línea, en cualquier orden. Mientras escribes, la aplicación la valida, dibuja el diagrama, señala los problemas en su línea y muestra la configuración de cada equipo. Sin errores, **Crear en GNS3** la crea en un proyecto nuevo, con los cables y la configuración ya cargados; los proyectos que ya existen no se tocan.
 
+**El router c7200 no viene con GNS3.** Si GNS3 no tiene la plantilla `c7200`, cada topología con routers muestra un error en **Problemas** y no se puede crear. Para agregarlo:
+
+1. Pulsa **Router c7200**, junto al selector de plantillas, para descargar la imagen de IOS.
+2. En GNS3, *Edit > Preferences > Dynamips > IOS routers > New*, elige la imagen y deja el nombre `c7200`.
+3. El error se quita solo en unos segundos. El botón sigue disponible por si pierdes la imagen.
+
+La imagen es software de Cisco y **no está en el repositorio**: quien arma el paquete la deja en `backend/descargas/` (ignorada por git, ver su `LEEME.md`) y `make paquete` la incluye. Sin ella, el botón aparece deshabilitado.
+
 ```
 topologia "Dos LAN"
 router R1
@@ -395,6 +403,8 @@ Al terminar, **Ir a Captura** abre la captura con el proyecto nuevo ya elegido. 
 | `GET` | `/api/topology-builder/deployments/current` | El despliegue en curso, o `null` |
 | `GET` | `/api/topology-builder/deployments/{job_id}` | Estado y avance de un despliegue |
 | `POST` | `/api/topology-builder/deployments/{job_id}/cancel` | Cancela un despliegue y borra el proyecto incompleto |
+| `GET` | `/api/topology-builder/requirements` | Plantillas que le faltan a GNS3 (`null` si no responde) e imagen del c7200 disponible |
+| `GET` | `/api/topology-builder/router-image` | Descarga la imagen de IOS del c7200 (404 si la instalación no la trae) |
 
 ## 🗂️ Estructura del proyecto
 

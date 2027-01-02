@@ -23,7 +23,7 @@ completo (arriba).*
 
 | Nivel | Qué se comprueba | Cómo | Cuándo |
 |---|---|---|---|
-| Unitarias, integración y API | Lógica, servicios y API | 631 pruebas automáticas con pytest | Con cada cambio |
+| Unitarias, integración y API | Lógica, servicios y API | 641 pruebas automáticas con pytest | Con cada cambio |
 | Interfaz | Cada vista y su comportamiento | Scripts que montan la vista en jsdom contra el servidor real | Al terminar cada vista |
 | Sistema | Que todo funcione con GNS3 | Capturas, reenvíos y despliegues reales | Al terminar cada módulo |
 | Aceptación | Que cumpla lo esperado | El autor usa cada función en el navegador antes de confirmarla | Antes de cada commit |
@@ -35,7 +35,7 @@ automáticas. Este es su resultado al cierre de este reporte:
 
 | Revisión | Herramienta | Resultado |
 |---|---|---|
-| Pruebas del servidor | pytest | 631 aprobadas, 0 fallidas, en 12.9 s |
+| Pruebas del servidor | pytest | 641 aprobadas, 0 fallidas, en 5.5 s |
 | Errores de programación en Python (nombres sin definir, importaciones sin uso) | pyflakes | Sin observaciones |
 | Reglas de React y JavaScript | ESLint | Sin observaciones |
 | Compilación de la interfaz | Vite | 310 módulos compilados en 10.1 s |
@@ -50,12 +50,12 @@ automáticas. Este es su resultado al cierre de este reporte:
 |---|---|---|
 | Captura | 81 | Lector del flujo PCAP, identificación de cada protocolo, sesión de captura, una captura por enlace, condiciones para capturar, API y flujo SSE |
 | Almacenamiento | 6 | Listado y filtros, derivadas cuya original se borró (el guardado y el borrado se cuentan en sus módulos) |
-| Manipulación | 267 | Cada tipo de campo, cada regla de advertencia, campos automáticos, opciones de IPv4 y TCP, IGMP, DVMRP, PIM y MSDP, fidelidad, guardado, descarga y borrado |
+| Manipulación | 268 | Cada tipo de campo, cada regla de advertencia, campos automáticos, opciones de IPv4 y TCP, IGMP, DVMRP, PIM y MSDP, fidelidad, guardado, descarga y borrado |
 | Reenvío | 64 | Selección, plan de tiempos, destinos, protocolo del inyector con sockets reales, cancelación y limpieza del Cloud |
-| Construcción de topologías | 165 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
+| Construcción de topologías | 172 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
 | Conexión con GNS3 | 33 | Cifrado AES-256-GCM (ida y vuelta, nonce distinto en cada cifrado, datos alterados, otra clave), permisos de la clave, prueba de conexión (401, otro servicio, otra versión, sin respuesta), guardado, arranque con la clave perdida o sin MongoDB, y que la API nunca devuelva la contraseña |
-| Paquete de instalación | 15 | Qué archivos entran en el `.zip` y cuáles no (`.env`, pruebas, cachés, capturas), BOM del script de PowerShell y fin de línea de Windows en los `.bat` |
-| **Total** | **631** | |
+| Paquete de instalación | 17 | Qué archivos entran en el `.zip` y cuáles no (`.env`, pruebas, cachés, capturas), BOM del script de PowerShell y fin de línea de Windows en los `.bat` |
+| **Total** | **641** | |
 
 *Tabla 5.3. Pruebas automáticas por módulo.*
 
@@ -69,7 +69,7 @@ ningún mensaje.
 **Dobles de prueba en lugar de servicios reales.** Cada servicio declara lo
 mínimo que necesita de GNS3, de MongoDB o del inyector. En las pruebas, esa
 necesidad la cubre un objeto falso en memoria que registra cada llamada y
-puede fallar a propósito en cualquier paso. Por eso las 631 pruebas corren
+puede fallar a propósito en cualquier paso. Por eso las 641 pruebas corren
 en segundos sin GNS3, sin MongoDB y sin red. Así se comprueban casos
 difíciles de provocar en la realidad, por ejemplo: «GNS3 falla al crear el
 tercer enlace de una topología; ¿se borra el proyecto incompleto?».
@@ -268,7 +268,7 @@ Cada uno quedó corregido o documentado.
 
 ## 5.8 Conclusión de las pruebas
 
-- Las **631 pruebas automáticas** pasan y cubren cada regla de cada
+- Las **641 pruebas automáticas** pasan y cubren cada regla de cada
   protocolo, cada instrucción del lenguaje de topologías y los casos de
   falla de cada trabajo en segundo plano.
 - Los **ocho protocolos** se capturaron en GNS3 real y el 100 % de los 763
