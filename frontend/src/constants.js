@@ -26,14 +26,21 @@ import {
 | IMPORTAMOS LOS ICONOS DE LOS PROTOCOLOS |
 `========================================*/
 
-import darkPimIcon from './assets/icons/icon-pim-dark.png'
-import darkArpIcon from './assets/icons/icon-arp-dark.png';
-import darkDvmrpIcon from './assets/icons/icon-dvmrp-dark.png';
-import darkIcmpIcon from './assets/icons/icon-icmp-dark.png';
-import darkIgmpIcon from './assets/icons/icon-igmp-dark.png';
-import darkMsdpIcon from './assets/icons/icon-msdp-dark.png';
-import darkTcpIcon from './assets/icons/icon-tcp-dark.png';
-import darkUdpIcon from './assets/icons/icon-udp-dark.png';
+import darkPimIcon from '@assets/icons/icon-pim-dark.png'
+import darkArpIcon from '@assets/icons/icon-arp-dark.png';
+import darkDvmrpIcon from '@assets/icons/icon-dvmrp-dark.png';
+import darkIcmpIcon from '@assets/icons/icon-icmp-dark.png';
+import darkIgmpIcon from '@assets/icons/icon-igmp-dark.png';
+import darkMsdpIcon from '@assets/icons/icon-msdp-dark.png';
+import darkTcpIcon from '@assets/icons/icon-tcp-dark.png';
+import darkUdpIcon from '@assets/icons/icon-udp-dark.png';
+
+/*============================================.
+| IMPORTAMOS LAS FOTOS DE LOS DESARROLLADORES |
+`============================================*/
+
+import bryan_profile from '@assets/others/bryan_developer_image.jpg';
+import angel_profile from '@assets/others/angel_developer_image.jpg';
 
 /*=====================.
 | EXPORTACIÓN DE TIPOS |
@@ -51,7 +58,7 @@ import darkUdpIcon from './assets/icons/icon-udp-dark.png';
 `===========*/
 
 /** Versión de la aplicación que se muestra en el footer. */
-export const APP_VERSION = 'v5.0-stable';
+export const APP_VERSION = 'v1.0.0-stable';
 
 /** Correo de contacto, también recibe los reportes de problemas. */
 export const CONTACT_EMAIL = 'bgarciae1900@alumno.ipn.mx';
@@ -211,20 +218,20 @@ export const PROTOCOL_CARDS = [
 export const DEVELOPERS = [
     {
         id: 'developer-1',
-        photo: null,
+        photo: angel_profile,
         name: 'Castillo Bonilla Angel Eduardo',
-        role: 'Rol en el proyecto',
-        description: 'Descripción breve: qué hizo en el proyecto, qué estudia y cuáles son sus intereses.',
-        email: 'correo1@example.com',
-        linkedin: 'https://www.linkedin.com/',
-        github: 'https://github.com/',
+        role: 'Desarrollador Full Stack / Product Owner',
+        description: 'Estudiante de la Ingeniería en Sistemas Computaciones en la Escuela Superior de Cómputo (ESCOM), IPN.',
+        email: 'lalocastillo4732@gmail.com',
+        linkedin: 'https://www.linkedin.com/in/angel-eduardo-castillo-bonilla-a64b7b422/',
+        github: 'https://github.com/lalitoxde',
     },
     {
         id: 'developer-2',
-        photo: null,
+        photo: bryan_profile,
         name: 'García Escamilla Bryan Alexis',
-        role: 'Rol en el proyecto',
-        description: 'Estudiante de la Ingeniería en Sistemas Computaciones en la Escuela Superior de Cómputo (ESCOM) del Instituto Politécnico Nacional (IPN).',
+        role: 'Desarrollador Full Stack / Diseñador UX/UI',
+        description: 'Estudiante de la Ingeniería en Sistemas Computaciones en la Escuela Superior de Cómputo (ESCOM), IPN.',
         email: 'esc98bry@gmail.com',
         linkedin: 'https://www.linkedin.com/in/bryan-alexis-garc%C3%ADa-escamilla-798512411/',
         github: 'https://github.com/Bryan-13-TY',
