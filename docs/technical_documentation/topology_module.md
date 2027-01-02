@@ -380,4 +380,4 @@ La vista se probó en jsdom contra el backend real (37 comprobaciones):
 | 1. Lenguaje, validación, configuraciones, disposición y `POST /parse` | Hecho (120 pruebas) |
 | 2. Despliegue en GNS3 (proyecto, nodos, configs, enlaces, inicio; borrado si falla) | Hecho (28 pruebas, más 1 del cliente de GNS3) |
 | 3. Frontend en `/topology`: editor, vista previa, plantillas y despliegue | Hecho (37 comprobaciones en jsdom, con un despliegue real) |
-| 4. IA que escribe el lenguaje | Pendiente (falta decidir proveedor y clave) |
+| 4. IA que escribe el lenguaje | Especificada en [topology_ai_module.md](topology_ai_module.md); falta decidir proveedor, clave y quién calcula las IP |
