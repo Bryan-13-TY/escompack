@@ -712,7 +712,13 @@ paquetes para exportar se eliminan:
 > directamente al módulo de captura con el proyecto elegido (CU-45,
 > extensión).
 
-### 3.4 Metodología del desarrollo — Sin cambios
+### 3.4 Metodología del desarrollo — Corregir
+
+Los párrafos de 3.4 y la explicación del modelo en espiral de 3.4.1 se
+conservan. La parte «Iteraciones del desarrollo del sistema», que
+describía las iteraciones **planeadas**, se reemplaza por las
+iteraciones **como se ejecutaron**, agrupadas por módulo, con la Tabla
+3.4.1 y la Figura 3.4.1: ver [3_4_metodologia.md](3_4_metodologia.md).
 
 ## Erratas encontradas en los capítulos I a III
 

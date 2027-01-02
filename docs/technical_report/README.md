@@ -16,6 +16,7 @@ con las correcciones que se indican en
 
 | Sección | Archivo |
 |---|---|
+| 3.4 Metodología: iteraciones del modelo en espiral (corrige el cap. III) | [3_4_metodologia.md](3_4_metodologia.md) |
 | 4.1 Arquitectura | [4_1_arquitectura.md](4_1_arquitectura.md) |
 | 4.2 Interfaz de usuario | [4_2_interfaz.md](4_2_interfaz.md) |
 | 4.3 Modelo de datos | [4_3_modelo_de_datos.md](4_3_modelo_de_datos.md) |
