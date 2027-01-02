@@ -400,7 +400,8 @@ En ESCOMPack cada opción es un encabezado más de la capa de Internet
 | Valor (hex) | Variable | El valor de las demás opciones, en bytes | Editable (mismo tamaño) |
 
 Las opciones se editan sobre sus bytes. También se pueden quitar, y
-agregar al final un NOP o un Router Alert. Al cambiar la lista, la
+agregar al final un NOP o un Router Alert (cada uno solo si la lista no lo
+trae). Al cambiar la lista, la
 aplicación la completa con un EOL y ceros hasta un múltiplo de 4 bytes y
 recalcula IHL, la longitud total y el checksum. Por ejemplo, agregar un
 Router Alert a un paquete sin opciones deja IHL en 6 (24 bytes).
@@ -843,7 +844,7 @@ editar sus campos, incluso forzar una longitud incoherente.
 También se pueden quitar opciones y agregar al final NOP, MSS (1460), escala
 de ventana (7), SACK permitido, SACK o marcas de tiempo, que después se
 editan como las demás. El catálogo solo ofrece las que el segmento todavía
-no trae (NOP siempre), porque cada opción va una sola vez. La lista se completa con un EOL y ceros hasta un
+no trae (NOP incluida, aunque el protocolo permita repetirla), porque cada opción va una sola vez. La lista se completa con un EOL y ceros hasta un
 múltiplo de 4 bytes, sin pasar de 40, y se recalculan el *data offset*, la
 longitud total de IP y los checksums. Por ejemplo, quitar las marcas de
 tiempo del SYN de abajo deja 10 bytes de opciones: se agregan un EOL y un

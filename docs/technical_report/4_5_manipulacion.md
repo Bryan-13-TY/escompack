@@ -324,8 +324,11 @@ Se pueden editar, **quitar** y **agregar al final** desde un catálogo:
 - en IPv4: NOP y *Router Alert*.
 
 Solo se ofrecen las que el paquete aún no trae, porque cada una debe
-aparecer una sola vez (RFC 9293, 7323, 2018 y 2113), salvo NOP, que sirve
-de relleno.
+aparecer una sola vez (RFC 9293, 7323, 2018 y 2113). NOP sirve de relleno
+y el protocolo permite repetirla, pero tampoco se ofrece si ya está, para
+que agregar desde la interfaz nunca duplique una opción. Cuando ya no queda
+ninguna por agregar, la lista y su botón se deshabilitan, y vuelven a
+habilitarse al quitar una opción.
 
 Ejemplo real: quitar las marcas de tiempo.
 

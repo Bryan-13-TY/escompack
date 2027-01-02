@@ -12,8 +12,14 @@ import './OptionControls.css';
  * Va debajo de la última opción del encabezado. El catálogo viene del
  * backend (`addable` del encabezado), con valores por omisión que después
  * se editan en la tarjeta de la opción nueva. Solo trae las opciones que
- * el paquete todavía no tiene (más NOP, que se puede repetir), y cambia con
- * cada vista previa al agregar o quitar opciones.
+ * el paquete todavía no tiene (NOP incluida), así que agregar nunca
+ * duplica una opción, y cambia con cada vista previa al agregar o quitar.
+ *
+ * El select empieza en «Seleccionar…», que no se puede volver a elegir
+ * (como «Cargar una plantilla…» en Topologías). Si lo elegido deja de
+ * ofrecerse (se acaba de agregar), vuelve a «Seleccionar…». Sin opciones
+ * por agregar, el select y «Agregar al final» se deshabilitan; se
+ * habilitan otra vez cuando una opción vuelve al catálogo.
  *
  * @param {Object} props - Las propiedades del componente.
  * @param {Object} props.owner - Encabezado dueño de la lista: `key`, `label` y `addable` (`[{kind, label}]`).
@@ -25,10 +31,9 @@ import './OptionControls.css';
 function OptionControls({ owner, removed, onAdd, onRestore }) {
     const selectId = useId();
     const [chosen, setChosen] = useState(null);
-    // si lo elegido dejó de ofrecerse (p. ej. se acaba de agregar), la primera
-    const kind = owner.addable.some((choice) => choice.kind === chosen)
-        ? chosen
-        : owner.addable[0]?.kind ?? null;
+    // si lo elegido dejó de ofrecerse (p. ej. se acaba de agregar), nada
+    const kind = owner.addable.some((choice) => choice.kind === chosen) ? chosen : null;
+    const isEmpty = owner.addable.length === 0;
 
     return (
         <div className='option-controls'>
@@ -38,10 +43,12 @@ function OptionControls({ owner, removed, onAdd, onRestore }) {
                     id={selectId}
                     className='option-controls__select'
                     value={kind ?? ''}
-                    disabled={kind === null}
+                    disabled={isEmpty}
                     onChange={(event) => setChosen(Number(event.target.value))}
                 >
-                    {kind === null && <option value=''>No quedan opciones por agregar</option>}
+                    <option value='' disabled>
+                        {isEmpty ? 'No quedan opciones por agregar' : 'Seleccionar…'}
+                    </option>
                     {owner.addable.map((choice) => (
                         <option key={choice.kind} value={choice.kind}>
                             {choice.label} ({choice.kind})
