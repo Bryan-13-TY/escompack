@@ -41,8 +41,10 @@
     cursor: pointer;
 }
 
-/* mismo comportamiento que los campos de Manipulación (FieldInput) */
-.topology-selector__row select:hover:enabled {
+/* mismo comportamiento que los campos del formulario de reportes (ReportForm).
+   :where(:enabled) no suma especificidad: así :focus (abajo) gana aunque el
+   cursor siga encima, y el borde de acento se ve al presionar o abrir el select */
+.topology-selector__row select:where(:enabled):hover {
     border-color: var(--color-border-strong);
 }
 

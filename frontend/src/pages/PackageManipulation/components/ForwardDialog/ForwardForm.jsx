@@ -77,95 +77,98 @@ function ForwardForm({ captureId, total, isDirty, forwarding, onClose }) {
 
                 <InjectorStatus injector={injector} />
 
-                <fieldset className='forward-dialog__group'>
-                    <legend>Destino en GNS3</legend>
-                    <TargetFields targets={targets} />
-                </fieldset>
+                {/* un solo fondo para todo el formulario, como el de Captura */}
+                <div className='forward-dialog__form'>
+                    <fieldset className='forward-dialog__group'>
+                        <legend>Destino en GNS3</legend>
+                        <TargetFields targets={targets} />
+                    </fieldset>
 
-                <fieldset className='forward-dialog__group'>
-                    <legend>Paquetes</legend>
-                    <label className='forward-dialog__choice'>
-                        <input
-                            type='radio'
-                            name='forward-packets'
-                            checked={!usesSelection}
-                            onChange={() => setUsesSelection(false)}
-                        />
-                        Toda la captura ({total} {total === 1 ? 'paquete' : 'paquetes'})
-                    </label>
-                    <label className='forward-dialog__choice'>
-                        <input
-                            type='radio'
-                            name='forward-packets'
-                            checked={usesSelection}
-                            onChange={() => setUsesSelection(true)}
-                        />
-                        Solo algunos
-                    </label>
-                    {usesSelection && (
-                        <div className='forward-dialog__field'>
-                            <label htmlFor='forward-selection'>Números de paquete</label>
+                    <fieldset className='forward-dialog__group'>
+                        <legend>Paquetes</legend>
+                        <label className='forward-dialog__choice'>
                             <input
-                                id='forward-selection'
-                                type='text'
-                                value={selectionText}
-                                placeholder='Por ejemplo: 1-3, 7'
-                                autoComplete='off'
-                                aria-invalid={Boolean(selection.error)}
-                                aria-describedby='forward-selection-help'
-                                onChange={(event) => setSelectionText(event.target.value)}
+                                type='radio'
+                                name='forward-packets'
+                                checked={!usesSelection}
+                                onChange={() => setUsesSelection(false)}
                             />
-                            <p id='forward-selection-help' className={selection.error ? 'forward-dialog__error-text' : 'forward-dialog__help'}>
-                                {selection.error ?? `Se reenviarán ${selection.count} ${selection.count === 1 ? 'paquete' : 'paquetes'}, en el orden de la captura.`}
-                            </p>
+                            Toda la captura ({total} {total === 1 ? 'paquete' : 'paquetes'})
+                        </label>
+                        <label className='forward-dialog__choice'>
+                            <input
+                                type='radio'
+                                name='forward-packets'
+                                checked={usesSelection}
+                                onChange={() => setUsesSelection(true)}
+                            />
+                            Solo algunos
+                        </label>
+                        {usesSelection && (
+                            <div className='forward-dialog__field'>
+                                <label htmlFor='forward-selection'>Números de paquete</label>
+                                <input
+                                    id='forward-selection'
+                                    type='text'
+                                    value={selectionText}
+                                    placeholder='Por ejemplo: 1-3, 7'
+                                    autoComplete='off'
+                                    aria-invalid={Boolean(selection.error)}
+                                    aria-describedby='forward-selection-help'
+                                    onChange={(event) => setSelectionText(event.target.value)}
+                                />
+                                <p id='forward-selection-help' className={selection.error ? 'forward-dialog__error-text' : 'forward-dialog__help'}>
+                                    {selection.error ?? `Se reenviarán ${selection.count} ${selection.count === 1 ? 'paquete' : 'paquetes'}, en el orden de la captura.`}
+                                </p>
+                            </div>
+                        )}
+                    </fieldset>
+
+                    <fieldset className='forward-dialog__group'>
+                        <legend>Ritmo</legend>
+                        <label className='forward-dialog__choice'>
+                            <input
+                                type='radio'
+                                name='forward-timing'
+                                checked={timing === 'original'}
+                                onChange={() => setTiming('original')}
+                            />
+                            Como en la captura (mismas pausas entre paquetes)
+                        </label>
+                        <label className='forward-dialog__choice'>
+                            <input
+                                type='radio'
+                                name='forward-timing'
+                                checked={timing === 'interval'}
+                                onChange={() => setTiming('interval')}
+                            />
+                            Intervalo fijo
+                        </label>
+                        {timing === 'interval' && (
+                            <div className='forward-dialog__field'>
+                                <label htmlFor='forward-interval'>Pausa entre paquetes (ms)</label>
+                                <input
+                                    id='forward-interval'
+                                    type='number'
+                                    min={0}
+                                    max={MAX_INTERVAL_MS}
+                                    step={1}
+                                    value={intervalText}
+                                    aria-invalid={Boolean(intervalError)}
+                                    onChange={(event) => setIntervalText(event.target.value)}
+                                />
+                                {intervalError && <p className='forward-dialog__error-text'>{intervalError}</p>}
+                            </div>
+                        )}
+                    </fieldset>
+
+                    {forwarding.error && (
+                        <div className='forward-dialog__alert' role='alert'>
+                            <FontAwesomeIcon icon={faTriangleExclamation} size='lg' />
+                            <p>{forwarding.error}</p>
                         </div>
                     )}
-                </fieldset>
-
-                <fieldset className='forward-dialog__group'>
-                    <legend>Ritmo</legend>
-                    <label className='forward-dialog__choice'>
-                        <input
-                            type='radio'
-                            name='forward-timing'
-                            checked={timing === 'original'}
-                            onChange={() => setTiming('original')}
-                        />
-                        Como en la captura (mismas pausas entre paquetes)
-                    </label>
-                    <label className='forward-dialog__choice'>
-                        <input
-                            type='radio'
-                            name='forward-timing'
-                            checked={timing === 'interval'}
-                            onChange={() => setTiming('interval')}
-                        />
-                        Intervalo fijo
-                    </label>
-                    {timing === 'interval' && (
-                        <div className='forward-dialog__field'>
-                            <label htmlFor='forward-interval'>Pausa entre paquetes (ms)</label>
-                            <input
-                                id='forward-interval'
-                                type='number'
-                                min={0}
-                                max={MAX_INTERVAL_MS}
-                                step={1}
-                                value={intervalText}
-                                aria-invalid={Boolean(intervalError)}
-                                onChange={(event) => setIntervalText(event.target.value)}
-                            />
-                            {intervalError && <p className='forward-dialog__error-text'>{intervalError}</p>}
-                        </div>
-                    )}
-                </fieldset>
-
-                {forwarding.error && (
-                    <div className='forward-dialog__alert' role='alert'>
-                        <FontAwesomeIcon icon={faTriangleExclamation} size='lg' />
-                        <p>{forwarding.error}</p>
-                    </div>
-                )}
+                </div>
             </div>
 
             <footer className='forward-dialog__footer'>

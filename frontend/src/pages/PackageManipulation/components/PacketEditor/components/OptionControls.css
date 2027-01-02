@@ -20,7 +20,7 @@
 
 .option-controls__select {
     border: var(--border-default);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md); /* como los demás select */
     padding: var(--space-xs) var(--space-sm);
 
     color: var(--color-text-primary);
@@ -28,16 +28,22 @@
     font-size: inherit;
 
     background-color: var(--color-bg-base);
+
+    transition: border-color 0.2s ease;
 }
 
-.option-controls__select:focus-visible {
-    outline: 2px solid var(--color-accent-border);
-    outline-offset: 2px;
+/* borde gris al abrirlo o enfocarlo (:focus y no :focus-visible: Chrome no
+   marca un select abierto con clic) */
+.option-controls__select:active,
+.option-controls__select:focus {
+    border-color: var(--color-border-strong);
+    outline: none;
 }
 
+/* como los botones ↻ de Captura y Reenvío */
 .option-controls__button {
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border: var(--border-default);
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
@@ -52,22 +58,24 @@
     cursor: pointer;
 
     /* misma transición de fondo que las tarjetas de operación */
-    transition: background-color 0.5s ease;
+    transition: border-color 0.2s ease, background-color 0.5s ease;
 }
 
-.option-controls__button:hover:not(:disabled) {
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
+.option-controls__button:hover:enabled {
+    border-color: var(--color-border-strong);
     background-color: var(--color-bg-highlight);
 }
 
-.option-controls__button:disabled {
-    color: var(--color-text-muted);
-
-    cursor: default;
+.option-controls__button:active:enabled,
+.option-controls__button:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
-.option-controls__button:focus-visible {
-    outline: 2px solid var(--color-accent-border);
-    outline-offset: 2px;
+.option-controls__button:disabled {
+    opacity: 0.45; /* igual que un botón desactivado */
+    cursor: not-allowed;
 }
 
 .option-controls__removed {
