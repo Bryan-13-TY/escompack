@@ -220,11 +220,11 @@ desinstaló.
 
 *Tabla 5.8. Pruebas del paquete de instalación en Windows.*
 
-No se probaron con el paquete una captura ni un reenvío contra GNS3, ni los
-casos de Docker Desktop cerrado y de WSL sin el modo *mirrored*. La
-captura y el reenvío usan el mismo servidor que la versión de desarrollo
-(sección 5.4); lo nuevo del paquete, nginx en medio, se probó con los
-Server-Sent Events.
+Después, el autor instaló el paquete en su equipo con `Instalar.bat` y
+usó con él, contra GNS3 real, los cinco módulos: capturar, manipular,
+construir una topología, reenviar y exportar. Todos funcionaron sin
+problemas. Quedaron sin probar los casos de Docker Desktop cerrado y de WSL
+sin el modo *mirrored*, que solo muestran un mensaje.
 
 ## 5.6 Pruebas de aceptación
 
@@ -240,6 +240,8 @@ el repositorio. En la construcción de topologías, por ejemplo, se probaron:
   creada;
 - el borrado de capturas con derivadas;
 - la conexión con GNS3 desde el formulario: el autor guardó sus datos, comprobó la conexión y borró el archivo `.env`.
+- el paquete de instalación local: capturar, manipular, construir,
+  reenviar y exportar con la aplicación instalada desde el `.zip`.
 
 ## 5.7 Defectos encontrados y corregidos
 
