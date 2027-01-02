@@ -459,13 +459,12 @@ cd frontend && npx eslint src && npm run build  # frontend: estilo y compilació
 - [Módulo de manipulación](docs/technical_documentation/manipulation_module.md)
 - [Módulo de reenvío](docs/technical_documentation/forwarding_module.md)
 - [Módulo de construcción de topologías](docs/technical_documentation/topology_module.md)
-- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2026-12-26.md](docs/cambios_2026-12-26.md))
-
-> [!NOTE]
-> Los documentos de captura y de base de datos todavía describen la primera versión de la captura, que usaba WebSocket e interfaces de red locales. La versión actual usa la API de GNS3 y Server-Sent Events (SSE), como se explica en este README.
+- [Fase 4 de topologías: IA que escribe el lenguaje (especificación)](docs/technical_documentation/topology_ai_module.md)
+- Registro de cambios por día: `docs/cambios_AAAA-MM-DD.md` (el más reciente es [cambios_2027-01-01.md](docs/cambios_2027-01-01.md))
 
 **Guías de comandos y estilos**
 
+- [Conceptos para entender ESCOMPack](docs/guides/CONCEPTS_GUIDE.md): ruta de estudio y preguntas probables de los sinodales
 - [Docker](docs/guides/DOCKER_GUIDE.md)
 - [Git](docs/guides/GIT_GUIDE.md)
 - [GNS3](docs/guides/GNS3_GUIDE.md)
