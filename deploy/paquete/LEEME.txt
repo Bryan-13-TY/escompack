@@ -75,6 +75,7 @@ al navegador.
   Exportar.bat     Copia todos los archivos .pcap a la carpeta
                    capturas-exportadas (cada captura también se descarga
                    desde Manipulación con «Descargar PCAP»).
+  Actualizar.bat   Pasa a la versión nueva de esta carpeta (ver sección 7).
   Desinstalar.bat  Quita ESCOMPack. Pregunta si también borra los datos.
 
 Con Docker Desktop abierto, ESCOMPack se vuelve a iniciar solo al
@@ -136,6 +137,15 @@ En tres volúmenes de Docker (no en esta carpeta):
 Se conservan al detener, al actualizar y al desinstalar, salvo que en
 Desinstalar.bat escribas BORRAR.
 
-Actualizar a una versión nueva: ejecuta Detener.bat, reemplaza esta
-carpeta por la del .zip nuevo y ejecuta Instalar.bat. Los datos siguen
-ahí.
+Actualizar a una versión nueva (la versión de esta carpeta está en
+VERSION.txt):
+
+1. Si usaste Exportar.bat, guarda aparte la carpeta capturas-exportadas;
+   si cambiaste el puerto en docker-compose.yml, anótalo.
+2. Borra el contenido de esta carpeta y descomprime ahí el .zip nuevo
+   (o usa otra carpeta: los datos no dependen de ella).
+3. Si cambiaste el puerto, vuelve a cambiarlo en el docker-compose.yml
+   nuevo.
+4. Doble clic en Actualizar.bat. Detiene la versión anterior, construye
+   las imágenes con el código nuevo, inicia ESCOMPack y borra las
+   imágenes viejas. Tus capturas y la configuración de GNS3 siguen ahí.

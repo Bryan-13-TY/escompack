@@ -9,7 +9,10 @@
 # aplicación se abre desde este equipo en http://localhost:8090. La API y
 # MongoDB no se publican; se alcanzan por la red interna de Docker.
 
-# nombre propio: no choca con los contenedores ni volúmenes de desarrollo
+# nombre propio: no choca con los contenedores ni volúmenes de desarrollo.
+# Las imágenes no llevan «image:» a propósito: Compose las nombra con el
+# proyecto (escompack-local-backend…), así que otra instalación con otro
+# nombre de proyecto (p. ej. una de prueba) nunca reemplaza ni borra estas.
 name: escompack-local
 
 services:
@@ -30,7 +33,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: escompack-backend:1.0.0
     restart: unless-stopped
     environment:
       - PYTHONUNBUFFERED=1
@@ -51,7 +53,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    image: escompack-frontend:1.0.0
     restart: unless-stopped
     ports:
       - "127.0.0.1:8090:80"

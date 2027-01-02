@@ -170,10 +170,18 @@ instala están en [`deploy/paquete/LEEME.txt`](deploy/paquete/LEEME.txt).
 | Capturas en `backend/captures/` | Capturas, base de datos y clave en volúmenes de Docker (`escompack-local_*`) |
 
 `Instalar.bat`, `Iniciar.bat`, `Detener.bat`, `Inyector.bat`, `Estado.bat`,
-`Exportar.bat` y `Desinstalar.bat` llaman a
+`Exportar.bat`, `Actualizar.bat` y `Desinstalar.bat` llaman a
 [`deploy/paquete/windows/escompack.ps1`](deploy/paquete/windows/escompack.ps1),
 que revisa los requisitos (Docker Desktop, puerto libre, WSL con python3 y
 red en modo *mirrored*) y explica qué hacer si falta algo.
+
+Para actualizar, el usuario reemplaza la carpeta por la del `.zip` nuevo
+(su versión está en `VERSION.txt`) y ejecuta `Actualizar.bat`: detiene la
+versión anterior, reconstruye las imágenes, inicia y borra las imágenes
+viejas. Los datos están en volúmenes, así que se conservan. Las imágenes no
+llevan nombre fijo en el compose: Compose las nombra con el proyecto
+(`escompack-local-backend`…), y una instalación de prueba con otro
+`COMPOSE_PROJECT_NAME` nunca reemplaza las del usuario.
 
 ## 🖥️ Módulo de captura de paquetes
 

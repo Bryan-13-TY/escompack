@@ -22,7 +22,8 @@ Estructura del .zip::
     ESCOMPack/
         docker-compose.yml        (deploy/docker-compose.yml)
         LEEME.txt                 (deploy/paquete/LEEME.txt)
-        Instalar.bat … Desinstalar.bat
+        VERSION.txt               (la versión del paquete; la muestra Actualizar.bat)
+        Instalar.bat, Actualizar.bat … Desinstalar.bat
         scripts/escompack.ps1
         backend/   Dockerfile, requirements.txt, app/, scripts/injector.py,
                    descargas/ (imagen del c7200)
@@ -90,6 +91,7 @@ EXCLUDED_SUFFIXES = (".pyc", ".pyo")
 
 LAUNCHERS: dict[str, str] = {
     "Instalar.bat": "instalar",
+    "Actualizar.bat": "actualizar",
     "Iniciar.bat": "iniciar",
     "Detener.bat": "detener",
     "Inyector.bat": "inyector",
@@ -184,10 +186,11 @@ def with_bom(data: bytes) -> bytes:
     return data if data.startswith(bom) else bom + data
 
 
-def collect(root: Path) -> list[PackageEntry]:
+def collect(root: Path, version: str = DEFAULT_VERSION) -> list[PackageEntry]:
     """Reúne todos los archivos del paquete con su contenido final.
 
     :param root: Raíz del repositorio.
+    :param version: Versión que se escribe en ``VERSION.txt``.
     :returns: Entradas ordenadas por ruta dentro del .zip.
     :raises FileNotFoundError: Si falta un archivo de :data:`RENAMED`.
     """
@@ -207,6 +210,7 @@ def collect(root: Path) -> list[PackageEntry]:
         entries.append(PackageEntry(target, data))
     for name, command in LAUNCHERS.items():
         entries.append(PackageEntry(name, LAUNCHER_TEMPLATE.format(command=command).encode()))
+    entries.append(PackageEntry("VERSION.txt", f"{version}\r\n".encode()))
     return sorted(entries, key=lambda entry: entry.archive_path)
 
 
@@ -231,7 +235,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     destination = args.output or ROOT / "dist" / f"ESCOMPack-{args.version}.zip"
-    entries = collect(ROOT)
+    entries = collect(ROOT, args.version)
     if not untracked_extras(ROOT):
         print("Aviso: backend/descargas/ no tiene la imagen del c7200; el paquete va sin ella.")
     write_zip(entries, destination)

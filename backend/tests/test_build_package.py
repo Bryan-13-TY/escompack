@@ -81,6 +81,8 @@ def test_package_contents(build, tmp_path) -> None:
         names = set(archive.namelist())
         script = archive.read("ESCOMPack/scripts/escompack.ps1")
         launcher = archive.read("ESCOMPack/Instalar.bat")
+        update = archive.read("ESCOMPack/Actualizar.bat")
+        version = archive.read("ESCOMPack/VERSION.txt")
     assert "ESCOMPack/docker-compose.yml" in names
     assert "ESCOMPack/LEEME.txt" in names
     assert "ESCOMPack/backend/app/main.py" in names
@@ -91,3 +93,18 @@ def test_package_contents(build, tmp_path) -> None:
     assert script.startswith(b"\xef\xbb\xbf")
     assert b"\r\n" in launcher and launcher.isascii()
     assert b"escompack.ps1\" instalar" in launcher
+    assert b"escompack.ps1\" actualizar" in update
+    assert version == b"1.0.0\r\n"
+
+
+def test_package_images_are_named_by_project(build) -> None:
+    """Las imágenes construidas no llevan ``image:`` fijo.
+
+    Así Compose las nombra con el proyecto (``escompack-local-backend``) y
+    una instalación de prueba con otro ``COMPOSE_PROJECT_NAME`` no reemplaza
+    las del usuario; la única imagen con nombre es la de MongoDB.
+    """
+    compose = (build.ROOT / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+    images = [line.split(":", 1)[1].strip() for line in compose.splitlines()
+              if line.strip().startswith("image:")]
+    assert images == ["mongo:4.4"]
