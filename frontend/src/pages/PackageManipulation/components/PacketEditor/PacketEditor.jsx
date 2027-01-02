@@ -282,8 +282,9 @@ function HeaderList({
     const keys = headers.map((header) => header.key);
     const openCount = headers.filter(isOpen).length;
 
-    // los controles de opciones van tras la última tarjeta de su dueño
-    const owners = headers.filter((header) => header.addable?.length > 0);
+    // los controles de opciones van tras la última tarjeta de su dueño;
+    // `addable` es null sin lista de opciones y [] si ya no queda ninguna
+    const owners = headers.filter((header) => Array.isArray(header.addable));
     const controlsAfter = new Map(owners.map((owner) => [
         headers.findLastIndex((header) => belongsTo(header, owner)),
         owner,

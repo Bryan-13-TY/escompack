@@ -7,7 +7,10 @@
     comando revisa lo que necesita y explica qué hacer si falta algo.
 
     instalar     Revisa Docker, WSL y GNS3; construye las imágenes e inicia.
-    iniciar      Levanta los contenedores y abre http://localhost:8080.
+    actualizar   Tras reemplazar la carpeta por la de un .zip nuevo: detiene,
+                 reconstruye con el código nuevo, inicia y borra las imágenes
+                 viejas. Los datos se conservan.
+    iniciar      Levanta los contenedores y abre http://localhost:8090.
     detener      Detiene los contenedores (los datos se conservan).
     inyector     Arranca el inyector del reenvío en WSL (dejar la ventana abierta).
     estado       Muestra qué está en marcha.
@@ -19,7 +22,7 @@
 
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('instalar', 'iniciar', 'detener', 'inyector', 'estado', 'exportar', 'desinstalar')]
+    [ValidateSet('instalar', 'actualizar', 'iniciar', 'detener', 'inyector', 'estado', 'exportar', 'desinstalar')]
     [string]$Comando = 'estado',
 
     # no abre el navegador ni el Explorador (pruebas o uso automatizado)
@@ -44,6 +47,17 @@ $Coincidencia = [regex]::Match([IO.File]::ReadAllText($Compose), '127\.0\.0\.1:(
 $Puerto = if ($Coincidencia.Success) { [int]$Coincidencia.Groups[1].Value } else { 8090 }
 $Url = "http://localhost:$Puerto"
 $UrlPrueba = "http://127.0.0.1:$Puerto/api/gns3/connection"
+
+# proyecto de Docker Compose: «name:» del compose, salvo que COMPOSE_PROJECT_NAME
+# lo cambie (así lo hacen las pruebas, para no tocar la instalación real)
+$Proyecto = if ($env:COMPOSE_PROJECT_NAME) { $env:COMPOSE_PROJECT_NAME } else {
+    $Nombre = [regex]::Match([IO.File]::ReadAllText($Compose), '(?m)^name:\s*(\S+)')
+    if ($Nombre.Success) { $Nombre.Groups[1].Value } else { 'escompack-local' }
+}
+
+# versión del paquete (la escribe make paquete en VERSION.txt)
+$ArchivoVersion = Join-Path $Raiz 'VERSION.txt'
+$Version = if (Test-Path $ArchivoVersion) { ([IO.File]::ReadAllText($ArchivoVersion)).Trim() } else { '' }
 
 # --- Mensajes -------------------------------------------------------------
 
@@ -207,6 +221,23 @@ function Comando-Instalar {
     Comando-Iniciar
 }
 
+function Comando-Actualizar {
+    # la carpeta ya tiene el código nuevo; las imágenes todavía son las viejas
+    $Titulo = if ($Version) { "Actualizando ESCOMPack a la versión $Version" } else { 'Actualizando ESCOMPack' }
+    Escribir-Titulo $Titulo
+    Revisar-Docker
+    Write-Host '  Deteniendo la versión anterior (los datos se conservan)...'
+    Invocar-Compose stop
+    Escribir-Titulo 'Reconstruyendo las imágenes con el código nuevo'
+    Invocar-Compose build --pull
+    Invocar-Compose pull mongodb
+    # «up» recrea los contenedores con las imágenes nuevas
+    Comando-Iniciar
+    # las imágenes anteriores quedan sin etiqueta; solo se borran las de este proyecto
+    & docker image prune -f --filter "label=com.docker.compose.project=$Proyecto" *> $null
+    Escribir-Bien 'Se borraron las imágenes de la versión anterior.'
+}
+
 function Comando-Detener {
     Escribir-Titulo 'Deteniendo ESCOMPack'
     Revisar-Docker
@@ -275,6 +306,7 @@ function Comando-Desinstalar {
 
 switch ($Comando) {
     'instalar' { Comando-Instalar }
+    'actualizar' { Comando-Actualizar }
     'iniciar' { Comando-Iniciar }
     'detener' { Comando-Detener }
     'inyector' { Comando-Inyector }

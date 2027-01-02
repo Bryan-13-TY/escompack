@@ -54,7 +54,7 @@
 
 .topology-header__templates select {
     border: var(--border-default);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md); /* como los demás select */
     padding: var(--space-sm) var(--space-md);
 
     font-family: var(--font-family-base);
@@ -65,7 +65,7 @@
     transition: border-color 0.2s ease;
 }
 
-/* como el selector de proyecto de Captura: fuerte al pasar, acento abierto o enfocado */
+/* como el formulario de reportes (ReportForm): fuerte al pasar, acento abierto o enfocado */
 .topology-header__templates select:hover {
     border-color: var(--color-border-strong);
 }
@@ -75,4 +75,43 @@
 .topology-header__templates select:focus {
     border-color: var(--color-accent-border);
     outline: none;
+}
+
+/* descarga del router c7200: como los botones ↻ de Captura y Reenvío */
+.topology-header__download {
+    border: var(--border-default);
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+
+    color: var(--color-text-primary);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+
+    background-color: var(--color-bg-elevated);
+
+    cursor: pointer;
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: border-color 0.2s ease, background-color 0.5s ease;
+}
+
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
+.topology-header__download:not(:disabled):hover {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-bg-highlight);
+}
+
+.topology-header__download:not(:disabled):active,
+.topology-header__download:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
+}
+
+.topology-header__download:disabled {
+    opacity: 0.45; /* igual que un botón desactivado */
+    cursor: not-allowed;
 }

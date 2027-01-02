@@ -303,15 +303,16 @@ def test_owner_headers_offer_their_catalog_and_options_are_removable() -> None:
     view = editor.dissect(VPCS_SYN)
     headers = _headers(view)
 
-    # el SYN ya trae MSS, marcas de tiempo y escala de ventana: no se ofrecen
-    assert [c.kind for c in headers["tcp"].addable] == [1, 4, 5]
-    assert headers["tcp"].addable[1].label == "SACK permitido"
+    # el SYN ya trae MSS, NOP, marcas de tiempo y escala de ventana: no se ofrecen
+    assert [c.kind for c in headers["tcp"].addable] == [4, 5]
+    assert headers["tcp"].addable[0].label == "SACK permitido"
     assert [c.kind for c in headers["ipv4"].addable] == [1, 148]
     bare = _headers(editor.dissect(_tcp_frame(b"")))["tcp"]
     assert [c.kind for c in bare.addable] == [1, 2, 3, 4, 5, 8]
     assert bare.addable[1].label == "Tamaño máximo de segmento (MSS)"
     assert all(headers[f"tcp_opt{i}"].removable for i in range(6))
-    assert not headers["ethernet"].addable and not headers["tcp"].removable
+    # None: el encabezado no tiene lista de opciones (no es «ya no queda ninguna»)
+    assert headers["ethernet"].addable is None and not headers["tcp"].removable
 
 
 def test_removing_an_option_keeps_the_keys_of_the_others() -> None:
@@ -439,7 +440,20 @@ def test_the_catalog_follows_the_preview() -> None:
     added = editor.apply(_tcp_frame(b""), [_add("tcp_new0", 2), _add("tcp_new1", 1)])
 
     assert 8 in [c.kind for c in _headers(removed.result.packet)["tcp"].addable]
-    assert [c.kind for c in _headers(added.result.packet)["tcp"].addable] == [1, 3, 4, 5, 8]
+    # NOP tampoco se vuelve a ofrecer una vez agregada
+    assert [c.kind for c in _headers(added.result.packet)["tcp"].addable] == [3, 4, 5, 8]
+
+
+def test_the_catalog_is_empty_once_every_option_was_added() -> None:
+    catalog = [1, 2, 3, 4, 5, 8]
+    changes = [_add(f"tcp_new{i}", kind) for i, kind in enumerate(catalog)]
+    full = editor.apply(_tcp_frame(b""), changes)
+    one_left = editor.apply(_tcp_frame(b""), changes[:-1])
+
+    assert full.result.valid
+    assert _headers(full.result.packet)["tcp"].addable == []
+    # al quitar una opción agregada, vuelve al catálogo
+    assert [c.kind for c in _headers(one_left.result.packet)["tcp"].addable] == [8]
 
 
 def test_an_option_already_in_the_list_cannot_be_added_again() -> None:

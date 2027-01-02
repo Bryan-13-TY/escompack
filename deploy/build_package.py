@@ -11,14 +11,22 @@ cachés nunca viajan, aunque estén en la carpeta. Además se arma con una
 lista de inclusión por carpeta: las pruebas, la documentación y la
 configuración de desarrollo se quedan fuera.
 
+La única excepción es la imagen de IOS del router c7200
+(``backend/descargas/c7200*``): git la ignora porque es software de Cisco
+y no debe quedar en el repositorio, pero el paquete la lleva a propósito
+para que la vista de topologías la ofrezca (:data:`UNTRACKED_EXTRAS`). Si
+no está, el paquete se arma igual y el script lo avisa.
+
 Estructura del .zip::
 
     ESCOMPack/
         docker-compose.yml        (deploy/docker-compose.yml)
         LEEME.txt                 (deploy/paquete/LEEME.txt)
-        Instalar.bat … Desinstalar.bat
+        VERSION.txt               (la versión del paquete; la muestra Actualizar.bat)
+        Instalar.bat, Actualizar.bat … Desinstalar.bat
         scripts/escompack.ps1
-        backend/   Dockerfile, requirements.txt, app/, scripts/injector.py
+        backend/   Dockerfile, requirements.txt, app/, scripts/injector.py,
+                   descargas/ (imagen del c7200)
         frontend/  Dockerfile.prod, nginx.conf, package*.json, src/, public/…
 
 Detalles para Windows:
@@ -55,6 +63,7 @@ INCLUDED: tuple[str, ...] = (
     "backend/requirements.txt",
     "backend/app/",
     "backend/scripts/injector.py",
+    "backend/descargas/",
     "frontend/Dockerfile.prod",
     "frontend/nginx.conf",
     "frontend/.dockerignore",
@@ -75,10 +84,14 @@ RENAMED: dict[str, str] = {
 }
 """Archivos del paquete que cambian de lugar: ruta del repositorio → ruta en el .zip."""
 
+UNTRACKED_EXTRAS: tuple[str, ...] = ("backend/descargas/c7200*",)
+"""Patrones de archivos ignorados por git que el paquete sí lleva."""
+
 EXCLUDED_SUFFIXES = (".pyc", ".pyo")
 
 LAUNCHERS: dict[str, str] = {
     "Instalar.bat": "instalar",
+    "Actualizar.bat": "actualizar",
     "Iniciar.bat": "iniciar",
     "Detener.bat": "detener",
     "Inyector.bat": "inyector",
@@ -140,6 +153,20 @@ def is_included(path: str) -> bool:
     )
 
 
+def untracked_extras(root: Path) -> list[str]:
+    """Archivos de :data:`UNTRACKED_EXTRAS` que hay en el disco.
+
+    :param root: Raíz del repositorio.
+    :returns: Rutas relativas con ``/``, en orden alfabético.
+    """
+    return sorted(
+        path.relative_to(root).as_posix()
+        for pattern in UNTRACKED_EXTRAS
+        for path in root.glob(pattern)
+        if path.is_file()
+    )
+
+
 def to_crlf(data: bytes) -> bytes:
     """Convierte los fines de línea a CRLF (sin duplicar los que ya lo son).
 
@@ -159,10 +186,11 @@ def with_bom(data: bytes) -> bytes:
     return data if data.startswith(bom) else bom + data
 
 
-def collect(root: Path) -> list[PackageEntry]:
+def collect(root: Path, version: str = DEFAULT_VERSION) -> list[PackageEntry]:
     """Reúne todos los archivos del paquete con su contenido final.
 
     :param root: Raíz del repositorio.
+    :param version: Versión que se escribe en ``VERSION.txt``.
     :returns: Entradas ordenadas por ruta dentro del .zip.
     :raises FileNotFoundError: Si falta un archivo de :data:`RENAMED`.
     """
@@ -172,6 +200,7 @@ def collect(root: Path) -> list[PackageEntry]:
         for path in known
         if is_included(path) and (root / path).is_file()
     ]
+    entries += [PackageEntry(path, (root / path).read_bytes()) for path in untracked_extras(root)]
     for source, target in RENAMED.items():
         data = (root / source).read_bytes()
         if target.endswith(".ps1"):
@@ -181,6 +210,7 @@ def collect(root: Path) -> list[PackageEntry]:
         entries.append(PackageEntry(target, data))
     for name, command in LAUNCHERS.items():
         entries.append(PackageEntry(name, LAUNCHER_TEMPLATE.format(command=command).encode()))
+    entries.append(PackageEntry("VERSION.txt", f"{version}\r\n".encode()))
     return sorted(entries, key=lambda entry: entry.archive_path)
 
 
@@ -205,7 +235,9 @@ def main() -> None:
     )
     args = parser.parse_args()
     destination = args.output or ROOT / "dist" / f"ESCOMPack-{args.version}.zip"
-    entries = collect(ROOT)
+    entries = collect(ROOT, args.version)
+    if not untracked_extras(ROOT):
+        print("Aviso: backend/descargas/ no tiene la imagen del c7200; el paquete va sin ella.")
     write_zip(entries, destination)
     size = destination.stat().st_size / 1024
     print(f"{destination} ({len(entries)} archivos, {size:.0f} KiB)")

@@ -171,8 +171,13 @@ Un cambio con `action` distinto de `set` cambia la estructura de la lista:
   bloque en ceros) y marcas de tiempo (en ceros); en IPv4, NOP y Router
   Alert (0). La vista lo anuncia en `addable` del encabezado dueño, **sin
   las que el paquete ya trae**: cada opción va una sola vez (RFC 9293,
-  7323, 2018 y 2113), salvo NOP, que es relleno. Como se calcula sobre la
-  vista previa, cambia al agregar o quitar opciones. Agregar una que ya
+  7323, 2018 y 2113). NOP es relleno y el protocolo permite repetirla,
+  pero tampoco se ofrece si ya está, para que agregar desde la interfaz
+  nunca duplique una opción (decisión del autor, 2027-01-01); una lista con
+  varias NOP sigue siendo válida. `addable` es `[]` cuando ya no queda
+  ninguna (la interfaz deshabilita el select) y `null` en los encabezados
+  sin lista de opciones. Como se calcula sobre la vista previa, cambia al
+  agregar o quitar opciones. Agregar una que ya
   está es un error (`option_repeated`); repetirla cambiando el tipo de
   otra se aplica y se advierte (`<encabezado>_option_repeated`).
 - `remove` quita una opción de la captura. El fin de lista y el relleno no

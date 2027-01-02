@@ -606,8 +606,10 @@ dentro del contenedor.
 | `Inyector.bat` | Arranca el inyector del reenvío en WSL |
 | `Estado.bat` | Muestra qué está en marcha y si la aplicación alcanza al inyector |
 | `Exportar.bat` | Copia los archivos PCAP a una carpeta de Windows |
+| `Actualizar.bat` | Pasa a la versión de la carpeta: detiene, reconstruye las imágenes, inicia y borra las imágenes viejas |
 | `Desinstalar.bat` | Quita contenedores e imágenes; borra los datos solo si el usuario escribe BORRAR |
-| `LEEME.txt` | Instrucciones de instalación, primer uso y problemas frecuentes |
+| `LEEME.txt` | Instrucciones de instalación, primer uso, actualización y problemas frecuentes |
+| `VERSION.txt` | Versión del paquete; `Actualizar.bat` la muestra |
 
 *Tabla 4.1.9. Archivos que ve el usuario.*
 
@@ -620,5 +622,8 @@ paquete, así que cambiarlo ahí basta.
 
 Los datos viven en tres volúmenes de Docker y no en la carpeta del
 paquete. Por eso se conservan al detener, al actualizar (se reemplaza la
-carpeta y se ejecuta `Instalar.bat` de nuevo) y al desinstalar, salvo que
-el usuario pida borrarlos.
+carpeta por la del `.zip` nuevo y se ejecuta `Actualizar.bat`) y al
+desinstalar, salvo que el usuario pida borrarlos. Las imágenes toman su
+nombre del proyecto de Docker Compose (`escompack-local-backend`,
+`escompack-local-frontend`); al actualizar se borran solo las de ese
+proyecto que quedaron sin uso.

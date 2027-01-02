@@ -244,6 +244,19 @@ class TopologyDeployService:
         active = self._active()
         return active.info() if active else None
 
+    async def missing_templates(self) -> list[str]:
+        """Plantillas del catálogo que GNS3 todavía no tiene.
+
+        Switch, hub y VPCS vienen integradas en GNS3; el c7200 no: el
+        usuario la crea con la imagen de IOS (``Edit > Preferences >
+        Dynamips > IOS routers``) y debe llamarse igual que en el catálogo.
+
+        :returns: Nombres de plantilla que faltan, en orden alfabético.
+        :raises Gns3Error: Si GNS3 no responde.
+        """
+        present = {template["name"] for template in await self._gns3.list_templates()}
+        return sorted({spec.template for spec in CATALOG.values()} - present)
+
     # --- Acciones -----------------------------------------------------
 
     async def start(self, request: DeployRequest) -> DeployJobInfo:

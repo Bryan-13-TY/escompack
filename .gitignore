@@ -231,3 +231,8 @@ gns3.mk
 
 # Referencias
 docs/references
+CLAUDE.md
+
+# Imagen de IOS del c7200 (licencia de Cisco): solo viaja en el paquete
+backend/descargas/*
+!backend/descargas/LEEME.md

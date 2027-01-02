@@ -98,7 +98,8 @@ class HeaderView(BaseModel):
     """Un encabezado (Ethernet, IPv4, ICMP…) con sus campos.
 
     :ivar addable: Solo en IPv4 y TCP: las opciones que se le pueden
-        agregar (al final de su lista).
+        agregar (al final de su lista); una lista vacía si ya no queda
+        ninguna. ``None`` en los encabezados sin lista de opciones.
     :ivar removable: Solo en una opción de IPv4 o TCP: se puede quitar.
     """
 
@@ -107,7 +108,7 @@ class HeaderView(BaseModel):
     offset: int
     length: int
     fields: list[FieldView]
-    addable: list[OptionChoice] = Field(default_factory=list)
+    addable: list[OptionChoice] | None = None
     removable: bool = False
 
 

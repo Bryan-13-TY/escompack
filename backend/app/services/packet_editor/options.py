@@ -128,11 +128,14 @@ class OptionsSpec:
         """Tipos del catálogo que se pueden agregar a esta lista.
 
         Cada opción va una sola vez por paquete (RFC 9293 §3.7.1, RFC 7323,
-        RFC 2018 y RFC 2113), salvo NOP, que es relleno para alinear.
+        RFC 2018 y RFC 2113). NOP es relleno y el protocolo permite
+        repetirla, pero el catálogo también la ofrece solo si la lista no
+        la trae, para que agregar desde la interfaz nunca duplique una
+        opción (decisión del autor). Una lista con varias NOP sigue siendo
+        válida: así vienen en las capturas.
         """
         present = set(self.kinds(data, sections))
-        return [kind for kind in self.addable
-                if kind == NO_OPERATION or kind not in present]
+        return [kind for kind in self.addable if kind not in present]
 
     @staticmethod
     def rebuild(options: list[bytes]) -> bytes:

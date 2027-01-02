@@ -42,9 +42,10 @@
     color: var(--color-text-muted);
 }
 
+/* como los botones ↻ de Captura y Reenvío y «Agregar al final» */
 .packet-editor__fold-button {
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border: var(--border-default);
+    border-radius: var(--radius-md);
     padding: var(--space-xs) var(--space-sm);
 
     color: var(--color-accent-border);
@@ -56,22 +57,24 @@
     cursor: pointer;
 
     /* misma transición de fondo que las tarjetas de operación */
-    transition: background-color 0.5s ease;
+    transition: border-color 0.2s ease, background-color 0.5s ease;
 }
 
-.packet-editor__fold-button:hover:not(:disabled) {
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
+.packet-editor__fold-button:hover:enabled {
+    border-color: var(--color-border-strong);
     background-color: var(--color-bg-highlight);
 }
 
-.packet-editor__fold-button:disabled {
-    color: var(--color-text-muted);
-
-    cursor: default;
+.packet-editor__fold-button:active:enabled,
+.packet-editor__fold-button:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
-.packet-editor__fold-button:focus-visible {
-    outline: 2px solid var(--color-accent-border);
-    outline-offset: 2px;
+.packet-editor__fold-button:disabled {
+    opacity: 0.45; /* igual que un botón desactivado */
+    cursor: not-allowed;
 }
 
 .packet-editor__empty {
@@ -126,9 +129,10 @@
     color: var(--color-danger-border);
 }
 
+/* como los botones ↻ de Captura y Reenvío y «Agregar al final» */
 .packet-editor__reset {
     border: var(--border-default);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
@@ -141,15 +145,21 @@
     background-color: var(--color-bg-elevated);
 
     cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.5s ease; /* transform: el :active, como en Button */
+
+    /* misma transición de fondo que las tarjetas de operación */
+    transition: border-color 0.2s ease, background-color 0.5s ease;
 }
 
+/* bordes de los botones: fuerte al pasar, acento al presionar (o al llegar con el teclado) */
 .packet-editor__reset:hover {
+    border-color: var(--color-border-strong);
     background-color: var(--color-bg-highlight);
 }
 
-.packet-editor__reset:active {
-    transform: var(--transform-pressed);
+.packet-editor__reset:active,
+.packet-editor__reset:focus-visible {
+    border-color: var(--color-accent-border);
+    outline: none;
 }
 
 /* sección plegable con los bytes del paquete */

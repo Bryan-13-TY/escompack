@@ -15,8 +15,8 @@ http://localhost:8090 y no queda visible para otros equipos de la red.
 - Windows 10 u 11 con WSL 2.
 - Docker Desktop, abierto (debe decir «Engine running»).
 - GNS3 2.2 con su servidor local y la GNS3 VM, como en el curso de Redes
-  de Computadoras. Para construir topologías, las plantillas «c7200»,
-  «Ethernet switch», «Ethernet hub» y «VPCS».
+  de Computadoras. Para construir topologías con routers, la plantilla
+  «c7200» (GNS3 no la trae; ver el punto 4 de «Primera vez»).
 - Solo para reenviar paquetes: Ubuntu en WSL con python3 (ya viene) y la
   red de WSL en modo mirrored. Instalar.bat lo revisa y puede activarlo.
 - Internet, solo durante la instalación (unos minutos).
@@ -50,6 +50,15 @@ que puedes leer con el Bloc de notas.
      password). Ábrelo con el Bloc de notas.
 4. Pulsa «Probar y guardar». Si GNS3 rechaza los datos, no se guarda nada.
 
+Router c7200 (para las topologías con routers): GNS3 no lo trae.
+
+1. En Topologías, pulsa «Router c7200», junto al selector de plantillas,
+   y guarda la imagen.
+2. En GNS3: Edit > Preferences > Dynamips > IOS routers > New. Elige la
+   imagen, deja el nombre «c7200» y termina el asistente.
+3. Mientras GNS3 no lo tenga, Problemas muestra un error en cada topología
+   con routers; se quita solo al agregarlo.
+
 La contraseña se guarda cifrada (AES-256-GCM) en la base de datos; la
 clave se crea sola en un volumen de Docker y la contraseña nunca vuelve
 al navegador.
@@ -66,6 +75,7 @@ al navegador.
   Exportar.bat     Copia todos los archivos .pcap a la carpeta
                    capturas-exportadas (cada captura también se descarga
                    desde Manipulación con «Descargar PCAP»).
+  Actualizar.bat   Pasa a la versión nueva de esta carpeta (ver sección 7).
   Desinstalar.bat  Quita ESCOMPack. Pregunta si también borra los datos.
 
 Con Docker Desktop abierto, ESCOMPack se vuelve a iniciar solo al
@@ -127,6 +137,15 @@ En tres volúmenes de Docker (no en esta carpeta):
 Se conservan al detener, al actualizar y al desinstalar, salvo que en
 Desinstalar.bat escribas BORRAR.
 
-Actualizar a una versión nueva: ejecuta Detener.bat, reemplaza esta
-carpeta por la del .zip nuevo y ejecuta Instalar.bat. Los datos siguen
-ahí.
+Actualizar a una versión nueva (la versión de esta carpeta está en
+VERSION.txt):
+
+1. Si usaste Exportar.bat, guarda aparte la carpeta capturas-exportadas;
+   si cambiaste el puerto en docker-compose.yml, anótalo.
+2. Borra el contenido de esta carpeta y descomprime ahí el .zip nuevo
+   (o usa otra carpeta: los datos no dependen de ella).
+3. Si cambiaste el puerto, vuelve a cambiarlo en el docker-compose.yml
+   nuevo.
+4. Doble clic en Actualizar.bat. Detiene la versión anterior, construye
+   las imágenes con el código nuevo, inicia ESCOMPack y borra las
+   imágenes viejas. Tus capturas y la configuración de GNS3 siguen ahí.

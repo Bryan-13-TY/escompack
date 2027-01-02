@@ -18,6 +18,11 @@ const TOUR_STEPS = [
         content: 'Hay cinco topologías listas: úsalas tal cual o como punto de partida para aprender el lenguaje. Si ya escribiste algo, se te pregunta antes de reemplazarlo.',
     },
     {
+        target: '[data-tour="topology-router-image"]',
+        title: 'Descarga el router c7200',
+        content: 'GNS3 no trae el router c7200 que usan las topologías. Descarga aquí su imagen y agrégala en GNS3 (Edit > Preferences > Dynamips > IOS routers) con el nombre c7200. Mientras falte, cada topología con routers muestra un error en Problemas, que se quita solo al agregarlo. El botón sigue aquí por si pierdes la imagen.',
+    },
+    {
         target: '[data-tour="topology-editor"]',
         title: 'Escribe la topología',
         content: 'Una instrucción por línea y en cualquier orden: equipos, enlaces, direcciones IP y protocolos. El número de una línea con problemas se colorea según su gravedad. El texto se guarda en el navegador.',

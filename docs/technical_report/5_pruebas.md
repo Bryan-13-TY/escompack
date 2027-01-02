@@ -23,7 +23,7 @@ completo (arriba).*
 
 | Nivel | Qué se comprueba | Cómo | Cuándo |
 |---|---|---|---|
-| Unitarias, integración y API | Lógica, servicios y API | 631 pruebas automáticas con pytest | Con cada cambio |
+| Unitarias, integración y API | Lógica, servicios y API | 642 pruebas automáticas con pytest | Con cada cambio |
 | Interfaz | Cada vista y su comportamiento | Scripts que montan la vista en jsdom contra el servidor real | Al terminar cada vista |
 | Sistema | Que todo funcione con GNS3 | Capturas, reenvíos y despliegues reales | Al terminar cada módulo |
 | Aceptación | Que cumpla lo esperado | El autor usa cada función en el navegador antes de confirmarla | Antes de cada commit |
@@ -35,7 +35,7 @@ automáticas. Este es su resultado al cierre de este reporte:
 
 | Revisión | Herramienta | Resultado |
 |---|---|---|
-| Pruebas del servidor | pytest | 631 aprobadas, 0 fallidas, en 12.9 s |
+| Pruebas del servidor | pytest | 642 aprobadas, 0 fallidas, en 5.5 s |
 | Errores de programación en Python (nombres sin definir, importaciones sin uso) | pyflakes | Sin observaciones |
 | Reglas de React y JavaScript | ESLint | Sin observaciones |
 | Compilación de la interfaz | Vite | 310 módulos compilados en 10.1 s |
@@ -50,12 +50,12 @@ automáticas. Este es su resultado al cierre de este reporte:
 |---|---|---|
 | Captura | 81 | Lector del flujo PCAP, identificación de cada protocolo, sesión de captura, una captura por enlace, condiciones para capturar, API y flujo SSE |
 | Almacenamiento | 6 | Listado y filtros, derivadas cuya original se borró (el guardado y el borrado se cuentan en sus módulos) |
-| Manipulación | 267 | Cada tipo de campo, cada regla de advertencia, campos automáticos, opciones de IPv4 y TCP, IGMP, DVMRP, PIM y MSDP, fidelidad, guardado, descarga y borrado |
+| Manipulación | 268 | Cada tipo de campo, cada regla de advertencia, campos automáticos, opciones de IPv4 y TCP, IGMP, DVMRP, PIM y MSDP, fidelidad, guardado, descarga y borrado |
 | Reenvío | 64 | Selección, plan de tiempos, destinos, protocolo del inyector con sockets reales, cancelación y limpieza del Cloud |
-| Construcción de topologías | 165 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
+| Construcción de topologías | 172 | Cada instrucción del lenguaje, cada regla de validación, configuraciones generadas, posiciones, despliegue y limpieza ante fallas |
 | Conexión con GNS3 | 33 | Cifrado AES-256-GCM (ida y vuelta, nonce distinto en cada cifrado, datos alterados, otra clave), permisos de la clave, prueba de conexión (401, otro servicio, otra versión, sin respuesta), guardado, arranque con la clave perdida o sin MongoDB, y que la API nunca devuelva la contraseña |
-| Paquete de instalación | 15 | Qué archivos entran en el `.zip` y cuáles no (`.env`, pruebas, cachés, capturas), BOM del script de PowerShell y fin de línea de Windows en los `.bat` |
-| **Total** | **631** | |
+| Paquete de instalación | 18 | Qué archivos entran en el `.zip` y cuáles no (`.env`, pruebas, cachés, capturas), BOM del script de PowerShell y fin de línea de Windows en los `.bat` |
+| **Total** | **642** | |
 
 *Tabla 5.3. Pruebas automáticas por módulo.*
 
@@ -69,7 +69,7 @@ ningún mensaje.
 **Dobles de prueba en lugar de servicios reales.** Cada servicio declara lo
 mínimo que necesita de GNS3, de MongoDB o del inyector. En las pruebas, esa
 necesidad la cubre un objeto falso en memoria que registra cada llamada y
-puede fallar a propósito en cualquier paso. Por eso las 631 pruebas corren
+puede fallar a propósito en cualquier paso. Por eso las 642 pruebas corren
 en segundos sin GNS3, sin MongoDB y sin red. Así se comprueban casos
 difíciles de provocar en la realidad, por ejemplo: «GNS3 falla al crear el
 tercer enlace de una topología; ¿se borra el proyecto incompleto?».
@@ -216,15 +216,16 @@ desinstaló.
 | `Inyector.bat` | Arrancó el inyector en WSL y el servidor del paquete lo alcanzó |
 | Puerto ocupado por otro programa | Mensaje con el nombre del programa y cómo cambiar el puerto; no se inició nada |
 | `Exportar.bat` | Copió los PCAP a una carpeta con fecha y hora |
+| Actualizar de la 1.0.0 a la 1.0.1 (carpeta reemplazada, `Actualizar.bat`) | Mostró la versión nueva, reconstruyó, la aplicación respondió con la conexión guardada y no quedaron imágenes viejas |
 | `Desinstalar.bat` con BORRAR | Se quitaron contenedores, imágenes y volúmenes del paquete; los de desarrollo quedaron intactos |
 
 *Tabla 5.8. Pruebas del paquete de instalación en Windows.*
 
-No se probaron con el paquete una captura ni un reenvío contra GNS3, ni los
-casos de Docker Desktop cerrado y de WSL sin el modo *mirrored*. La
-captura y el reenvío usan el mismo servidor que la versión de desarrollo
-(sección 5.4); lo nuevo del paquete, nginx en medio, se probó con los
-Server-Sent Events.
+Después, el autor instaló el paquete en su equipo con `Instalar.bat` y
+usó con él, contra GNS3 real, los cinco módulos: capturar, manipular,
+construir una topología, reenviar y exportar. Todos funcionaron sin
+problemas. Quedaron sin probar los casos de Docker Desktop cerrado y de WSL
+sin el modo *mirrored*, que solo muestran un mensaje.
 
 ## 5.6 Pruebas de aceptación
 
@@ -240,6 +241,8 @@ el repositorio. En la construcción de topologías, por ejemplo, se probaron:
   creada;
 - el borrado de capturas con derivadas;
 - la conexión con GNS3 desde el formulario: el autor guardó sus datos, comprobó la conexión y borró el archivo `.env`.
+- el paquete de instalación local: capturar, manipular, construir,
+  reenviar y exportar con la aplicación instalada desde el `.zip`.
 
 ## 5.7 Defectos encontrados y corregidos
 
@@ -260,13 +263,14 @@ Cada uno quedó corregido o documentado.
 | Los puertos de la aplicación y de MongoDB se publicaban en todas las interfaces de red | Revisión de seguridad al diseñar el formulario de conexión | Se publican solo en `127.0.0.1` |
 | Sin datos guardados ni `.env`, la URL por omisión (`localhost`) no llegaba a GNS3 desde Docker | Revisión con el autor | Por omisión, `http://host.docker.internal:3080` |
 | El puerto 8080, pensado para el paquete, ya lo usaba un servicio de Windows, y Docker Desktop no avisó: la página nunca abría | Prueba del paquete en Windows | Puerto 8090 y revisión del puerto antes de iniciar |
+| Las imágenes del paquete tenían nombre fijo: una instalación de prueba con otro nombre de proyecto reemplazó las de la instalación del autor | Prueba de la actualización en Windows | Las imágenes toman el nombre del proyecto de Docker Compose |
 | Windows PowerShell 5.1 detenía el script cuando Docker escribía un error, antes de mostrar el mensaje para el usuario | Revisión del script del paquete | El script revisa el código de salida de cada programa y explica el problema |
 
 *Tabla 5.9. Defectos encontrados por las pruebas.*
 
 ## 5.8 Conclusión de las pruebas
 
-- Las **631 pruebas automáticas** pasan y cubren cada regla de cada
+- Las **642 pruebas automáticas** pasan y cubren cada regla de cada
   protocolo, cada instrucción del lenguaje de topologías y los casos de
   falla de cada trabajo en segundo plano.
 - Los **ocho protocolos** se capturaron en GNS3 real y el 100 % de los 763
